@@ -1,7 +1,8 @@
 #!/bin/sh
 # Starts the auction-data update on GitHub at the right Nairobi times, because GitHub's own scheduled runs
-# start hours late (or not at all) on this repo. Runs on the VPS from cron at 13 minutes past every hour:
-#   13 * * * * cd ~/chai-list && ./auction-pull.sh >> auction-pull.log 2>&1
+# start hours late (or not at all) on this repo. Runs on the VPS from cron every 15 minutes (13, 28, 43 and 58 past the hour):
+#   13,28,43,58 * * * * cd ~/chai-list && ./auction-pull.sh >> auction-pull.log 2>&1
+# On Mondays and Tuesdays (sale days) it updates every 15 minutes from 09:43 to 17:43 Nairobi (Maxwell, 30 Nov).
 # The script decides from Nairobi time (UTC+3, no daylight saving) whether this hour is an update hour,
 # so the VPS clock's time zone does not matter. A run started this way begins within a minute.
 # Needs auction-pull.env next to it with GITHUB_TOKEN= (a fine-grained token for maxndungu/chai-weekly
@@ -13,12 +14,16 @@ cd "$(dirname "$0")"
 set -a; . ./auction-pull.env; set +a
 [ -n "$GITHUB_TOKEN" ] || { echo "GITHUB_TOKEN is empty in auction-pull.env"; exit 1; }
 
-DAY=$(date -u -d '+3 hours' +%u)   # 1 = Monday ... 7 = Sunday, Nairobi
-HOUR=$(date -u -d '+3 hours' +%H)  # Nairobi hour
-case "$DAY:$HOUR" in
-  1:10|1:12|1:14|1:16|1:17|2:10|2:12|2:14|2:16|2:17) ;;  # Monday and Tuesday, while the sale runs
-  3:12|3:17) ;;                                          # Wednesday recheck
-  5:14) ;;                                               # Friday, final figures
+NOW=$(date -u -d '+3 hours' +%u:%H:%M)   # Nairobi: weekday (1 = Monday) : hour : minute
+DAY=${NOW%%:*}; HM=${NOW#*:}; HOUR=${HM%%:*}; MIN=${HM#*:}
+SLOT=13                                  # which quarter-hour slot this run is (cron runs at :13, :28, :43, :58)
+[ "$MIN" -ge 20 ] && SLOT=28; [ "$MIN" -ge 35 ] && SLOT=43; [ "$MIN" -ge 50 ] && SLOT=58
+case "$DAY:$HOUR:$SLOT" in
+  [12]:09:43|[12]:09:58) ;;                               # sale days: every 15 minutes, 09:43 to 17:43
+  [12]:1[0-6]:*) ;;
+  [12]:17:13|[12]:17:28|[12]:17:43) ;;
+  3:12:13|3:17:13) ;;                                     # Wednesday recheck
+  5:14:13) ;;                                             # Friday, final figures
   *) exit 0 ;;
 esac
 
