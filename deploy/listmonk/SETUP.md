@@ -248,6 +248,36 @@ Only add people who agreed to receive Chai Weekly. **Subscribers > Import**, upl
 columns `email,name`, choose the Chai Weekly list, and pick **Subscribe** (or **Double opt-in**
 to have each of them confirm first).
 
+## 10. Auction figures on time (VPS, 5 minutes)
+
+GitHub starts its own timed runs hours late on this repository, so the VPS starts the auction-data update
+instead. You need a GitHub token that can only start this repository's updates:
+
+1. Signed in to GitHub as **maxndungu**, open <https://github.com/settings/personal-access-tokens/new>.
+2. Name `chai auction pull`, expiration 1 year, **Only select repositories**: `chai-weekly`.
+3. **Repository permissions > Actions**: Read and write. Nothing else. **Generate token** and copy it.
+
+On the VPS as root:
+
+```sh
+cd ~/chai-list
+curl -fsSL https://raw.githubusercontent.com/maxndungu/chai-weekly/main/deploy/auction-pull/pull.sh -o auction-pull.sh
+chmod +x auction-pull.sh
+printf 'GITHUB_TOKEN=\n' > auction-pull.env
+chmod 600 auction-pull.env
+nano auction-pull.env
+```
+
+Paste the token after `GITHUB_TOKEN=`, save with Ctrl+O, Enter, Ctrl+X. Then switch it on:
+
+```sh
+(crontab -l 2>/dev/null; echo '13 * * * * cd ~/chai-list && ./auction-pull.sh >> auction-pull.log 2>&1') | crontab -
+```
+
+It wakes every hour and only starts an update at the auction-data times. To see what it did:
+`tail -20 ~/chai-list/auction-pull.log` ("Started." means GitHub accepted it). When the token expires the log
+says so: make a new one the same way and paste it into `auction-pull.env`.
+
 ## If something goes wrong
 
 - Restart the list: `cd ~/chai-list && docker compose restart`
