@@ -16,7 +16,9 @@
 # and busy times are worst on the hour. So the times sit off the hour, the Wednesday news run starts at 00:41
 # Nairobi to leave a margin before the 07:15 draft, and a second run at 05:17 fills in if the first has not run yet
 # (it does nothing if today's sources file is already there). The draft session can also start a news-only run
-# by hand (tools/AUTODRAFT.md, step 2). The job runs on Nairobi time, so files are named by Nairobi's date.
+# by hand (tools/AUTODRAFT.md, step 2). On 30 Nov the Monday runs had not started at all by 12:27, so the VPS
+# now starts the auction-data runs itself (deploy/auction-pull/pull.sh, SETUP.md step 10); the timed runs below
+# stay as a backup (a second run with nothing new commits nothing). The job runs on Nairobi time, so files are named by Nairobi's date.
 name: Gather sources
 on:
   schedule:
