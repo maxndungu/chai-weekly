@@ -210,7 +210,7 @@ Save with Ctrl+O, Enter, then Ctrl+X. Then check it works and switch it on:
 The first command should end with "Welcome email sent to 0 new reader(s)." (or a number). To see later runs:
 `tail -20 ~/chai-list/welcome.log`.
 
-## 9. Sign-ups for the detailed auction statistics (15 minutes)
+## 9. Sign-up helper: detailed auction statistics and the newsletter question (15 minutes)
 
 The detailed statistics (on the test copy at /preview2/auctions/ for now) open to readers who give their name,
 email, company and what they do in tea. A small helper on the VPS puts them on their own list in listmonk.
@@ -235,12 +235,19 @@ docker compose -p chai-datasignup -f datasignup-compose.yml --env-file .env up -
 
 ```
 	reverse_proxy /data-signup chai-datasignup:8080
+	reverse_proxy /news-signup chai-datasignup:8080
 	reverse_proxy chai-listmonk:9000
 ```
 
    then reload Caddy as in step 3. Each sign-up shows in listmonk under the Auction data list, with the company
    and role on the reader's record (attributes `data_company`, `data_role`). `docker logs chai-datasignup` shows
-   only "sign-up: ok/bad/error", never names or emails.
+   only "data-signup: ok/bad/error" or "news-signup: ok/bad/error", never names or emails.
+
+5. The same helper also takes newsletter sign-ups with one extra question, "What do you do in tea?", saved on
+   the reader's record as the attribute `role`. It is switched off on the site until the helper runs: once
+   step 4 is done, set `news_signup_url: "https://list.chaiweekly.co.ke/news-signup"` in `_config.yml` (or ask
+   Claude to). To check it first: `curl -s -o /dev/null -w '%{http_code}\n' https://list.chaiweekly.co.ke/news-signup`
+   should print `303`.
 
 ## Bringing in readers you already have
 
@@ -290,3 +297,18 @@ crontab -l | sed 's#^13[0-9,]* \* \* \* \* cd ~/chai-list && ./auction-pull.sh#1
 - Restart the list: `cd ~/chai-list && docker compose restart`
 - See what it says: `cd ~/chai-list && docker compose logs --tail 50 app`
 - Update to a newer listmonk: change the version in `docker-compose.yml`, then `docker compose pull && docker compose up -d`
+
+## 11. Chai Weekly look on the confirm page (5 minutes)
+
+When a reader clicks the link in the confirmation email they land on a listmonk page. These settings give it
+the Chai Weekly masthead and wording, remove "Powered by listmonk", and after they press **Yes, subscribe me**
+send them to the thank-you page on the site (chaiweekly.co.ke/subscribe/welcome/).
+
+1. **Settings > General**: Favicon URL `https://chaiweekly.co.ke/favicon.ico`. **Save**.
+2. **Settings > Appearance > Public**: open
+   <https://raw.githubusercontent.com/maxndungu/chai-weekly/main/deploy/listmonk/public/custom.css>, copy all of
+   it into **Custom CSS**; open
+   <https://raw.githubusercontent.com/maxndungu/chai-weekly/main/deploy/listmonk/public/custom.js>, copy all of
+   it into **Custom JavaScript** (the box may be on a second tab or below the CSS). **Save**.
+3. Test: sign up with a spare email, click the link in the email, press the button. You should end on the
+   site's "Thank you. You're in." page.

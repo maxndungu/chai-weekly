@@ -131,6 +131,9 @@ a { color:inherit; }
 .signup p { margin:0 0 12px; font-size:16px; line-height:1.5; }
 .signup-form { display:flex; gap:8px; flex-wrap:wrap; }
 .signup input { flex:1 1 180px; min-width:0; width:100%; padding:10px 12px; border:1px solid var(--ink); border-radius:0; background:var(--paper); color:var(--ink); font:16px var(--sans); }
+.signup select { flex:1 1 180px; min-width:0; width:100%; padding:10px 12px; border:1px solid var(--ink); border-radius:0; background:var(--paper); color:var(--ink); font:16px var(--sans); }
+.signup-ask input, .signup-ask select { flex-basis:100%; }   /* email and question each take a full line */
+.signup.signup-small select { flex:0 0 auto; padding:8px 10px; font-size:15px; }
 .signup button { padding:10px 18px; border:0; border-radius:0; background:var(--ink); color:var(--paper); font:800 13px var(--sans); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
 .fine { font-size:12px; color:var(--muted); margin:10px 0 0 !important; }
 

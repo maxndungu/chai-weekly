@@ -7,10 +7,29 @@ sitemap: false
 ---
 {%- assign latest = site.posts | where_exp: "p", "p.preview != true" | first -%}
 <article class="analysis">
+  <div class="signup-problem" hidden>
+    <p class="kicker">Subscribe</p>
+    <h1 class="headline" data-for="bad">That email address didn't look right.</h1>
+    <h1 class="headline" data-for="error">Something went wrong on our side.</h1>
+    <p class="deck">Please try again below. Nothing was saved.</p>
+    {% include signup.html id="retry" %}
+  </div>
+  <div class="signup-done">
   <p class="kicker">Subscribe</p>
   <h1 class="headline">Almost done. Please check your email.</h1>
   <p class="deck">We've sent you one email from Chai Weekly. Click the button in it to confirm. Soon after, we'll email you the latest edition, and the next one reaches you on Wednesday.</p>
   <p>Can't see it after a few minutes? Look in your spam or promotions folder, and mark it "not spam" so the weekly issue reaches your inbox.</p>
   {% if latest %}<p><strong>Read this week's edition now:</strong> <a href="{{ latest.url | relative_url }}">{{ latest.title }} →</a></p>{% endif %}
+  </div>
   <p class="byline"><a href="{{ '/' | relative_url }}">Back to the front page →</a></p>
 </article>
+<script>
+(function () {
+  var r = new URLSearchParams(location.search).get("signup");
+  if (r !== "bad" && r !== "error") return;
+  document.querySelector(".signup-done").hidden = true;
+  var box = document.querySelector(".signup-problem");
+  box.hidden = false;
+  box.querySelectorAll("[data-for]").forEach(function (h) { h.hidden = h.getAttribute("data-for") !== r; });
+})();
+</script>

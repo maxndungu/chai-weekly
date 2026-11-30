@@ -3,11 +3,30 @@
   <h2 class="label">Subscribe, free</h2>
   <p>The week in tea, in your inbox every Wednesday. Free, and you can unsubscribe any time.</p>
   {% if site.listmonk_url != "" and site.listmonk_list_uuid != "" %}
+  {%- if site.news_signup_url != "" %}
+  <form action="{{ site.news_signup_url }}" method="post" class="signup-form signup-ask">
+    <input type="hidden" name="next" value="{{ '/subscribe/thanks/' | absolute_url }}">
+    <label for="lm-email-{{ sid }}" class="sr">Email address</label>
+    <input type="email" name="email" id="lm-email-{{ sid }}" placeholder="Your email" required>
+    <label for="lm-role-{{ sid }}" class="sr">What do you do in tea?</label>
+    <select name="role" id="lm-role-{{ sid }}" required>
+      <option value="" selected disabled>What do you do in tea?</option>
+      <option value="grower">I grow tea</option>
+      <option value="factory">I run or work at a factory</option>
+      <option value="broker">Broker</option>
+      <option value="buyer">I buy, blend or pack tea</option>
+      <option value="warehouse">Warehouse or logistics</option>
+      <option value="researcher">Research, finance or government</option>
+      <option value="reader">I just love tea</option>
+      <option value="other">Something else</option>
+    </select>
+  {%- else %}
   <form action="{{ site.listmonk_url }}/subscription/form" method="post" class="signup-form">
     <input type="hidden" name="l" value="{{ site.listmonk_list_uuid }}">
     <input type="hidden" name="next" value="{{ '/subscribe/thanks/' | absolute_url }}">
     <label for="lm-email-{{ sid }}" class="sr">Email address</label>
     <input type="email" name="email" id="lm-email-{{ sid }}" placeholder="Your email" required>
+  {%- endif %}
     {%- comment -%} Hidden trap for spam robots: people never see or fill it. {%- endcomment %}
     <input type="text" name="nonce" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
     <button type="submit">Subscribe</button>
