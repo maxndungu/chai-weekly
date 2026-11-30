@@ -297,3 +297,18 @@ crontab -l | sed 's#^13[0-9,]* \* \* \* \* cd ~/chai-list && ./auction-pull.sh#1
 - Restart the list: `cd ~/chai-list && docker compose restart`
 - See what it says: `cd ~/chai-list && docker compose logs --tail 50 app`
 - Update to a newer listmonk: change the version in `docker-compose.yml`, then `docker compose pull && docker compose up -d`
+
+## 11. Chai Weekly look on the confirm page (5 minutes)
+
+When a reader clicks the link in the confirmation email they land on a listmonk page. These settings give it
+the Chai Weekly masthead and wording, remove "Powered by listmonk", and after they press **Yes, subscribe me**
+send them to the thank-you page on the site (chaiweekly.co.ke/subscribe/welcome/).
+
+1. **Settings > General**: Favicon URL `https://chaiweekly.co.ke/favicon.ico`. **Save**.
+2. **Settings > Appearance > Public**: open
+   <https://raw.githubusercontent.com/maxndungu/chai-weekly/main/deploy/listmonk/public/custom.css>, copy all of
+   it into **Custom CSS**; open
+   <https://raw.githubusercontent.com/maxndungu/chai-weekly/main/deploy/listmonk/public/custom.js>, copy all of
+   it into **Custom JavaScript** (the box may be on a second tab or below the CSS). **Save**.
+3. Test: sign up with a spare email, click the link in the email, press the button. You should end on the
+   site's "Thank you. You're in." page.

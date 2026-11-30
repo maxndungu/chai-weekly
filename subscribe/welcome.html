@@ -1,0 +1,19 @@
+---
+layout: default
+title: Welcome to Chai Weekly
+permalink: /subscribe/welcome/
+rail: false
+sitemap: false
+---
+{%- comment -%} Readers land here after confirming their email (listmonk's confirm page sends them, see deploy/listmonk/public/custom.js). {%- endcomment -%}
+{%- assign latest = site.posts | where_exp: "p", "p.preview != true" | first -%}
+<article class="analysis">
+  <p class="kicker">Subscribed</p>
+  <h1 class="headline">Thank you. You're in.</h1>
+  <p class="deck">Welcome to Chai Weekly. The latest edition is on its way to your inbox, and from now on the week in tea reaches you every Wednesday, free.</p>
+  <p>Tip: move our email to your main inbox and mark it "not spam", so the weekly issue never goes missing.</p>
+  {% if latest %}<p><strong>Read this week's edition now:</strong> <a href="{{ latest.url | relative_url }}">{{ latest.title }} →</a></p>{% endif %}
+  <p>While you're here: <a href="{{ '/auctions/' | relative_url }}">Mombasa auction prices</a> · <a href="{{ '/tea-map/' | relative_url }}">the world tea map</a> · <a href="{{ '/events/' | relative_url }}">coming up in tea</a></p>
+  <p>Know someone in tea who'd like it? Send them <a href="{{ '/' | relative_url }}">chaiweekly.co.ke</a>.</p>
+  <p class="byline"><a href="{{ '/' | relative_url }}">Go to the front page →</a></p>
+</article>
