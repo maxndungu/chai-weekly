@@ -1,9 +1,11 @@
-"""Sign-up for the detailed auction statistics (name, email, company, role), on the VPS.
+"""Sign-up helper on the VPS: the detailed auction statistics (/data-signup) and the newsletter (/news-signup).
 
 The site form posts to https://list.chaiweekly.co.ke/data-signup. listmonk's own public form only takes
 an email and a name, so this small helper adds the reader to the "Auction data" list through the listmonk
 API with their company and role saved on their record (attributes data_company, data_role), then sends them
 back to the site. The list is double opt-in: listmonk emails them a confirmation link.
+/news-signup does the same for the free newsletter, with one question, "What do you do in tea?" (attribute
+role), so the launch can count how many new readers come from the tea trade.
 Standard library only. Settings come from the environment (see docker-compose.yml and SETUP.md):
   LISTMONK_URL        http://chai-listmonk:9000 (inside Docker)
   LISTMONK_API_USER   API user with subscribers get+manage (the "drafts" user works)
@@ -15,6 +17,7 @@ Standard library only. Settings come from the environment (see docker-compose.ym
 import http.server, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 
 ROLES = {"grower", "factory", "broker", "buyer", "warehouse", "researcher", "other"}
+NEWS_ROLES = ROLES | {"reader"}
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
@@ -46,7 +49,24 @@ def sign_up(form):
     lists = [int(env("DATA_LIST_ID"))]
     if form.get("newsletter") and env("NEWS_LIST_ID"):
         lists.append(int(env("NEWS_LIST_ID")))
-    attribs = {"data_company": company, "data_role": role, "data_signup": "auction-stats"}
+    return add(email, name, lists, {"data_company": company, "data_role": role, "data_signup": "auction-stats"})
+
+
+def news_sign_up(form):
+    """Adds a newsletter reader with their answer to "What do you do in tea?". Same results as sign_up."""
+    if form.get("nonce"):  # hidden spam trap
+        return "ok"
+    email = clean(form.get("email"), 200).lower()
+    role = form.get("role", "")
+    if not EMAIL.match(email) or not env("NEWS_LIST_ID"):
+        return "bad" if env("NEWS_LIST_ID") else "error"
+    # Left blank: no role saved, so a reader who answered before keeps their answer.
+    return add(email, "", [int(env("NEWS_LIST_ID"))], {"role": role} if role in NEWS_ROLES else {})
+
+
+def add(email, name, lists, attribs):
+    """Puts the reader on the lists (double opt-in) with the attributes. Keeps an existing reader's other lists."""
+    name = name or email.split("@")[0]
     try:
         try:
             api("POST", "/api/subscribers", {"email": email, "name": name, "status": "enabled", "lists": lists,
@@ -83,12 +103,14 @@ def back_to(next_url, result):
 
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
-        if urllib.parse.urlparse(self.path).path.rstrip("/") != "/data-signup":
+        path = urllib.parse.urlparse(self.path).path.rstrip("/")
+        handler = {"/data-signup": sign_up, "/news-signup": news_sign_up}.get(path)
+        if not handler:
             return self.send_error(404)
         size = min(int(self.headers.get("Content-Length") or 0), 8192)
         form = {k: v[0] for k, v in urllib.parse.parse_qs(self.rfile.read(size).decode("utf-8", "replace")).items()}
-        result = sign_up(form)
-        print("sign-up:", result, flush=True)  # no names or emails in the log
+        result = handler(form)
+        print(path.strip("/") + ":", result, flush=True)  # no names or emails in the log
         self.send_response(303)
         self.send_header("Location", back_to(form.get("next", ""), result))
         self.end_headers()

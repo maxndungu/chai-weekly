@@ -1,5 +1,5 @@
 # Sign-up helper for the detailed auction statistics. Runs in ~/chai-list next to the mailing list
-# (steps in deploy/listmonk/SETUP.md, step 10). Caddy sends https://list.chaiweekly.co.ke/data-signup here.
+# (steps in deploy/listmonk/SETUP.md, step 9). Caddy sends /data-signup and /news-signup on list.chaiweekly.co.ke here.
 services:
   datasignup:
     image: python:3.12-alpine
