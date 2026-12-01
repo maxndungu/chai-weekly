@@ -6,11 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>Detailed auction report · Chai Weekly</title>
-  <meta name="description" content="Average Mombasa auction prices for every CTC grade, by origin, at every sale since 2009.">
+  <meta name="description" content="Mombasa auction figures by origin, tea and grade at every sale since 2009, this year against last, and tables you can build and download.">
   
   <meta property="og:site_name" content="Chai Weekly">
   <meta property="og:title" content="Detailed auction report">
-  <meta property="og:description" content="Average Mombasa auction prices for every CTC grade, by origin, at every sale since 2009.">
+  <meta property="og:description" content="Mombasa auction figures by origin, tea and grade at every sale since 2009, this year against last, and tables you can build and download.">
   <meta property="og:url" content="https://chaiweekly.co.ke/auctions/detailed/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="en_GB">
@@ -22,7 +22,7 @@
   <meta property="og:image:alt" content="Chai Weekly nameplate: free weekly tea newspaper, chaiweekly.co.ke">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Detailed auction report">
-  <meta name="twitter:description" content="Average Mombasa auction prices for every CTC grade, by origin, at every sale since 2009.">
+  <meta name="twitter:description" content="Mombasa auction figures by origin, tea and grade at every sale since 2009, this year against last, and tables you can build and download.">
   <meta name="twitter:image" content="https://chaiweekly.co.ke/assets/share-newspaper.jpg">
   <link rel="icon" href="/preview2/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="/preview2/assets/favicon-32.png" type="image/png" sizes="32x32">
@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612011327">
+  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612011424">
   
 
 <script>
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script>
 // When the site's figures were last updated (the build time), and a short Nairobi-time label for it,
 // shown next to an "in progress" sale: e.g. "Updated Mon 23 Nov, 2:13 pm".
-window.CHAI_UPDATED = 1796131627000;
+window.CHAI_UPDATED = 1796135057000;
 window.chaiUpdated = function () {
   try {
     var d = new Date(window.CHAI_UPDATED);
@@ -105,8 +105,8 @@ window.chaiUpdated = function () {
   })();
   </script>
   
-  <div class="ticker" aria-label="Market snapshot"><span><b>Mombasa (Sale 48)</b> $2.36/kg <em>▼ 3¢</em> <i class="ticker-prov" data-sale-date="2026-11-30">provisional</i></span>
-      <span><b>Tea sold</b> 7.71M kg <em>▼ 2%</em></span><span><b>2026 average</b> $2.21/kg <em>47 sales</em></span><span><b>Colombo (Sale 46)</b> 5.28M kg offered <em>23 & 25 Nov</em></span>
+  <div class="ticker" aria-label="Market snapshot"><span><b>Mombasa (Sale 48)</b> $2.37/kg <em>▼ 2¢</em> <i class="ticker-prov" data-sale-date="2026-11-30">provisional</i></span>
+      <span><b>Tea sold</b> 7.97M kg <em>▲ 1%</em></span><span><b>2026 average</b> $2.21/kg <em>47 sales</em></span><span><b>Colombo (Sale 46)</b> 5.28M kg offered <em>23 & 25 Nov</em></span>
   </div>
   <script>
   // The newest Mombasa sale reads "in progress" while the auction is still running (auction date to Tuesday 17:30 Nairobi).
@@ -122,9 +122,40 @@ window.chaiUpdated = function () {
     <main><article class="analysis">
   <p class="kicker">Markets · Detailed auction report</p>
   <h1 class="headline">Every grade, every origin, every sale</h1>
-  <p class="deck">Average Mombasa auction prices for BP1, PF1, PD, DUST1 and the other CTC grades, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, sale by sale since 2009.</p>
+  <p class="deck">Kilos offered and sold, absorption and average prices at every Mombasa sale since 2009, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, down to each CTC grade.</p>
+  <div class="dash detail-bar" id="detail-bar">
+    <div class="dash-field"><span>Tea</span><div class="chips"><button type="button" class="chip" data-tea="all">All teas</button><button type="button" class="chip" data-tea="ctc">CTC</button><button type="button" class="chip" data-tea="P">Primary CTC</button><button type="button" class="chip" data-tea="S">Secondary CTC</button><button type="button" class="chip" data-tea="O">Orthodox</button></div></div>
+    <div class="dash-field"><span>Prices in</span><div class="chips"><button type="button" class="chip" data-unit="usd">US$ per kg</button><button type="button" class="chip" data-unit="usc">US cents</button></div></div>
+  </div>
+  <div id="detail" data-src="/preview2/assets/data/origin-sales.json?v=1796135057">
+  <section class="detail-sec" id="by-origin">
+    <h2 class="label rule">Sale by origin</h2>
+    <div class="dash">
+      <div class="dash-controls">
+        <label class="dash-field"><span>Year</span><select name="o-year"></select></label>
+        <label class="dash-field"><span>Sale</span><select name="o-sale"></select></label>
+        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="origin">CSV</button></div>
+      </div>
+      <div class="detail-table-wrap origin-table"></div>
+      <p class="fine origin-note"></p>
+    </div>
+  </section>
+  <section class="detail-sec" id="year-on-year">
+    <h2 class="label rule">This year against last year</h2>
+    <div class="dash">
+      <div class="dash-controls">
+        <label class="dash-field"><span>Year</span><select name="y-year"></select></label>
+        <label class="dash-field"><span>Origin</span><select name="y-origin"></select></label>
+        <label class="dash-field"><span>Figure</span><select name="y-fig"></select></label>
+        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="yoy">CSV</button></div>
+      </div>
+      <figure class="dash-panel yoy-panel"><figcaption><span class="dash-panel-h yoy-h"></span></figcaption><div class="chart dash-chart yoy-chart"></div></figure>
+      <div class="detail-table-wrap yoy-table"></div>
+    </div>
+  </section>
+  </div>
   
-  <section class="data-gate" id="detailed">
+  <section class="detail-sec" id="detailed">
     <h2 class="label rule">Grade prices by origin</h2>
     
   <div class="dash grades" id="grades" data-base="/preview2/assets/data/grades/" data-years="2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026">
@@ -132,7 +163,9 @@ window.chaiUpdated = function () {
     <div class="dash-controls">
       <label class="dash-field"><span>Year</span><select name="g-year"></select></label>
       <label class="dash-field"><span>Sale</span><select name="g-sale"></select></label>
-      <div class="dash-field"><span>Grades</span><div class="chips"><button type="button" class="chip" data-set="main">Main grades</button><button type="button" class="chip" data-set="other">Other grades</button></div></div>
+      <div class="dash-field"><span>Grades</span><div class="chips"><button type="button" class="chip" data-set="main">Primary</button><button type="button" class="chip" data-set="other">Secondary</button></div></div>
+      <div class="dash-field"><span>Show</span><div class="chips"><button type="button" class="chip" data-show="price">Price</button><button type="button" class="chip" data-show="mkt">Against market</button></div></div>
+      <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="grades">CSV</button></div>
     </div>
     <div class="grade-table-wrap"></div>
     <p class="fine grade-table-note"></p>
@@ -141,9 +174,27 @@ window.chaiUpdated = function () {
       <div class="chart dash-chart grade-chart"></div>
     </figure>
   </div>
-  <script defer src="/preview2/assets/grades.js?v=1796131627"></script>
+  <script defer src="/preview2/assets/grades.js?v=1796135057"></script>
   
   </section>
+  <section class="detail-sec" id="build">
+    <h2 class="label rule">Build a table</h2>
+    <div class="dash" id="builder">
+      <div class="dash-controls">
+        <label class="dash-field"><span>Rows</span><select name="b-rows"><option value="year">Years</option><option value="month">Months</option><option value="sale">Sales</option></select></label>
+        <label class="dash-field b-from"><span>From</span><select name="b-from"></select></label>
+        <label class="dash-field"><span class="b-to-label">To</span><select name="b-to"></select></label>
+        <label class="dash-field"><span>Columns</span><select name="b-cols"><option value="kenya">Kenya groups</option><option value="countries">Origins</option></select></label>
+        <label class="dash-field"><span>Figure</span><select name="b-fig"></select></label>
+        <label class="dash-field"><span>Show</span><select name="b-show"><option value="value">Figures</option><option value="change">Change on the row above</option><option value="yago">Change on a year earlier</option></select></label>
+        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="build">CSV</button></div>
+      </div>
+      <div class="detail-table-wrap build-table"></div>
+      <p class="fine build-note"></p>
+    </div>
+  </section>
+  <p class="fine detail-notes">Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. A year ago means the sale with the same number a year earlier. Where a figure is missing, the records for that sale do not support one.</p>
+  <script defer src="/preview2/assets/detailed.js?v=1796135057"></script>
   <p class="fine"><a href="/preview2/auctions/">← Back to the Mombasa auction, sale by sale</a></p>
 </article>
 </main>

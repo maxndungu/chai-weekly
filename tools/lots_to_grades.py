@@ -15,6 +15,10 @@ The 2024 "M4" catalogue (a separate secondary catalogue, about $1.30/kg) is left
 Sales of under 200 tonnes offered (one-off special sales) are left out.
 Sold = lots sold at the auction or straight after it (GeneralReport "Sold" and "Outsold"; "Private Sold" carries no
 price and is left out). Average = sale value / kg sold. Raw files stay with Maxwell; only these averages are kept.
+Private Sold lots are left out of offered too.
+Also writes _data/mombasa_origin_sales.csv: every lot (all grades) per sale, origin and tea class, where class is
+P (primary CTC: the main catalogues, grades BP1 PF1 PD DUST1), S (secondary CTC: catalogue S1, other CTC grades) or
+O (orthodox: catalogue M5, workbook TeaType Orthodox).
 Needs openpyxl (pip install openpyxl).
 
     MARKS_OUT=marks.csv MARK_GROUPS=groups.csv python tools/lots_to_grades.py <files...>
@@ -27,12 +31,17 @@ from datetime import datetime
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "_data" / "mombasa_grade_prices.csv"
+OUT_TOT = OUT.with_name("mombasa_origin_sales.csv")
+PRIMARY = {"BP1", "PF1", "PD", "DUST1"}
+CLASS_OF_CAT = {"M1": "P", "M2": "P", "M3": "P", "S1": "S", "M5": "O"}
 GRADES = ["BP1", "PF1", "PD", "DUST1", "BP", "PF", "DUST", "FNGS1", "FNGS", "BMF"]
 SECTORS = {"KTDA EOR": "KE-E", "KTDA WOR": "KE-W"}
 GROUPS = ("KE-E", "KE-W", "KE-ES", "KE-IN")
 COUNTRIES = {"UGANDA": "UG", "RWANDA": "RW", "TANZANIA": "TZ", "BURUNDI": "BI"}
 ORDER = ["KE", "KE-E", "KE-W", "KE-ES", "KE-IN", "UG", "RW", "TZ", "BI", "OTHER"]
 COLS = ["year", "sale", "date", "origin", "grade", "offered_kg", "sold_kg", "avg_usc"]
+COLS_TOT = ["year", "sale", "date", "origin", "tea", "offered_kg", "sold_kg", "avg_usc"]
+TEAS = ["P", "S", "O"]
 
 
 def num(v):
@@ -76,7 +85,7 @@ def rows_of(path):
     return ws.iter_rows(values_only=True)
 
 
-def read_workbook(path, agg, dates, marks):
+def read_workbook(path, agg, dates, marks, tot):
     hdr = None
     for row in rows_of(path):
         if hdr is None:
@@ -88,22 +97,22 @@ def read_workbook(path, agg, dates, marks):
         get = lambda k: row[hdr[k]] if k in hdr else None
         year, sale = int(get("Auction Year")), int(str(get("Auction No")).split("/")[-1])
         country, sector = str(get("Country") or "").strip().upper(), str(get("Sector") or "").strip().upper()
-        if str(get("TeaType") or "CTC").strip().upper() != "CTC":
-            continue
+        ctc = str(get("TeaType") or "CTC").strip().upper() == "CTC"
         grade = str(get("Grade") or "").strip().upper()
-        if grade not in GRADES:
-            continue
         dates.setdefault((year, sale), str(get("Sale date"))[:10])
         if country == "KENYA":
             g = group_of(get("Mark"), sector)
             origin = [g, "KE"] if g else ["KE"]
-            if not g:
+            if not g and ctc and grade in GRADES:
                 k = (str(get("Mark")).strip().upper(), sector)
                 marks[k] = marks.get(k, 0) + num(get("Weight Kgs"))
         else:
             origin = [COUNTRIES.get(country, "OTHER")]
         sold = num(get("Weight Sold"))
-        add(agg, year, sale, origin, grade, num(get("Weight Kgs")), sold, num(get("Sale Value")) if sold > 0 else 0)
+        value = num(get("Sale Value")) if sold > 0 else 0
+        add(tot, year, sale, origin, "O" if not ctc else "P" if grade in PRIMARY else "S", num(get("Weight Kgs")), sold, value)
+        if ctc and grade in GRADES:
+            add(agg, year, sale, origin, grade, num(get("Weight Kgs")), sold, value)
 
 
 def when(v):
@@ -140,9 +149,9 @@ def read_report(path, lots=None):
 
 
 def read_book(path):
-    agg, dates, marks = defaultdict(lambda: [0.0, 0.0, 0.0]), {}, {}
-    read_workbook(path, agg, dates, marks)
-    return dict(agg), dates, marks
+    agg, tot, dates, marks = defaultdict(lambda: [0.0, 0.0, 0.0]), defaultdict(lambda: [0.0, 0.0, 0.0]), {}, {}
+    read_workbook(path, agg, dates, marks, tot)
+    return dict(agg), dates, marks, dict(tot)
 
 
 def add(agg, year, sale, origins, grade, offered, sold, value):
@@ -151,8 +160,18 @@ def add(agg, year, sale, origins, grade, offered, sold, value):
         a[0] += offered; a[1] += sold; a[2] += value
 
 
+def write(out, cols, key, order, new):
+    """Years in new replace those years' rows in out; other years are kept."""
+    years = {str(r["year"]) for r in new}
+    rows = [r for r in (csv.DictReader(out.open()) if out.exists() else []) if r["year"] not in years] + new
+    rows.sort(key=lambda r: (int(r["year"]), int(r["sale"]), ORDER.index(r["origin"]), order.index(r[key])))
+    with out.open("w", newline="") as f:
+        w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(rows)
+
+
 def main(paths):
     agg, dates, marks = defaultdict(lambda: [0.0, 0.0, 0.0]), {}, {}
+    tot = defaultdict(lambda: [0.0, 0.0, 0.0])
     books = sorted((p for p in paths if "Auction Data" in Path(p).name), key=lambda p: Path(p).name)
     reports = defaultdict(list)  # folder year -> files
     for p in paths:
@@ -161,9 +180,11 @@ def main(paths):
             reports[int(y.group(1)) if y else 0].append(p)
     from multiprocessing import Pool
     pool = Pool(int(os.environ.get("JOBS", os.cpu_count() or 2)))
-    for p, (a, d, m) in zip(books, pool.map(read_book, books)):  # in year order, so later years' groups win
+    for p, (a, d, m, t) in zip(books, pool.map(read_book, books)):  # in year order, so later years' groups win
         for k, v in a.items():
             agg[k] = v
+        for k, v in t.items():
+            tot[k] = v
         dates.update(d)
         for k, v in m.items():
             marks[k] = marks.get(k, 0) + v
@@ -187,32 +208,37 @@ def main(paths):
             if not days[sale]:
                 continue
             dates.setdefault((year, sale), min(days[sale]).isoformat())
-            if l["grade"] not in GRADES or l["category"] == "M4":
+            if l["category"] == "M4" or l["status"] == "private sold":
                 continue
             sold = l["kg"] if l["status"] in ("sold", "outsold") else 0
             value = (l["value"] or l["price"] * l["kg"]) if sold else 0
+            graded = l["grade"] in GRADES and l["category"] != "M5"
             if l["country"] == "KENYA":
                 g = group_of(l["mark"])
-                if not g:
+                if not g and graded:
                     unmatched[(str(l["mark"]).strip().upper(), l["producer"])] += l["kg"]
                 origins = [g, "KE"] if g else ["KE"]
             else:
                 origins = [COUNTRIES.get(l["country"], "OTHER")]
-            add(agg, year, sale, origins, l["grade"], l["kg"], sold, value)
+            tea = CLASS_OF_CAT.get(l["category"]) or ("P" if l["grade"] in PRIMARY else "S")
+            add(tot, year, sale, origins, tea, l["kg"], sold, value)
+            if graded:
+                add(agg, year, sale, origins, l["grade"], l["kg"], sold, value)
         print(f"{year}: {len(days)} sales from {len(files)} sale files")
     size = defaultdict(float)
     for (y, s, o, g), a in agg.items():
         if o != "KE":
             size[(y, s)] += a[0]
     agg = {k: a for k, a in agg.items() if size[(k[0], k[1])] >= 200000}
+    tot = {k: a for k, a in tot.items() if size[(k[0], k[1])] >= 200000}
+    write(OUT_TOT, COLS_TOT, "tea", TEAS, [
+        {"year": y, "sale": s, "date": dates[(y, s)], "origin": o, "tea": t, "offered_kg": round(a[0]),
+         "sold_kg": round(a[1]), "avg_usc": round(a[2] / a[1] * 100, 1) if a[1] else ""}
+        for (y, s, o, t), a in tot.items()])
     new = [{"year": y, "sale": s, "date": dates[(y, s)], "origin": o, "grade": g, "offered_kg": round(a[0]),
             "sold_kg": round(a[1]), "avg_usc": round(a[2] / a[1] * 100, 1) if a[1] else ""}
            for (y, s, o, g), a in agg.items()]
-    years = {str(r["year"]) for r in new}
-    rows = [r for r in (csv.DictReader(OUT.open()) if OUT.exists() else []) if r["year"] not in years] + new
-    rows.sort(key=lambda r: (int(r["year"]), int(r["sale"]), ORDER.index(r["origin"]), GRADES.index(r["grade"])))
-    with OUT.open("w", newline="") as f:
-        w = csv.DictWriter(f, COLS); w.writeheader(); w.writerows(rows)
+    write(OUT, COLS, "grade", GRADES, new)
     if os.environ.get("MARKS_OUT"):
         with open(os.environ["MARKS_OUT"], "w", newline="") as f:
             w = csv.writer(f); w.writerow(["mark", "producer", "kg_offered", "group"])
