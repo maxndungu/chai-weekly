@@ -4,10 +4,10 @@
   var root = document.getElementById("grades");
   if (!root) return;
   var base = root.dataset.base, years = root.dataset.years.split(",").sort();
-  var ORIGINS = [["KE", "Kenya, all"], ["KE-E", "East of Rift, small-scale"], ["KE-W", "West of Rift, small-scale"],
-    ["KE-P", "Plantations"], ["UG", "Uganda"], ["RW", "Rwanda"], ["TZ", "Tanzania"], ["BI", "Burundi"], ["OTHER", "Other origins"]];
-  var SHORT = { "KE-E": "Kenya east", "KE-W": "Kenya west", "KE-P": "Plantations", UG: "Uganda", RW: "Rwanda" };
-  var LINES = [["KE-E", "#257de0"], ["KE-W", "#f47230"], ["KE-P", "#00b894"], ["UG", "#f2a600"], ["RW", "#ee7fac"]];
+  var ORIGINS = [["KE", "Kenya, all"], ["KE-E", "KTDA, east of the Rift"], ["KE-W", "KTDA, west of the Rift"],
+    ["KE-ES", "Estates"], ["KE-IN", "Independent factories"], ["UG", "Uganda"], ["RW", "Rwanda"], ["TZ", "Tanzania"], ["BI", "Burundi"], ["OTHER", "Other origins"]];
+  var SHORT = { "KE-E": "KTDA east", "KE-W": "KTDA west", "KE-ES": "Estates", "KE-IN": "Independents", UG: "Uganda", RW: "Rwanda" };
+  var LINES = [["KE-E", "#257de0"], ["KE-W", "#f47230"], ["KE-ES", "#00b894"], ["KE-IN", "#f2a600"], ["UG", "#ee7fac"], ["RW", "#008a17"]];
   var SETS = { main: ["BP1", "PF1", "PD", "DUST1"], other: ["BP", "PF", "DUST", "FNGS1", "FNGS", "BMF"] };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var cache = {}, state = { year: years[years.length - 1], sale: null, set: "main", grade: "PF1" };
