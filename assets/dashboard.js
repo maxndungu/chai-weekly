@@ -79,6 +79,16 @@
       r.ctc = { p: num(e.ctc_avg_usd_kg), kg: num(e.ctc_sold_kg) };
       r.orthodox = { p: num(e.orthodox_avg_usd_kg), kg: num(e.orthodox_sold_kg) };
     });
+    // Offered kg and lots for all teas from Maxwell's own auction records (_data/mombasa_offered.csv), used only where
+    // EATTA has not published offered and Combrok's figures are not in yet. Sold kg stays EATTA's.
+    (data.offered || []).forEach(function (o) {
+      var r = rows[key(+o.year, +o.sale)];
+      if (!r) return;
+      if (!r.all.off && !(r.cb.all && r.cb.all.off)) {
+        r.all.off = num(o.offered_kg);
+        r.cb.all = Object.assign({}, r.cb.all, { off: num(o.offered_kg), lo: num(o.offered_lots), ls: num(o.sold_lots) });
+      }
+    });
     Object.keys(rows).map(function (k) { return rows[k]; }).filter(function (r) { return r.y && r.n; })
       .sort(function (a, b) { return a.y - b.y || a.n - b.n; })
       .forEach(function (r) { (byYear[r.y] = byYear[r.y] || []).push(r); });
