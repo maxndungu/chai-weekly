@@ -210,6 +210,12 @@ if stories:
                 f'<tr><td style="padding:14px 18px;"><div style="font-family:{SANS}; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; margin:0 0 6px;">In this edition</div>'
                 f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr></table>')
 
+# Greets each reader by first name when they gave one (Maxwell, 1 Dec 2026). listmonk fills it in per reader.
+# A reader who left the name blank gets the part of their email before the @ as their name; they get "Hello,".
+GREETING_MARK = "CHAI-GREETING-MARK"
+GREETING = ('{{ $n := .Subscriber.Name }}{{ if and $n (ne (lower $n) (lower (index (splitList "@" .Subscriber.Email) 0))) }}'
+            'Hello {{ .Subscriber.FirstName }},{{ else }}Hello,{{ end }}')
+
 words = len(re.findall(r"\w+", body))
 # The email is the short version (Maxwell, 26 Nov 2026): headline, contents and a link to the full edition on the web.
 # Only a booked sponsor box from the issue comes along with it.
@@ -221,6 +227,7 @@ if ad_html:
 content = f"""{masthead}
 {ticker}
 <div style="padding-top:28px;">
+  <div style="font-family:{SERIF}; font-size:17px; color:{INK}; margin:0 0 16px;">{GREETING_MARK}</div>
   <div style="font-family:{SANS}; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:{ACCENT}; margin:0 0 10px;">Edition No. {esc(issue)} · {esc(short_date)}</div>
   <h1 class="cw-headline" style="font-family:{DISPLAY}; font-size:36px; line-height:1.1; font-weight:700; color:{INK}; margin:0 0 14px;">{esc(title)}</h1>
   {f'<div style="font-family:{SERIF}; font-size:20px; line-height:1.4; color:{INK2}; margin:0 0 14px;">{esc(deck)}</div>' if deck else ''}
@@ -245,10 +252,11 @@ content = content.replace("{{", "{ {").replace("}}", "} }")
 plain = plain.replace("{{", "{ {").replace("}}", "} }")
 
 if os.environ.get("EMAIL_HTML_OUT"):
-    page = TEMPLATE_FILE.read_text().replace('{{ template "content" . }}', content)
+    page = TEMPLATE_FILE.read_text().replace('{{ template "content" . }}', content.replace(GREETING_MARK, "Hello Wanjiku,"))
     page = re.sub(r"\{\{[^}]*\}\}", lambda mm: "Chai Weekly No. " + issue if "Subject" in mm.group(0) else ("#" if "URL" in mm.group(0) else ""), page)
     pathlib.Path(os.environ["EMAIL_HTML_OUT"]).write_text(page)
     print("Email preview saved:", os.environ["EMAIL_HTML_OUT"], f"({len(page.encode()) // 1024} KB)")
+content = content.replace(GREETING_MARK, GREETING)
 if os.environ.get("LISTMONK_DRY_RUN"):
     sys.exit(0)
 

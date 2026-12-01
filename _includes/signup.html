@@ -6,6 +6,8 @@
   {%- if site.news_signup_url != "" %}
   <form action="{{ site.news_signup_url }}" method="post" class="signup-form signup-ask">
     <input type="hidden" name="next" value="{{ '/subscribe/thanks/' | absolute_url }}">
+    <label for="lm-name-{{ sid }}" class="sr">First name</label>
+    <input type="text" name="name" id="lm-name-{{ sid }}" placeholder="Your first name" autocomplete="given-name" maxlength="60" required>
     <label for="lm-email-{{ sid }}" class="sr">Email address</label>
     <input type="email" name="email" id="lm-email-{{ sid }}" placeholder="Your email" required>
     <label for="lm-role-{{ sid }}" class="sr">What do you do in tea?</label>
@@ -24,6 +26,8 @@
   <form action="{{ site.listmonk_url }}/subscription/form" method="post" class="signup-form">
     <input type="hidden" name="l" value="{{ site.listmonk_list_uuid }}">
     <input type="hidden" name="next" value="{{ '/subscribe/thanks/' | absolute_url }}">
+    <label for="lm-name-{{ sid }}" class="sr">First name</label>
+    <input type="text" name="name" id="lm-name-{{ sid }}" placeholder="Your first name" autocomplete="given-name" maxlength="60" required>
     <label for="lm-email-{{ sid }}" class="sr">Email address</label>
     <input type="email" name="email" id="lm-email-{{ sid }}" placeholder="Your email" required>
   {%- endif %}
