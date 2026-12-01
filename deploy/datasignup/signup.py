@@ -61,7 +61,10 @@ def news_sign_up(form):
     if not EMAIL.match(email) or not env("NEWS_LIST_ID"):
         return "bad" if env("NEWS_LIST_ID") else "error"
     # Left blank: no role saved, so a reader who answered before keeps their answer.
-    return add(email, "", [int(env("NEWS_LIST_ID"))], {"role": role} if role in NEWS_ROLES else {})
+    name = clean(form.get("name"), 60)
+    if not name:
+        return "bad"
+    return add(email, name, [int(env("NEWS_LIST_ID"))], {"role": role} if role in NEWS_ROLES else {})
 
 
 def add(email, name, lists, attribs):
@@ -82,7 +85,7 @@ def add(email, name, lists, attribs):
         s = found[0]
         have = [l["id"] for l in s.get("lists", []) if l.get("subscription_status") != "unsubscribed"]
         api("PUT", f"/api/subscribers/{s['id']}", {
-            "email": s["email"], "name": s.get("name") or name, "status": s.get("status", "enabled"),
+            "email": s["email"], "name": given if (given := clean(name, 120)) and given != email.split("@")[0] else (s.get("name") or name), "status": s.get("status", "enabled"),
             "lists": sorted(set(have + lists)), "attribs": {**(s.get("attribs") or {}), **attribs},
             "preconfirm_subscriptions": False})
         new = [l for l in lists if l not in have]

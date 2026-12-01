@@ -7,6 +7,7 @@ import os
 import pathlib
 import subprocess
 import sys
+import re
 import tempfile
 import textwrap
 import unittest
@@ -219,7 +220,11 @@ class Listmonk(unittest.TestCase):
         self.assertNotIn("<h2", body)
         self.assertIn("Markets: Best price", sent["altbody"])
         self.assertIn("Read the full edition: https://example.org/chai-weekly/issues/2026/11/18/issue-003/", sent["altbody"])
-        self.assertNotIn("{{", body + sent["altbody"])
+        # The greeting is the only listmonk template code in the email: it puts each reader's first name in.
+        self.assertIn("Hello {{ .Subscriber.FirstName }},", body)
+        self.assertEqual(body.count("{{ $n := .Subscriber.Name }}"), 1)
+        without_greeting = re.sub(r"\{\{ \$n := .*?\{\{ end \}\}", "", body)
+        self.assertNotIn("{{", without_greeting + sent["altbody"])
         self.assertNotIn("{%", body + sent["altbody"])
         self.assertIn("/admin/campaigns/7", stdout)
 
