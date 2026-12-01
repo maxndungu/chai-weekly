@@ -278,18 +278,18 @@ nano auction-pull.env
 Paste the token after `GITHUB_TOKEN=`, save with Ctrl+O, Enter, Ctrl+X. Then switch it on:
 
 ```sh
-(crontab -l 2>/dev/null; echo '13,28,43,58 * * * * cd ~/chai-list && ./auction-pull.sh >> auction-pull.log 2>&1') | crontab -
+(crontab -l 2>/dev/null; echo '0,15,30,45 * * * * cd ~/chai-list && ./auction-pull.sh >> auction-pull.log 2>&1') | crontab -
 ```
 
 It wakes every 15 minutes and only starts an update at the auction-data times. To see what it did:
 `tail -20 ~/chai-list/auction-pull.log` ("Started." means GitHub accepted it). When the token expires the log
 says so: make a new one the same way and paste it into `auction-pull.env`.
 
-If you set this up before 30 Nov 2026 (hourly), update it to every 15 minutes with:
+If you set this up before 1 Dec 2026, update it with:
 
 ```sh
 cd ~/chai-list && curl -fsSL https://raw.githubusercontent.com/maxndungu/chai-weekly/main/deploy/auction-pull/pull.sh -o auction-pull.sh
-crontab -l | sed 's#^13[0-9,]* \* \* \* \* cd ~/chai-list && ./auction-pull.sh#13,28,43,58 * * * * cd ~/chai-list \&\& ./auction-pull.sh#' | crontab -
+crontab -l | sed 's#^[0-9,]* \* \* \* \* cd ~/chai-list && ./auction-pull.sh#0,15,30,45 * * * * cd ~/chai-list \&\& ./auction-pull.sh#' | crontab -
 ```
 
 ## If something goes wrong
