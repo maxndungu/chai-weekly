@@ -4,13 +4,13 @@ _data/mombasa_grade_prices.csv. Feeds the detailed statistics (test copy, /previ
 Two kinds of file are read, in one run:
   "Auction Data YYYY.xlsx"   yearly workbooks (2009-2023): one row per lot with country and sector
   "GeneralReport*.xlsx"      one sale per file (2023 on): one row per lot, sale in the "Sale Code" column
-The yearly workbooks give each Kenyan selling mark its group (small-scale east or west of the Rift, plantations),
-and GeneralReport files, which don't say, take the group from there. Marks not found are placed with plantations when the
-producer is not KTDA-managed; KTDA marks not found go to "Kenya, all" only. Both are listed in the marks file for Maxwell to place; a CSV of his answers (mark,group with group KE-E, KE-W
-or KE-P) is read from MARK_GROUPS if set.
+Kenyan selling marks are grouped from Maxwell's producer directory (MARK_GROUPS: a CSV of mark,group with group
+KE-E or KE-W for KTDA small-scale factories east or west of the Rift, KE-ES for estates, KE-IN for independent
+factories and Nyayo Tea Zones). Marks missing from it fall back to the yearly workbooks' sector for KTDA factories;
+anything else counts in "Kenya, all" only and is listed in MARKS_OUT for Maxwell to place.
 
-Origins: Kenya all, small-scale east of the Rift, small-scale west of the Rift, plantations (all other Kenyan
-factories), Uganda, Rwanda, Tanzania, Burundi, other origins. Grades: the CTC grades in GRADES.
+Origins: Kenya all, small-scale (KTDA) east of the Rift, small-scale west of the Rift, estates, independent
+factories, Uganda, Rwanda, Tanzania, Burundi, other origins. Grades: the CTC grades in GRADES.
 The 2024 "M4" catalogue (a separate secondary catalogue, about $1.30/kg) is left out, as in the official totals.
 Sales of under 200 tonnes offered (one-off special sales) are left out.
 Sold = lots sold at the auction or straight after it (GeneralReport "Sold" and "Outsold"; "Private Sold" carries no
@@ -28,9 +28,10 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "_data" / "mombasa_grade_prices.csv"
 GRADES = ["BP1", "PF1", "PD", "DUST1", "BP", "PF", "DUST", "FNGS1", "FNGS", "BMF"]
-SECTORS = {"KTDA EOR": "KE-E", "KTDA WOR": "KE-W", "PLANTATIONS": "KE-P"}
+SECTORS = {"KTDA EOR": "KE-E", "KTDA WOR": "KE-W"}
+GROUPS = ("KE-E", "KE-W", "KE-ES", "KE-IN")
 COUNTRIES = {"UGANDA": "UG", "RWANDA": "RW", "TANZANIA": "TZ", "BURUNDI": "BI"}
-ORDER = ["KE", "KE-E", "KE-W", "KE-P", "UG", "RW", "TZ", "BI", "OTHER"]
+ORDER = ["KE", "KE-E", "KE-W", "KE-ES", "KE-IN", "UG", "RW", "TZ", "BI", "OTHER"]
 COLS = ["year", "sale", "date", "origin", "grade", "offered_kg", "sold_kg", "avg_usc"]
 
 
@@ -43,6 +44,30 @@ def num(v):
 
 def mark_key(m):
     return re.sub(r"[^A-Z0-9]", "", str(m or "").upper())
+
+
+def load_groups():
+    groups = {}
+    if os.environ.get("MARK_GROUPS") and Path(os.environ["MARK_GROUPS"]).exists():
+        for r in csv.DictReader(open(os.environ["MARK_GROUPS"])):
+            if r.get("group") in GROUPS:
+                groups[mark_key(r["mark"])] = r["group"]
+    return groups
+
+
+GROUP_OF = load_groups()
+
+
+def group_of(mark, sector=""):
+    """Kenyan mark -> group, from the directory (exact, then the longer name starting with the shorter one),
+    then the workbook sector for KTDA factories. None when unknown."""
+    k = mark_key(mark)
+    if k in GROUP_OF:
+        return GROUP_OF[k]
+    for d, g in GROUP_OF.items():
+        if len(min(k, d, key=len)) >= 5 and (k.startswith(d) or d.startswith(k)):
+            return g
+    return SECTORS.get(str(sector or "").strip().upper())
 
 
 def rows_of(path):
@@ -63,15 +88,20 @@ def read_workbook(path, agg, dates, marks):
         get = lambda k: row[hdr[k]] if k in hdr else None
         year, sale = int(get("Auction Year")), int(str(get("Auction No")).split("/")[-1])
         country, sector = str(get("Country") or "").strip().upper(), str(get("Sector") or "").strip().upper()
-        if country == "KENYA" and sector in SECTORS:
-            marks[mark_key(get("Mark"))] = (year, SECTORS[sector])
         if str(get("TeaType") or "CTC").strip().upper() != "CTC":
             continue
         grade = str(get("Grade") or "").strip().upper()
         if grade not in GRADES:
             continue
         dates.setdefault((year, sale), str(get("Sale date"))[:10])
-        origin = ([SECTORS.get(sector, "KE-P"), "KE"] if country == "KENYA" else [COUNTRIES.get(country, "OTHER")])
+        if country == "KENYA":
+            g = group_of(get("Mark"), sector)
+            origin = [g, "KE"] if g else ["KE"]
+            if not g:
+                k = (str(get("Mark")).strip().upper(), sector)
+                marks[k] = marks.get(k, 0) + num(get("Weight Kgs"))
+        else:
+            origin = [COUNTRIES.get(country, "OTHER")]
         sold = num(get("Weight Sold"))
         add(agg, year, sale, origin, grade, num(get("Weight Kgs")), sold, num(get("Sale Value")) if sold > 0 else 0)
 
@@ -134,15 +164,14 @@ def main(paths):
     for p, (a, d, m) in zip(books, pool.map(read_book, books)):  # in year order, so later years' groups win
         for k, v in a.items():
             agg[k] = v
-        dates.update(d); marks.update(m)
+        dates.update(d)
+        for k, v in m.items():
+            marks[k] = marks.get(k, 0) + v
         print(f"{Path(p).name}: read")
     book_years = {y for (y, s) in dates}
-    groups = {mark_key(m): g for m, (y, g) in marks.items()}
-    if os.environ.get("MARK_GROUPS") and Path(os.environ["MARK_GROUPS"]).exists():
-        for r in csv.DictReader(open(os.environ["MARK_GROUPS"])):
-            if r.get("group") in ("KE-E", "KE-W", "KE-P"):
-                groups[mark_key(r["mark"])] = r["group"]
     unmatched = Counter()
+    for (m, sector), kg in marks.items():
+        unmatched[(m, (sector or "").title() + " (yearly workbooks)")] += kg
     for year, files in sorted(reports.items()):
         if year in book_years:
             print(f"{year}: yearly workbook used, {len(files)} sale files skipped")
@@ -163,11 +192,8 @@ def main(paths):
             sold = l["kg"] if l["status"] in ("sold", "outsold") else 0
             value = (l["value"] or l["price"] * l["kg"]) if sold else 0
             if l["country"] == "KENYA":
-                g = groups.get(mark_key(l["mark"]))
-                if not g and "KTDA" not in l["producer"].upper():
-                    g = "KE-P"  # not KTDA-managed: plantations and independent factories, as in the yearly workbooks
-                    unmatched[(str(l["mark"]).strip().upper(), l["producer"] + " (placed with plantations)")] += l["kg"]
-                elif not g:
+                g = group_of(l["mark"])
+                if not g:
                     unmatched[(str(l["mark"]).strip().upper(), l["producer"])] += l["kg"]
                 origins = [g, "KE"] if g else ["KE"]
             else:
@@ -192,8 +218,7 @@ def main(paths):
             w = csv.writer(f); w.writerow(["mark", "producer", "kg_offered", "group"])
             for (m, prod), kg in unmatched.most_common():
                 w.writerow([m, prod, round(kg), ""])
-    total_ke = sum(a[0] for (y, s, o, g), a in agg.items() if o == "KE" and y not in book_years)
-    print(f"Kenyan kg in sale files without a group: {sum(unmatched.values()) / max(total_ke, 1):.1%}")
+    print(f"Kenyan marks without a group: {len(unmatched)} (counted in Kenya, all only)")
 
 
 if __name__ == "__main__":
