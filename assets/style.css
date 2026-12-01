@@ -121,6 +121,14 @@ a { color:inherit; }
   .auctions-head > .signup-small { display:block; }
   .signup-phone-only { display:none !important; }
 }
+/* Auctions: the four headline tiles sit under the intro, beside the subscribe box (Maxwell, 1 Dec), so there is no
+   empty gap under the intro. The column is narrower there, so two tiles a row until the screen is wide enough for four. */
+@media (min-width:760px) and (max-width:1179px) {
+  .auctions-head .stat-row { grid-template-columns:repeat(2, 1fr); }
+  .auctions-head .stat:nth-child(2n+1) { padding-left:0; border-left:0; }
+  .auctions-head .stat:nth-child(n+3) { border-top:1px solid var(--hair); }
+}
+@media (min-width:1180px) { .auctions-head .stat-row { grid-template-columns:repeat(4, 1fr); } }
 .signup.signup-small { padding:12px 14px 14px; }
 .signup.signup-small p { font-size:14px; line-height:1.45; margin:0 0 10px; }
 .signup.signup-small .signup-form { flex-direction:column; gap:6px; }
