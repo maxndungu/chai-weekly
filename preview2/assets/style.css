@@ -506,3 +506,5 @@ a { color:inherit; }
   .grade-table tr.sub th { padding-left:8px; }
   .grade-table caption { font-size:11px; }
 }
+.detail-link { margin:28px 0 0; padding:14px 18px; background:var(--box); border-top:2px solid var(--rule); font:600 15px/1.4 var(--sans); }
+.detail-link a { color:var(--accent); text-decoration:none; } .detail-link a:hover { text-decoration:underline; }
