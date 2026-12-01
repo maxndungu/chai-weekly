@@ -125,5 +125,4 @@ is not counted in the reader stats. Its own changes live in `tools/preview2-patc
 from main with `tools/build_preview2.sh` after a patch changes or when it should catch up with the live site.
 
 The first test there is the detailed auction report at /preview2/auctions/detailed/ (grade prices by origin, `tools/preview2-patches/01-detailed-auction-stats.patch`),
-from `_data/mombasa_grade_prices.csv` (rebuild with `tools/lots_to_grades.py` from the lot workbooks). The sign-up form
-posts to `deploy/datasignup` on the VPS (deploy/listmonk/SETUP.md step 9).
+from `_data/mombasa_grade_prices.csv` (rebuild with `tools/lots_to_grades.py` from the lot workbooks). It is open to everyone, with no sign-up.

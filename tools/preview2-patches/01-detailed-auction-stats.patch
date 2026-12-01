@@ -1,62 +1,3 @@
-diff --git a/_includes/data-signup.html b/_includes/data-signup.html
-new file mode 100644
-index 0000000..b68b1f1
---- /dev/null
-+++ b/_includes/data-signup.html
-@@ -0,0 +1,53 @@
-+{%- comment -%}
-+Detailed auction report, open to readers who sign up (name, email, company, role). The form posts to the sign-up helper on the VPS (deploy/datasignup), which adds the
-+reader to the "Auction data" list in listmonk and sends them back here with ?signup=ok.
-+Usage: {% capture detail %}...the detailed tables...{% endcapture %}{% include data-signup.html detail=detail %}
-+{%- endcomment -%}
-+<section class="data-gate" id="detailed">
-+  <h2 class="label rule">Grade prices by origin</h2>
-+  <div class="data-locked">
-+    <p class="data-pitch"><strong>Tell us who you are and the detailed report opens straight away.</strong>
-+      Average prices for every grade, by origin, at every Mombasa sale since 2009.</p>
-+    <p class="data-msg" hidden data-for="bad">Please fill in your name, a working email address and your company.</p>
-+    <p class="data-msg" hidden data-for="error">Something went wrong on our side. Please try again in a few minutes.</p>
-+    <form class="data-form" action="{{ site.data_signup_url }}" method="post">
-+      <input type="hidden" name="next" value="{{ page.url | absolute_url }}">
-+      <label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>
-+      <label>Email<input type="email" name="email" autocomplete="email" required maxlength="200"></label>
-+      <label>Company or organisation<input name="company" autocomplete="organization" required maxlength="160"></label>
-+      <label>What you do in tea
-+        <select name="role">
-+          <option value="grower">Grow tea</option>
-+          <option value="factory">Run or work at a factory</option>
-+          <option value="broker">Broker</option>
-+          <option value="buyer">Buy, blend or pack</option>
-+          <option value="warehouse">Warehouse or logistics</option>
-+          <option value="researcher">Research, finance or government</option>
-+          <option value="other" selected>Something else</option>
-+        </select>
-+      </label>
-+      <label class="data-check"><input type="checkbox" name="newsletter" value="1" checked> Also send me Chai Weekly, free every Wednesday</label>
-+      <input type="text" name="nonce" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
-+      <button type="submit">Open the detailed report</button>
-+      <p class="fine">We'll email you once to confirm your address. We never share your details.</p>
-+    </form>
-+  </div>
-+  <div class="data-open" hidden>
-+    <p class="data-msg" hidden data-for="ok">Thank you. The detailed figures are open on this device. Please click the link in the email we just sent to confirm your address.</p>
-+    {{ include.detail }}
-+  </div>
-+</section>
-+<script>
-+(function () {
-+  var box = document.getElementById("detailed"), key = "chai-data-access", q = new URLSearchParams(location.search), r = q.get("signup");
-+  function store(v) { try { if (v) localStorage.setItem(key, v); return localStorage.getItem(key); } catch (e) { return null; } }
-+  var open = store(r === "ok" ? "1" : null) === "1" || r === "ok";
-+  box.querySelector(".data-locked").hidden = open;
-+  box.querySelector(".data-open").hidden = !open;
-+  if (r) {
-+    var m = box.querySelector('.data-msg[data-for="' + r + '"]');
-+    if (m) { m.hidden = false; box.scrollIntoView(); }
-+    history.replaceState(null, "", location.pathname + "#detailed");
-+  }
-+})();
-+</script>
 diff --git a/_includes/masthead.html b/_includes/masthead.html
 index 80eb2d3..641ba31 100644
 --- a/_includes/masthead.html
@@ -451,26 +392,16 @@ index 0000000..eff581f
 +  draw();
 +})();
 diff --git a/assets/style.css b/assets/style.css
-index bf80c93..349bb32 100644
+index bf80c93..f4cfafb 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -473,3 +473,38 @@ a { color:inherit; }
+@@ -473,3 +473,28 @@ a { color:inherit; }
  .dash-legend i.k-cons { border-top: 3px solid #79A68D; }
  .prod-trade-key { margin: 2px 0 0; font-size: 12px; }
  @media (max-width: 760px) { .tmap-controls .dash-field { flex: 1 1 100%; } }
 +
-+/* Detailed statistics behind a free sign-up (_includes/data-signup.html) */
++/* Detailed auction report (auctions-detailed.html) */
 +.data-gate { margin-top:8px; }
-+.data-locked { background:var(--box); border-top:2px solid var(--rule); padding:18px; }
-+.data-pitch { margin:0 0 14px; max-width:62ch; }
-+.data-form { display:grid; grid-template-columns:minmax(0, 1fr); gap:12px; max-width:640px; }
-+.data-form label { display:flex; flex-direction:column; gap:4px; font:600 13px/1.3 var(--sans); letter-spacing:.02em; }
-+.data-form input, .data-form select { font:16px var(--sans); padding:9px 10px; border:1px solid var(--rule); background:#fff; border-radius:0; }
-+.data-form .data-check { flex-direction:row; align-items:center; gap:8px; font-weight:400; }
-+.data-form button { justify-self:start; padding:12px 20px; border:0; border-radius:0; background:var(--ink); color:var(--paper); font:800 13px var(--sans); letter-spacing:.08em; text-transform:uppercase; cursor:pointer; }
-+.data-form .fine { margin:0; }
-+.data-msg { font:600 15px/1.4 var(--sans); color:var(--accent); }
-+@media (min-width:700px) { .data-form { grid-template-columns:1fr 1fr; } .data-form .data-check, .data-form button, .data-form .fine { grid-column:1 / -1; } }
 +.grades { margin:0; }
 +.grade-table-wrap { overflow-x:auto; margin-top:18px; }
 +.grade-table th[scope=row] { font:600 14px var(--sans); text-transform:none; letter-spacing:0; color:var(--ink); white-space:normal; min-width:150px; border-bottom:1px solid var(--hair); }
@@ -495,10 +426,10 @@ index bf80c93..349bb32 100644
 +.detail-link a { color:var(--accent); text-decoration:none; } .detail-link a:hover { text-decoration:underline; }
 diff --git a/auctions-detailed.html b/auctions-detailed.html
 new file mode 100644
-index 0000000..c02c172
+index 0000000..2e26e67
 --- /dev/null
 +++ b/auctions-detailed.html
-@@ -0,0 +1,31 @@
+@@ -0,0 +1,34 @@
 +---
 +layout: default
 +title: Detailed auction report
@@ -527,7 +458,10 @@ index 0000000..c02c172
 +  </div>
 +  <script defer src="{{ '/assets/grades.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 +  {% endcapture %}
-+  {% include data-signup.html detail=grade_detail %}
++  <section class="data-gate" id="detailed">
++    <h2 class="label rule">Grade prices by origin</h2>
++    {{ grade_detail }}
++  </section>
 +  <p class="fine"><a href="{{ '/auctions/' | relative_url }}">← Back to the Mombasa auction, sale by sale</a></p>
 +</article>
 diff --git a/auctions.html b/auctions.html
