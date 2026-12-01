@@ -124,5 +124,8 @@ features are tried before they go live (first: detailed auction statistics behin
 is not counted in the reader stats. Its own changes live in `tools/preview2-patches/*.patch`. Rebuild it
 from main with `tools/build_preview2.sh` after a patch changes or when it should catch up with the live site.
 
-The first test there is the detailed auction report at /preview2/auctions/detailed/ (grade prices by origin, `tools/preview2-patches/01-detailed-auction-stats.patch`),
-from `_data/mombasa_grade_prices.csv` (rebuild with `tools/lots_to_grades.py` from the lot workbooks). It is open to everyone, with no sign-up.
+The first test there is the detailed auction report at /preview2/auctions/detailed/ (`tools/preview2-patches/01-detailed-auction-stats.patch`):
+a tea switch (all, CTC, primary CTC, secondary CTC, orthodox) and a US$ per kg or US cents switch, sale by origin, this year against last year,
+grade prices by origin (or against the market), and a table builder, each with a CSV download. Data: `_data/mombasa_origin_sales.csv` (every lot
+by sale, origin and tea class) and `_data/mombasa_grade_prices.csv`, both rebuilt with `tools/lots_to_grades.py` from the lot files. It is open to
+everyone, with no sign-up.
