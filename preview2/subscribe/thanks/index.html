@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="/preview2/assets/style.css?v=202611280532">
+  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612011206">
   
 
 <script>
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script>
 // When the site's figures were last updated (the build time), and a short Nairobi-time label for it,
 // shown next to an "in progress" sale: e.g. "Updated Mon 23 Nov, 2:13 pm".
-window.CHAI_UPDATED = 1795843945000;
+window.CHAI_UPDATED = 1796126807000;
 window.chaiUpdated = function () {
   try {
     var d = new Date(window.CHAI_UPDATED);
@@ -96,8 +96,8 @@ window.chaiUpdated = function () {
   })();
   </script>
   
-  <div class="ticker" aria-label="Market snapshot"><span><b>Mombasa (Sale 47)</b> $2.39/kg <em>▲ 5¢</em></span>
-      <span><b>Tea sold</b> 7.88M kg <em>▲ 4%</em></span><span><b>2026 average</b> $2.21/kg <em>47 sales</em></span><span><b>Colombo (Sale 46)</b> 5.28M kg offered <em>23 & 25 Nov</em></span>
+  <div class="ticker" aria-label="Market snapshot"><span><b>Mombasa (Sale 48)</b> $2.36/kg <em>▼ 3¢</em> <i class="ticker-prov" data-sale-date="2026-11-30">provisional</i></span>
+      <span><b>Tea sold</b> 7.7M kg <em>▼ 2%</em></span><span><b>2026 average</b> $2.21/kg <em>47 sales</em></span><span><b>Colombo (Sale 46)</b> 5.28M kg offered <em>23 & 25 Nov</em></span>
   </div>
   <script>
   // The newest Mombasa sale reads "in progress" while the auction is still running (auction date to Tuesday 17:30 Nairobi).
@@ -111,13 +111,60 @@ window.chaiUpdated = function () {
 </header>
 
     <main><article class="analysis">
+  <div class="signup-problem" hidden>
+    <p class="kicker">Subscribe</p>
+    <h1 class="headline" data-for="bad">Please check your name and email.</h1>
+    <h1 class="headline" data-for="error">Something went wrong on our side.</h1>
+    <p class="deck">Please try again below. Nothing was saved.</p>
+    <section class="signup">
+  <h2 class="label">Subscribe, free</h2>
+  <p>The week in tea, in your inbox every Wednesday. Free, and you can unsubscribe any time.</p>
+  
+  <form action="https://list.chaiweekly.co.ke/news-signup" method="post" class="signup-form signup-ask">
+    <input type="hidden" name="next" value="https://chaiweekly.co.ke/preview2/subscribe/thanks/">
+    <label for="lm-name-retry" class="sr">First name</label>
+    <input type="text" name="name" id="lm-name-retry" placeholder="Your first name" autocomplete="given-name" maxlength="60" required>
+    <label for="lm-email-retry" class="sr">Email address</label>
+    <input type="email" name="email" id="lm-email-retry" placeholder="Your email" required>
+    <label for="lm-role-retry" class="sr">What do you do in tea?</label>
+    <select name="role" id="lm-role-retry" required>
+      <option value="" selected disabled>What do you do in tea?</option>
+      <option value="grower">I grow tea</option>
+      <option value="factory">I run or work at a factory</option>
+      <option value="broker">Broker</option>
+      <option value="buyer">I buy, blend or pack tea</option>
+      <option value="warehouse">Warehouse or logistics</option>
+      <option value="researcher">Research, finance or government</option>
+      <option value="reader">I just love tea</option>
+      <option value="other">Something else</option>
+    </select>
+    <input type="text" name="nonce" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+    <button type="submit">Subscribe</button>
+  </form>
+  <p class="fine">We'll send one email to confirm your address. Nothing else until you click it.</p>
+  
+</section>
+
+  </div>
+  <div class="signup-done">
   <p class="kicker">Subscribe</p>
   <h1 class="headline">Almost done. Please check your email.</h1>
   <p class="deck">We've sent you one email from Chai Weekly. Click the button in it to confirm. Soon after, we'll email you the latest edition, and the next one reaches you on Wednesday.</p>
   <p>Can't see it after a few minutes? Look in your spam or promotions folder, and mark it "not spam" so the weekly issue reaches your inbox.</p>
   <p><strong>Read this week's edition now:</strong> <a href="/preview2/issues/2026/11/25/issue-004/">Mombasa Tea Fetches Its Best Price of 2026 as Kenya Pushes Its Own Brands →</a></p>
+  </div>
   <p class="byline"><a href="/preview2/">Back to the front page →</a></p>
 </article>
+<script>
+(function () {
+  var r = new URLSearchParams(location.search).get("signup");
+  if (r !== "bad" && r !== "error") return;
+  document.querySelector(".signup-done").hidden = true;
+  var box = document.querySelector(".signup-problem");
+  box.hidden = false;
+  box.querySelectorAll("[data-for]").forEach(function (h) { h.hidden = h.getAttribute("data-for") !== r; });
+})();
+</script>
 </main>
     
     <footer class="colophon">

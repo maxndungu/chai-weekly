@@ -5,7 +5,7 @@
   if (!root) return;
   var base = root.dataset.base, years = root.dataset.years.split(",").sort();
   var ORIGINS = [["KE", "Kenya, all"], ["KE-E", "East of Rift, small-scale"], ["KE-W", "West of Rift, small-scale"],
-    ["KE-P", "Plantations"], ["UG", "Uganda"], ["RW", "Rwanda"], ["TZ", "Tanzania"], ["BI", "Burundi"], ["OTHER", "Other origins"]];
+    ["KE-P", "Plantations and independents"], ["UG", "Uganda"], ["RW", "Rwanda"], ["TZ", "Tanzania"], ["BI", "Burundi"], ["OTHER", "Other origins"]];
   var SHORT = { "KE-E": "Kenya east", "KE-W": "Kenya west", "KE-P": "Plantations", UG: "Uganda", RW: "Rwanda" };
   var LINES = [["KE-E", "#257de0"], ["KE-W", "#f47230"], ["KE-P", "#00b894"], ["UG", "#f2a600"], ["RW", "#ee7fac"]];
   var SETS = { main: ["BP1", "PF1", "PD", "DUST1"], other: ["BP", "PF", "DUST", "FNGS1", "FNGS", "BMF"] };

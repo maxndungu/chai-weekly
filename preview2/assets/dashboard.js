@@ -79,6 +79,16 @@
       r.ctc = { p: num(e.ctc_avg_usd_kg), kg: num(e.ctc_sold_kg) };
       r.orthodox = { p: num(e.orthodox_avg_usd_kg), kg: num(e.orthodox_sold_kg) };
     });
+    // Offered kg and lots for all teas from Maxwell's own auction records (_data/mombasa_offered.csv), used only where
+    // EATTA has not published offered and Combrok's figures are not in yet. Sold kg stays EATTA's.
+    (data.offered || []).forEach(function (o) {
+      var r = rows[key(+o.year, +o.sale)];
+      if (!r) return;
+      if (!r.all.off && !(r.cb.all && r.cb.all.off)) {
+        r.all.off = num(o.offered_kg);
+        r.cb.all = Object.assign({}, r.cb.all, { off: num(o.offered_kg), lo: num(o.offered_lots), ls: num(o.sold_lots) });
+      }
+    });
     Object.keys(rows).map(function (k) { return rows[k]; }).filter(function (r) { return r.y && r.n; })
       .sort(function (a, b) { return a.y - b.y || a.n - b.n; })
       .forEach(function (r) { (byYear[r.y] = byYear[r.y] || []).push(r); });
@@ -175,11 +185,17 @@
   }
   function saveUrl() {
     if (!window.history || !history.replaceState) return;
-    var q = new URLSearchParams(location.search);
-    q.set("year", st.year); q.set("from", st.from); q.set("to", st.to);
+    // A run that ends at the newest sale (whole year, last 4, last 13) is saved as such, not as sale numbers,
+    // so a reload or a shared link moves on to each new sale as it arrives. Only a hand-picked run keeps its numbers.
+    var q = new URLSearchParams(location.search), k = quickOf(), newest = st.year === years[years.length - 1];
+    q.delete("year"); q.delete("from"); q.delete("to"); q.delete("last");
+    if (!k || !newest) q.set("year", st.year);
+    if (!k) { q.set("from", st.from); q.set("to", st.to); }
+    else if (k !== "all") q.set("last", k);
     if (st.tea === "all") q.delete("tea"); else q.set("tea", st.tea);
     if (st.cmp) q.delete("compare"); else q.set("compare", "no");
-    history.replaceState(null, "", location.pathname + "?" + q.toString() + location.hash);
+    var qs = q.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
   }
   function wire() {
     $("dash-year").addEventListener("change", function () { setYear(+this.value); update(); });
@@ -557,6 +573,10 @@
     st.from = nums.indexOf(+q.get("from")) >= 0 ? +q.get("from") : rows[0].n;
     st.to = nums.indexOf(+q.get("to")) >= 0 ? +q.get("to") : rows[rows.length - 1].n;
     if (st.from > st.to) st.from = st.to;
+    if (q.get("last") === "4" || q.get("last") === "13") applyQuick(q.get("last"));
+    // Links saved before 30 Nov 2026 held the whole year as sale numbers ("from=1&to=47"): one that stops a
+    // single sale short of the newest is last week's whole-year view, so it opens on the newest sale too.
+    else if (st.year === years[years.length - 1] && rows.length > 1 && st.from === rows[0].n && st.to === rows[rows.length - 2].n) applyQuick("all");
     if (TEA[q.get("tea")]) st.tea = q.get("tea");
     st.cmp = q.get("compare") !== "no";
     wire(); update();
