@@ -1,21 +1,19 @@
 diff --git a/_includes/data-signup.html b/_includes/data-signup.html
 new file mode 100644
-index 0000000..694a042
+index 0000000..b68b1f1
 --- /dev/null
 +++ b/_includes/data-signup.html
-@@ -0,0 +1,55 @@
+@@ -0,0 +1,53 @@
 +{%- comment -%}
-+Detailed auction statistics, open free to readers who sign up (name, email, company, role) until
-+site.data_free_until. The form posts to the sign-up helper on the VPS (deploy/datasignup), which adds the
++Detailed auction report, open to readers who sign up (name, email, company, role). The form posts to the sign-up helper on the VPS (deploy/datasignup), which adds the
 +reader to the "Auction data" list in listmonk and sends them back here with ?signup=ok.
 +Usage: {% capture detail %}...the detailed tables...{% endcapture %}{% include data-signup.html detail=detail %}
 +{%- endcomment -%}
 +<section class="data-gate" id="detailed">
-+  <h2 class="label rule">Detailed statistics</h2>
++  <h2 class="label rule">Grade prices by origin</h2>
 +  <div class="data-locked">
-+    <p class="data-pitch"><strong>Free to read until {{ site.data_free_until | date: "%-d %B %Y" }}.</strong>
-+      Tell us who you are and the detailed figures open straight away. Readers who sign up now keep a founding-member
-+      price when the detail becomes a paid service. The weekly averages on this page stay free for everyone.</p>
++    <p class="data-pitch"><strong>Tell us who you are and the detailed report opens straight away.</strong>
++      Average prices for every grade, by origin, at every Mombasa sale since 2009.</p>
 +    <p class="data-msg" hidden data-for="bad">Please fill in your name, a working email address and your company.</p>
 +    <p class="data-msg" hidden data-for="error">Something went wrong on our side. Please try again in a few minutes.</p>
 +    <form class="data-form" action="{{ site.data_signup_url }}" method="post">
@@ -36,7 +34,7 @@ index 0000000..694a042
 +      </label>
 +      <label class="data-check"><input type="checkbox" name="newsletter" value="1" checked> Also send me Chai Weekly, free every Wednesday</label>
 +      <input type="text" name="nonce" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
-+      <button type="submit">Open the detailed statistics</button>
++      <button type="submit">Open the detailed report</button>
 +      <p class="fine">We'll email you once to confirm your address. We never share your details.</p>
 +    </form>
 +  </div>
@@ -59,6 +57,44 @@ index 0000000..694a042
 +  }
 +})();
 +</script>
+diff --git a/_includes/masthead.html b/_includes/masthead.html
+index 80eb2d3..641ba31 100644
+--- a/_includes/masthead.html
++++ b/_includes/masthead.html
+@@ -28,7 +28,13 @@ window.chaiUpdated = function () {
+   {%- assign data_on = false -%}{%- if u == "/production/" or u == "/tea-map/" or u == "/weather/" -%}{%- assign data_on = true -%}{%- endif -%}
+   <nav class="sections" aria-label="Main">
+     <a href="{{ latest.url | relative_url }}"{% if u == latest.url %} aria-current="page"{% endif %}>This week</a>
+-    <a href="{{ '/auctions/' | relative_url }}"{% if u == "/auctions/" %} aria-current="page"{% endif %}>Auctions</a>
++    <details class="nav-more">
++      <summary{% if u == "/auctions/" or u == "/auctions/detailed/" %} aria-current="page"{% endif %}>Auctions</summary>
++      <div class="nav-menu">
++        <a href="{{ '/auctions/' | relative_url }}"{% if u == "/auctions/" %} aria-current="page"{% endif %}>Mombasa auction<small>Prices and volumes, sale by sale since 1992</small></a>
++        <a href="{{ '/auctions/detailed/' | relative_url }}"{% if u == "/auctions/detailed/" %} aria-current="page"{% endif %}>Detailed report<small>Every grade by origin, every sale since 2009</small></a>
++      </div>
++    </details>
+     <details class="nav-more">
+       <summary{% if data_on %} aria-current="page"{% endif %}>Tea data</summary>
+       <div class="nav-menu">
+@@ -42,11 +48,14 @@ window.chaiUpdated = function () {
+     <a href="{{ '/about/' | relative_url }}"{% if u == "/about/" %} aria-current="page"{% endif %}>About</a>
+   </nav>
+   <script>
+-  // Close the "Tea data" menu when a reader taps elsewhere or presses Escape.
++  // Close the drop-down menus when a reader taps elsewhere, opens the other one or presses Escape.
+   (function () {
+-    var d = document.querySelector(".nav-more"); if (!d) return;
+-    document.addEventListener("click", function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
+-    document.addEventListener("keydown", function (e) { if (e.key === "Escape") d.open = false; });
++    var ds = document.querySelectorAll(".nav-more");
++    ds.forEach(function (d) {
++      d.addEventListener("toggle", function () { if (d.open) ds.forEach(function (o) { if (o !== d) o.open = false; }); });
++      document.addEventListener("click", function (e) { if (d.open && !d.contains(e.target)) d.open = false; });
++      document.addEventListener("keydown", function (e) { if (e.key === "Escape") d.open = false; });
++    });
+   })();
+   </script>
+   {%- comment -%}
 diff --git a/assets/data/grades/2009.json b/assets/data/grades/2009.json
 new file mode 100644
 index 0000000..b84d730
@@ -415,10 +451,10 @@ index 0000000..eff581f
 +  draw();
 +})();
 diff --git a/assets/style.css b/assets/style.css
-index bf80c93..17d03e3 100644
+index bf80c93..349bb32 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -473,3 +473,36 @@ a { color:inherit; }
+@@ -473,3 +473,38 @@ a { color:inherit; }
  .dash-legend i.k-cons { border-top: 3px solid #79A68D; }
  .prod-trade-key { margin: 2px 0 0; font-size: 12px; }
  @media (max-width: 760px) { .tmap-controls .dash-field { flex: 1 1 100%; } }
@@ -455,14 +491,25 @@ index bf80c93..17d03e3 100644
 +  .grade-table tr.sub th { padding-left:8px; }
 +  .grade-table caption { font-size:11px; }
 +}
-diff --git a/auctions.html b/auctions.html
-index ba3994f..e26c371 100644
---- a/auctions.html
-+++ b/auctions.html
-@@ -47,6 +47,25 @@ rail: false
-     <div class="table-wrap"><table class="data-table" id="t-year"></table></div>
-   </section>
- 
++.detail-link { margin:28px 0 0; padding:14px 18px; background:var(--box); border-top:2px solid var(--rule); font:600 15px/1.4 var(--sans); }
++.detail-link a { color:var(--accent); text-decoration:none; } .detail-link a:hover { text-decoration:underline; }
+diff --git a/auctions-detailed.html b/auctions-detailed.html
+new file mode 100644
+index 0000000..c02c172
+--- /dev/null
++++ b/auctions-detailed.html
+@@ -0,0 +1,31 @@
++---
++layout: default
++title: Detailed auction report
++description: Average Mombasa auction prices for every CTC grade, by origin, at every sale since 2009.
++permalink: /auctions/detailed/
++rail: false
++---
++<article class="analysis">
++  <p class="kicker">Markets · Detailed auction report</p>
++  <h1 class="headline">Every grade, every origin, every sale</h1>
++  <p class="deck">Average Mombasa auction prices for BP1, PF1, PD, DUST1 and the other CTC grades, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, sale by sale since 2009.</p>
 +  {% capture grade_detail %}
 +  <div class="dash grades" id="grades" data-base="{{ '/assets/data/grades/' | relative_url }}" data-years="{{ site.data.mombasa_grade_prices | map: 'year' | uniq | join: ',' }}">
 +    <p class="chart-note">Average price for each grade by origin at every Mombasa sale, US$ per kg, CTC teas. KTDA factories are run for smallholder growers; independents are privately owned factories that buy leaf from growers.</p>
@@ -481,6 +528,17 @@ index ba3994f..e26c371 100644
 +  <script defer src="{{ '/assets/grades.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 +  {% endcapture %}
 +  {% include data-signup.html detail=grade_detail %}
++  <p class="fine"><a href="{{ '/auctions/' | relative_url }}">← Back to the Mombasa auction, sale by sale</a></p>
++</article>
+diff --git a/auctions.html b/auctions.html
+index ba3994f..743eb51 100644
+--- a/auctions.html
++++ b/auctions.html
+@@ -47,6 +47,8 @@ rail: false
+     <div class="table-wrap"><table class="data-table" id="t-year"></table></div>
+   </section>
+ 
++  <p class="detail-link"><a href="{{ '/auctions/detailed/' | relative_url }}">Detailed auction report: prices for every grade by origin, sale by sale since 2009 →</a></p>
 +
    <section class="sources">
      <h2 class="label rule">Data and sources</h2>
