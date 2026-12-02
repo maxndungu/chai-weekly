@@ -16,6 +16,10 @@ Sales of under 200 tonnes offered (one-off special sales) are left out.
 Sold = lots sold at the auction or straight after it (GeneralReport "Sold" and "Outsold"; "Private Sold" carries no
 price and is left out). Average = sale value / kg sold. Raw files stay with Maxwell; only these averages are kept.
 Private Sold lots are left out of offered too.
+Grade rows also carry the lowest and highest price paid for a lot of that grade (min_usc, max_usc).
+Also writes _data/mombasa_price_bands.csv: primary CTC kilos offered and sold per sale, origin and price band. A selling
+mark's band is its average primary CTC price at that sale (BANDS, US$ per kg); a mark that sold nothing at a sale keeps
+the band of the last sale where it sold (in the same year or earlier), and is left out if it has none yet.
 Also writes _data/mombasa_origin_sales.csv: every lot (all grades) per sale, origin and tea class, where class is
 P (primary CTC: the main catalogues, grades BP1 PF1 PD DUST1), S (secondary CTC: catalogue S1, other CTC grades) or
 O (orthodox: catalogue M5, workbook TeaType Orthodox).
@@ -39,7 +43,10 @@ SECTORS = {"KTDA EOR": "KE-E", "KTDA WOR": "KE-W"}
 GROUPS = ("KE-E", "KE-W", "KE-ES", "KE-IN")
 COUNTRIES = {"UGANDA": "UG", "RWANDA": "RW", "TANZANIA": "TZ", "BURUNDI": "BI"}
 ORDER = ["KE", "KE-E", "KE-W", "KE-ES", "KE-IN", "UG", "RW", "TZ", "BI", "OTHER"]
-COLS = ["year", "sale", "date", "origin", "grade", "offered_kg", "sold_kg", "avg_usc"]
+COLS = ["year", "sale", "date", "origin", "grade", "offered_kg", "sold_kg", "avg_usc", "min_usc", "max_usc"]
+OUT_BANDS = OUT.with_name("mombasa_price_bands.csv")
+COLS_BANDS = ["year", "sale", "date", "origin", "band", "offered_kg", "sold_kg", "avg_usc"]
+BANDS = [("A", 3.0), ("B", 2.5), ("C", 2.0), ("D", 1.5), ("E", 0.0)]  # A: $3.00 and over ... E: under $1.50
 COLS_TOT = ["year", "sale", "date", "origin", "tea", "offered_kg", "sold_kg", "avg_usc"]
 TEAS = ["P", "S", "O"]
 
@@ -85,7 +92,7 @@ def rows_of(path):
     return ws.iter_rows(values_only=True)
 
 
-def read_workbook(path, agg, dates, marks, tot):
+def read_workbook(path, agg, dates, marks, tot, mk=None):
     hdr = None
     for row in rows_of(path):
         if hdr is None:
@@ -110,9 +117,12 @@ def read_workbook(path, agg, dates, marks, tot):
             origin = [COUNTRIES.get(country, "OTHER")]
         sold = num(get("Weight Sold"))
         value = num(get("Sale Value")) if sold > 0 else 0
-        add(tot, year, sale, origin, "O" if not ctc else "P" if grade in PRIMARY else "S", num(get("Weight Kgs")), sold, value)
+        tea = "O" if not ctc else "P" if grade in PRIMARY else "S"
+        add(tot, year, sale, origin, tea, num(get("Weight Kgs")), sold, value)
         if ctc and grade in GRADES:
             add(agg, year, sale, origin, grade, num(get("Weight Kgs")), sold, value)
+        if tea == "P" and mk is not None:
+            add_mark(mk, year, sale, country, get("Mark"), origin, num(get("Weight Kgs")), sold, value)
 
 
 def when(v):
@@ -149,15 +159,34 @@ def read_report(path, lots=None):
 
 
 def read_book(path):
-    agg, tot, dates, marks = defaultdict(lambda: [0.0, 0.0, 0.0]), defaultdict(lambda: [0.0, 0.0, 0.0]), {}, {}
-    read_workbook(path, agg, dates, marks, tot)
-    return dict(agg), dates, marks, dict(tot)
+    agg, tot, dates, marks = defaultdict(new_cell), defaultdict(new_cell), {}, {}
+    mk = defaultdict(lambda: [None, 0.0, 0.0, 0.0])
+    read_workbook(path, agg, dates, marks, tot, mk)
+    return dict(agg), dates, marks, dict(tot), dict(mk)
+
+
+def new_cell():
+    return [0.0, 0.0, 0.0, None, None]  # offered, sold, value, lowest and highest lot price
 
 
 def add(agg, year, sale, origins, grade, offered, sold, value):
+    p = value / sold if sold > 0 and value > 0 else None
     for o in origins:
         a = agg[(year, sale, o, grade)]
         a[0] += offered; a[1] += sold; a[2] += value
+        if p is not None:
+            a[3] = p if a[3] is None else min(a[3], p)
+            a[4] = p if a[4] is None else max(a[4], p)
+
+
+def add_mark(mk, year, sale, country, mark, origins, offered, sold, value):
+    """Primary CTC per selling mark and sale, for the price bands."""
+    m = mk[(year, sale, country + "|" + mark_key(mark))]
+    m[0] = origins; m[1] += offered; m[2] += sold; m[3] += value
+
+
+def band_of(price):
+    return next(b for b, lo in BANDS if price >= lo)
 
 
 def write(out, cols, key, order, new):
@@ -170,8 +199,9 @@ def write(out, cols, key, order, new):
 
 
 def main(paths):
-    agg, dates, marks = defaultdict(lambda: [0.0, 0.0, 0.0]), {}, {}
-    tot = defaultdict(lambda: [0.0, 0.0, 0.0])
+    agg, dates, marks = defaultdict(new_cell), {}, {}
+    tot = defaultdict(new_cell)
+    mk = {}
     books = sorted((p for p in paths if "Auction Data" in Path(p).name), key=lambda p: Path(p).name)
     reports = defaultdict(list)  # folder year -> files
     for p in paths:
@@ -180,7 +210,8 @@ def main(paths):
             reports[int(y.group(1)) if y else 0].append(p)
     from multiprocessing import Pool
     pool = Pool(int(os.environ.get("JOBS", os.cpu_count() or 2)))
-    for p, (a, d, m, t) in zip(books, pool.map(read_book, books)):  # in year order, so later years' groups win
+    for p, (a, d, m, t, b) in zip(books, pool.map(read_book, books)):  # in year order, so later years' groups win
+        mk.update(b)
         for k, v in a.items():
             agg[k] = v
         for k, v in t.items():
@@ -198,6 +229,7 @@ def main(paths):
             print(f"{year}: yearly workbook used, {len(files)} sale files skipped")
             continue
         lots = {}
+        mkr = defaultdict(lambda: [None, 0.0, 0.0, 0.0])
         for part in pool.map(read_report, sorted(files)):
             lots.update(part)
         days = defaultdict(Counter)
@@ -224,19 +256,35 @@ def main(paths):
             add(tot, year, sale, origins, tea, l["kg"], sold, value)
             if graded:
                 add(agg, year, sale, origins, l["grade"], l["kg"], sold, value)
+            if tea == "P":
+                add_mark(mkr, year, sale, l["country"], l["mark"], origins, l["kg"], sold, value)
+        mk.update(mkr)
         print(f"{year}: {len(days)} sales from {len(files)} sale files")
     size = defaultdict(float)
     for (y, s, o, g), a in agg.items():
         if o != "KE":
             size[(y, s)] += a[0]
     agg = {k: a for k, a in agg.items() if size[(k[0], k[1])] >= 200000}
+    bands, last = defaultdict(new_cell), {}
+    for (y, s, key), m in sorted(mk.items(), key=lambda kv: (kv[0][0], kv[0][1])):
+        if m[2] > 0 and m[3] > 0:
+            last[key] = band_of(m[3] / m[2])
+        if key in last and size[(y, s)] >= 200000:
+            for o in m[0]:
+                c = bands[(y, s, o, last[key])]
+                c[0] += m[1]; c[1] += m[2]; c[2] += m[3]
+    write(OUT_BANDS, COLS_BANDS, "band", [b for b, _ in BANDS], [
+        {"year": y, "sale": s, "date": dates[(y, s)], "origin": o, "band": b, "offered_kg": round(a[0]),
+         "sold_kg": round(a[1]), "avg_usc": round(a[2] / a[1] * 100, 1) if a[1] else ""}
+        for (y, s, o, b), a in bands.items()])
     tot = {k: a for k, a in tot.items() if size[(k[0], k[1])] >= 200000}
     write(OUT_TOT, COLS_TOT, "tea", TEAS, [
         {"year": y, "sale": s, "date": dates[(y, s)], "origin": o, "tea": t, "offered_kg": round(a[0]),
          "sold_kg": round(a[1]), "avg_usc": round(a[2] / a[1] * 100, 1) if a[1] else ""}
         for (y, s, o, t), a in tot.items()])
     new = [{"year": y, "sale": s, "date": dates[(y, s)], "origin": o, "grade": g, "offered_kg": round(a[0]),
-            "sold_kg": round(a[1]), "avg_usc": round(a[2] / a[1] * 100, 1) if a[1] else ""}
+            "sold_kg": round(a[1]), "avg_usc": round(a[2] / a[1] * 100, 1) if a[1] else "",
+            "min_usc": round(a[3] * 100) if a[3] is not None else "", "max_usc": round(a[4] * 100) if a[4] is not None else ""}
            for (y, s, o, g), a in agg.items()]
     write(OUT, COLS, "grade", GRADES, new)
     if os.environ.get("MARKS_OUT"):
