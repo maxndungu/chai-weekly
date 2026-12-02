@@ -7,6 +7,9 @@
 # so the VPS clock's time zone does not matter. A run started this way begins within a minute.
 # Needs auction-pull.env next to it with GITHUB_TOKEN= (a fine-grained token for maxndungu/chai-weekly
 # with Actions: read and write). See deploy/listmonk/SETUP.md step 10. Never commit that file.
+# Early on Wednesday it also starts the news collection for the draft (news only, the auction data files are left
+# alone), with a second try if today's sources file is still missing, so the draft session (03:47 Nairobi)
+# finds the file and Maxwell has the draft by 07:00 (Maxwell, 2 Dec).
 # Internal: do not publish these times anywhere on the site or in the newsletter.
 set -e
 cd "$(dirname "$0")"
@@ -17,18 +20,27 @@ set -a; . ./auction-pull.env; set +a
 NOW=$(date -u -d '+3 hours' +%u:%H:%M)   # Nairobi: weekday (1 = Monday) : hour : minute
 DAY=${NOW%%:*}; HM=${NOW#*:}; HOUR=${HM%%:*}; MIN=${HM#*:}
 SLOT=$(( ${MIN#0} / 15 * 15 ))           # which quarter-hour slot this run is (cron runs at :00, :15, :30, :45)
+INPUTS='{"csv_only":"true"}'
+WHAT="auction-data update"
 case "$DAY:$HOUR:$SLOT" in
+  3:01:0|3:02:30)                                         # Wednesday news for the draft, then a second try
+    TODAY=$(date -u -d '+3 hours' +%F)
+    if [ "$HOUR" = 02 ] && curl -sSf -o /dev/null -H "Authorization: Bearer $GITHUB_TOKEN" \
+         "https://api.github.com/repos/maxndungu/chai-weekly/contents/sources/$TODAY.md?ref=main"; then
+      exit 0                                              # the first run already saved today's file
+    fi
+    INPUTS='{"news_only":"true"}'; WHAT="Wednesday news collection" ;;
   [12]:0[89]:*|[12]:1[0-6]:*|[12]:17:0) ;;                # sale days: every 15 minutes, 08:00 to 17:00
   3:12:0|3:17:0) ;;                                       # Wednesday recheck
   5:14:0) ;;                                              # Friday, final figures
   *) exit 0 ;;
 esac
 
-echo "--- $(date -u '+%F %T') UTC: starting the auction-data update"
+echo "--- $(date -u '+%F %T') UTC: starting the $WHAT"
 code=$(curl -sS -o auction-pull.out -w '%{http_code}' -X POST \
   -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" \
   https://api.github.com/repos/maxndungu/chai-weekly/actions/workflows/gather-sources.yml/dispatches \
-  -d '{"ref":"main","inputs":{"csv_only":"true"}}')
+  -d "{\"ref\":\"main\",\"inputs\":$INPUTS}")
 if [ "$code" = 204 ]; then
   echo "Started."
 else
