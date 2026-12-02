@@ -371,7 +371,7 @@
       var list = buyerRows(d, st.uSale, st.uOrigin, st.uGrade), tot = list.reduce(function (a, b) { return { kg: a.kg + b.kg, val: a.val + b.val }; }, { kg: 0, val: 0 });
       var mkt = tot.kg ? tot.val / tot.kg : null, what = (st.uSale === "all" ? "Sales " + sales[0] + " to " + sales[sales.length - 1] + ", " + y : "Sale " + st.uSale + ", " + day(d.dates[st.uSale]) + " " + y) +
         ", " + NAME[st.uOrigin] + ", " + GRADE_SETS.find(function (g) { return g[0] === st.uGrade; })[1];
-      if (!list.length) { box.innerHTML = '<p class="chart-note">No purchases for this choice.</p>'; $(".u-pie").innerHTML = ""; return; }
+      if (!list.length) { box.innerHTML = '<p class="chart-note">No purchases for this choice.</p>'; return; }
       var h = '<table class="data-table detail-table buyers"><caption>' + esc(what) + '</caption><thead><tr><th>Buyer</th><th class="num">Kilos<br>bought</th><th class="num">Share</th><th class="num">Average<br>price</th><th class="num sm-hide">Against<br>average</th>' +
         (st.uSale === "all" ? '<th class="num sm-hide">Sales<br>bought at</th>' : "") + "</tr></thead><tbody>";
       var rows = [["Rank", "Buyer", "Kilos bought", "Share %", "Average price " + unitWord(), "Against the average " + unitWord()].concat(st.uSale === "all" ? ["Sales bought at"] : [])];
@@ -386,9 +386,6 @@
       var more = $(".u-table .more-rows");
       if (more) more.addEventListener("click", function () { st.uAll = !st.uAll; buyers(); });
       csv.buyers = { name: "mombasa-buyers-" + y + "-" + (st.uSale === "all" ? "year" : "sale-" + st.uSale) + "-" + st.uOrigin.toLowerCase() + "-" + st.uGrade.toLowerCase(), rows: rows };
-      var top = list.slice(0, 9), rest = list.slice(9).reduce(function (a, b) { return a + b.kg; }, 0);
-      donut(".u-pie", { title: "Share of kilos bought", fmt: kgTxt, centre: kgTxt(tot.kg).replace(" kg", ""), sub: "kg bought", note: what,
-        slices: top.map(function (b) { return { label: d.buyers[b.i], value: b.kg }; }).concat(rest ? [{ label: "Other buyers", value: rest, color: "#c9c5bb" }] : []) });
       // one buyer
       if (st.uBuyer == null || !d.buyers[st.uBuyer] || !list.some(function (b) { return b.i === st.uBuyer; })) st.uBuyer = list[0].i;
       fill($("[name=u-buyer]"), list.map(function (b) { return [b.i, d.buyers[b.i]]; }), st.uBuyer);
