@@ -1,8 +1,8 @@
 # Automatic weekly draft: instructions for Claude
 
-A scheduled Claude session follows this file every Wednesday at about 07:15 Nairobi time, after
-the early-morning "Gather sources" job (00:41 Nairobi, retried at 05:17) has committed `sources/YYYY-MM-DD.md`. The goal is a finished
-draft waiting as a pull request. Publishing is on Wednesdays because the Mombasa auction runs on Monday (sometimes into Tuesday): use that sale's final figures and the reporting published on Monday-Tuesday to build the week's narrative. The draft is for Maxwell's ~15 minute review. Merging the pull request
+A scheduled Claude session follows this file every Wednesday at about 03:47 Nairobi time, after
+the early-morning "Gather sources" run (started around 01:00 Nairobi by the VPS and by GitHub, retried at about 02:30) has committed `sources/YYYY-MM-DD.md`. The goal is a finished
+draft waiting as a pull request by 07:00 Nairobi, when Maxwell reviews it: open the pull request before step 8 (the social clip), and don't stop to ask questions (put them in the reviewer notes). Publishing is on Wednesdays because the Mombasa auction runs on Monday (sometimes into Tuesday): use that sale's final figures and the reporting published on Monday-Tuesday to build the week's narrative. The draft is for Maxwell's ~15 minute review. Merging the pull request
 publishes the issue to the site; nothing goes live without that merge.
 
 ## Steps
