@@ -1,0 +1,504 @@
+diff --git a/assets/detailed-more.js b/assets/detailed-more.js
+index bbe0b27..a6d20f1 100644
+--- a/assets/detailed-more.js
++++ b/assets/detailed-more.js
+@@ -4,7 +4,8 @@
+    Data: assets/data/origin-sales.json [year, sale, date, origin, tea, offered_kg, sold_kg, avg_usc|null];
+          assets/data/price-bands.json  [year, sale, date, origin, band, offered_kg, sold_kg, avg_usc|null] (primary CTC);
+          assets/data/grades/<year>.json [sale, date, origin, grade, sold_kg, avg_usc|null, offered_kg, min_usc, max_usc];
+-         assets/data/kes-usd.json      [date, shillings per US dollar]. */
++         assets/data/kes-usd.json      [date, shillings per US dollar];
++         assets/data/buyers/<year>.json {buyers: [names], dates: {sale: date}, rows: [sale, origin, grade, buyer, kg, value US cents]}. */
+ (function () {
+   var host = document.getElementById("detail-more");
+   if (!host) return;
+@@ -16,7 +17,7 @@
+   var TEAS = { all: ["P", "S", "O"], ctc: ["P", "S"], P: ["P"], S: ["S"], O: ["O"] };
+   var TEA_NAME = { all: "all teas", ctc: "CTC", P: "primary CTC", S: "secondary CTC", O: "orthodox" };
+   var PRIMARY = ["BP1", "PF1", "PD", "DUST1"], SECONDARY = ["BP", "PF", "DUST", "FNGS1", "FNGS", "BMF"];
+-  var BANDS = [["A", "$3.00 and over", "#173E32"], ["B", "$2.50 to $2.99", "#2f7a5c"], ["C", "$2.00 to $2.49", "#6aa784"], ["D", "$1.50 to $1.99", "#b9d3a6"], ["E", "Under $1.50", "#e3cf9c"]];
++  var BANDS = [["A", "$3.00 and over", "#8e6bd1"], ["B", "$2.50 to $2.99", "#2a6fdb"], ["C", "$2.00 to $2.49", "#2ca25f"], ["D", "$1.50 to $1.99", "#f2c12e"], ["E", "Under $1.50", "#f28e2b"]];
+   var GROUP_LINES = [["KE-E", "#257de0"], ["KE-W", "#f47230"], ["KE-ES", "#00b894"], ["KE-IN", "#f2a600"]];
+   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+   var $ = function (s) { return document.querySelector(s); };
+@@ -105,6 +106,12 @@
+     hit.addEventListener("pointerleave", function () { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+   }
+ 
++  var COL = { ALL: "#4e79a7", KE: "#2a6fdb", UG: "#f28e2b", RW: "#2ca25f", TZ: "#e15759", BI: "#8e6bd1", OTHER: "#8a8f87", "KE-E": "#2a6fdb", "KE-W": "#f28e2b", "KE-ES": "#2ca25f", "KE-IN": "#f2c12e" };
++  var GRADE_COL = { BP1: "#2a6fdb", PF1: "#f28e2b", PD: "#2ca25f", DUST1: "#e15759", BP: "#8e6bd1", PF: "#17a2b8", DUST: "#f2c12e", FNGS1: "#e377c2", FNGS: "#9c6b4e", BMF: "#8a8f87", X: "#b07aa1", O: "#4e79a7" };
++  var SHORT = { ALL: "All", KE: "Kenya", "KE-E": "KTDA east", "KE-W": "KTDA west", "KE-ES": "Estates", "KE-IN": "Independents", UG: "Uganda", RW: "Rwanda", TZ: "Tanzania", BI: "Burundi", OTHER: "Other" };
++  function kgTxt(v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + " m kg" : v >= 1e3 ? Math.round(v / 1e3).toLocaleString("en") + " thousand kg" : Math.round(v) + " kg"; }
++  function donut(sel, o) { var el = $(sel); if (el && window.CWPie) window.CWPie.donut(el, o); }
++
+   /* 1. year to date */
+   function ytd() {
+     var y = st.tYear, ly = String(+y - 1), n = lastSale(y), teas = TEAS[S.tea];
+@@ -126,6 +133,12 @@
+     });
+     $(".ytd-table").innerHTML = any ? h + "</tbody></table>" : '<p class="chart-note">No ' + TEA_NAME[S.tea] + " figures for this year.</p>";
+     csv.ytd = { name: "mombasa-year-to-date-" + y + "-" + S.tea, rows: rows };
++    var ytdOf = function (o) { var a = sum(list.map(function (s) { return agg(y, s, o, teas); })); return a ? a.sold : 0; }, tAll = ytdOf("ALL"), tKe = ytdOf("KE");
++    $(".ytd-pies").innerHTML = '<div class="pie-slot pie-y1"></div><div class="pie-slot pie-y2"></div>';
++    donut(".pie-y1", { title: "Kilos sold by origin, year to date", fmt: kgTxt, centre: kgTxt(tAll).replace(" kg", ""), sub: "kg sold", note: "Sales 1 to " + n + ", " + y + ", " + TEA_NAME[S.tea],
++      slices: ["KE", "UG", "RW", "TZ", "BI", "OTHER"].map(function (o) { return { label: SHORT[o], value: ytdOf(o), color: COL[o] }; }) });
++    donut(".pie-y2", { title: "Kenya by factory group, year to date", fmt: kgTxt, centre: kgTxt(tKe).replace(" kg", ""), sub: "kg sold", note: "Sales 1 to " + n + ", " + y + ", " + TEA_NAME[S.tea],
++      slices: ["KE-E", "KE-W", "KE-ES", "KE-IN"].map(function (o) { return { label: SHORT[o], value: ytdOf(o), color: COL[o] }; }) });
+   }
+ 
+   /* 2. primary against secondary grades */
+@@ -159,8 +172,8 @@
+     if (more) more.addEventListener("click", function () { st.mAll = !st.mAll; mainSec(); });
+     var labels = sales[y].map(function (x) { return { short: String(x.sale), long: "Sale " + x.sale + ", " + day(x.date) }; });
+     lineChart($(".ms-chart"), labels, [
+-      { name: "Primary", color: "#173E32", v: sales[y].map(function (x) { return avg(agg(y, x.sale, o, ["P"])); }) },
+-      { name: "Secondary", color: "#B98B4B", v: sales[y].map(function (x) { return avg(agg(y, x.sale, o, ["S"])); }) }], price, { label: "Primary and secondary CTC prices, sale by sale" });
++      { name: "Primary", color: "#2a6fdb", v: sales[y].map(function (x) { return avg(agg(y, x.sale, o, ["P"])); }) },
++      { name: "Secondary", color: "#f28e2b", v: sales[y].map(function (x) { return avg(agg(y, x.sale, o, ["S"])); }) }], price, { label: "Primary and secondary CTC prices, sale by sale" });
+     csv.ms = { name: "mombasa-" + o.toLowerCase() + "-primary-secondary-" + y, rows: rows };
+   }
+ 
+@@ -227,6 +240,8 @@
+     box.innerHTML = h + "</tbody></table>";
+     $(".pb-note").textContent = ya ? "Small figures compare with sale " + s + " of " + ya + "." : "";
+     csv.pb = { name: "mombasa-price-bands-" + o.toLowerCase() + "-sale-" + s + "-" + y, rows: rows };
++    donut(".pb-pie", { title: "Kilos sold by price band", fmt: kgTxt, centre: total ? kgTxt(total.sold).replace(" kg", "") : "", sub: "kg sold", note: NAME[o] + ", sale " + s + ", " + y + ", primary CTC",
++      slices: BANDS.map(function (b, i) { return { label: b[1], value: cells[i] ? cells[i].sold : 0, color: b[2] }; }) });
+     stacked(by.map(function (x) {
+       var c = BANDS.map(function (b) { return band(y, x.sale, o, b[0]); }), t = sum(c);
+       return { label: x.sale, long: "Sale " + x.sale + ", " + day(x.date), v: c.map(function (a) { return a && t && t.sold ? a.sold / t.sold * 100 : 0; }) };
+@@ -295,6 +310,8 @@
+       });
+       $(".r-table").innerHTML = any ? h + "</tbody></table>" : '<p class="chart-note">No grade prices for ' + esc(NAME[o]) + " at this sale.</p>";
+       csv.range = { name: "mombasa-" + o.toLowerCase() + "-price-range-sale-" + s.sale + "-" + y, rows: rows };
++      var gs = PRIMARY.concat(SECONDARY).map(function (g) { var c = s.p[o + "|" + g]; return { label: g, value: c ? c.kg : 0, color: GRADE_COL[g] }; });
++      donut(".r-pie", { title: "Kilos sold by grade", fmt: kgTxt, centre: kgTxt(gs.reduce(function (a, x) { return a + x.value; }, 0)).replace(" kg", ""), sub: "kg sold", slices: gs, note: NAME[o] + ", sale " + s.sale + ", " + y + ", CTC" });
+     });
+   }
+ 
+@@ -314,14 +331,96 @@
+       (ago ? '; a year earlier KES ' + ago[1].toFixed(2) + "." : ".") + "</p>";
+     var labels = cur.map(function (r) { return { short: day(r[0]).replace(/^\d+ /, ""), long: day(r[0]) + " " + y }; });
+     var prevV = cur.map(function (r) { var p = at(ly, r[0]); return p ? p[1] : null; });
+-    lineChart($(".f-chart"), labels, [{ name: y, color: "#173E32", v: cur.map(function (r) { return r[1]; }) }, { name: String(+y - 1), color: "#8a8f87", dash: true, v: prevV }],
++    lineChart($(".f-chart"), labels, [{ name: y, color: "#2a6fdb", v: cur.map(function (r) { return r[1]; }) }, { name: String(+y - 1), color: "#f28e2b", dash: true, v: prevV }],
+       function (v) { return v.toFixed(v >= 100 ? 0 : 1); }, { label: "Kenya shillings to the US dollar" });
+     csv.fx = { name: "kes-per-usd-" + y, rows: [["Date", "KES per US$"]].concat(cur.map(function (r) { return [r[0], r[1]]; })) };
+   }
+ 
+-  function all() { ytd(); mainSec(); absorption(); priceBands(); range(); shilling(); }
++  /* 7. buyers */
++  var buyerCache = {};
++  var GRADE_SETS = [["all", "All teas"], ["ctc", "All CTC"], ["P", "Primary CTC"], ["S", "Secondary CTC"], ["BP1", "BP1"], ["PF1", "PF1"], ["PD", "PD"], ["DUST1", "DUST1"],
++    ["BP", "BP"], ["PF", "PF"], ["DUST", "DUST"], ["FNGS1", "FNGS1"], ["FNGS", "FNGS"], ["BMF", "BMF"], ["O", "Orthodox"]];
++  function gradeIn(set, g) {
++    if (set === "all") return true;
++    if (set === "ctc") return g !== "O";
++    if (set === "P") return PRIMARY.indexOf(g) >= 0;
++    if (set === "S") return g === "X" || SECONDARY.indexOf(g) >= 0;
++    return g === set;
++  }
++  function loadBuyers(y) {
++    if (buyerCache[y]) return Promise.resolve(buyerCache[y]);
++    return fetch(host.dataset.buyers + y + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return (buyerCache[y] = d); }).catch(function () { return null; });
++  }
++  function buyerRows(d, sale, o, set) {
++    var list = o === "ALL" ? COUNTRY : [o], by = {};
++    d.rows.forEach(function (r) {
++      if ((sale !== "all" && r[0] !== sale) || list.indexOf(r[1]) < 0 || !gradeIn(set, r[2])) return;
++      var b = by[r[3]] || (by[r[3]] = { i: r[3], kg: 0, val: 0, sales: {} });
++      b.kg += r[4]; b.val += r[5] / 100; b.sales[r[0]] = 1;
++    });
++    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.kg - a.kg; });
++  }
++  function buyers() {
++    var y = st.uYear;
++    loadBuyers(y).then(function (d) {
++      var box = $(".u-table");
++      if (!d) { box.innerHTML = '<p class="chart-note">No buyer records for ' + y + ".</p>"; return; }
++      var sales = Object.keys(d.dates).map(Number).sort(function (a, b) { return a - b; });
++      if (st.uSale !== "all" && sales.indexOf(st.uSale) < 0) st.uSale = "all";
++      fill($("[name=u-sale]"), [["all", "Whole year"]].concat(sales.slice().reverse().map(function (s) { return [s, "Sale " + s + " · " + day(d.dates[s])]; })), st.uSale);
++      var list = buyerRows(d, st.uSale, st.uOrigin, st.uGrade), tot = list.reduce(function (a, b) { return { kg: a.kg + b.kg, val: a.val + b.val }; }, { kg: 0, val: 0 });
++      var mkt = tot.kg ? tot.val / tot.kg : null, what = (st.uSale === "all" ? "Sales " + sales[0] + " to " + sales[sales.length - 1] + ", " + y : "Sale " + st.uSale + ", " + day(d.dates[st.uSale]) + " " + y) +
++        ", " + NAME[st.uOrigin] + ", " + GRADE_SETS.find(function (g) { return g[0] === st.uGrade; })[1];
++      if (!list.length) { box.innerHTML = '<p class="chart-note">No purchases for this choice.</p>'; $(".u-pie").innerHTML = ""; return; }
++      var h = '<table class="data-table detail-table buyers"><caption>' + esc(what) + '</caption><thead><tr><th>Buyer</th><th class="num">Kilos<br>bought</th><th class="num">Share</th><th class="num">Average<br>price</th><th class="num sm-hide">Against<br>average</th>' +
++        (st.uSale === "all" ? '<th class="num sm-hide">Sales<br>bought at</th>' : "") + "</tr></thead><tbody>";
++      var rows = [["Rank", "Buyer", "Kilos bought", "Share %", "Average price " + unitWord(), "Against the average " + unitWord()].concat(st.uSale === "all" ? ["Sales bought at"] : [])];
++      list.forEach(function (b, k) {
++        var p = b.kg ? b.val / b.kg : null, n = Object.keys(b.sales).length;
++        h += "<tr" + (k >= 20 && !st.uAll ? " hidden" : "") + '><th scope="row"><small class="rank">' + (k + 1) + "</small> " + esc(d.buyers[b.i]) + '</th><td class="num">' + kg(b.kg) + '</td><td class="num">' + (b.kg / tot.kg * 100).toFixed(1) + '%</td><td class="num">' + price(p) +
++          '</td><td class="num sm-hide">' + change(p, mkt, "price", "span") + "</td>" + (st.uSale === "all" ? '<td class="num sm-hide">' + n + "</td>" : "") + "</tr>";
++        rows.push([k + 1, d.buyers[b.i], Math.round(b.kg), (b.kg / tot.kg * 100).toFixed(2), rawp(p), p != null && mkt != null ? rawp(p - mkt) : ""].concat(st.uSale === "all" ? [n] : []));
++      });
++      h += '<tr class="total"><th scope="row">All ' + list.length + ' buyers</th><td class="num">' + kg(tot.kg) + '</td><td class="num">100%</td><td class="num">' + price(mkt) + '</td><td class="num sm-hide"></td>' + (st.uSale === "all" ? '<td class="num sm-hide"></td>' : "") + "</tr>";
++      box.innerHTML = h + "</tbody></table>" + (list.length > 20 ? '<button type="button" class="more-rows">' + (st.uAll ? "Show the top 20" : "Show all " + list.length + " buyers") + "</button>" : "");
++      var more = $(".u-table .more-rows");
++      if (more) more.addEventListener("click", function () { st.uAll = !st.uAll; buyers(); });
++      csv.buyers = { name: "mombasa-buyers-" + y + "-" + (st.uSale === "all" ? "year" : "sale-" + st.uSale) + "-" + st.uOrigin.toLowerCase() + "-" + st.uGrade.toLowerCase(), rows: rows };
++      var top = list.slice(0, 9), rest = list.slice(9).reduce(function (a, b) { return a + b.kg; }, 0);
++      donut(".u-pie", { title: "Share of kilos bought", fmt: kgTxt, centre: kgTxt(tot.kg).replace(" kg", ""), sub: "kg bought", note: what,
++        slices: top.map(function (b) { return { label: d.buyers[b.i], value: b.kg }; }).concat(rest ? [{ label: "Other buyers", value: rest, color: "#c9c5bb" }] : []) });
++      // one buyer
++      if (st.uBuyer == null || !d.buyers[st.uBuyer] || !list.some(function (b) { return b.i === st.uBuyer; })) st.uBuyer = list[0].i;
++      fill($("[name=u-buyer]"), list.map(function (b) { return [b.i, d.buyers[b.i]]; }), st.uBuyer);
++      profile(d, y, sales);
++    });
++  }
++  function profile(d, y, sales) {
++    var bi = st.uBuyer, byO = {}, byG = {}, bySale = {}, mk = {}, set = st.uGrade, list = st.uOrigin === "ALL" ? COUNTRY : [st.uOrigin];
++    var oList = st.uOrigin === "ALL" ? COUNTRY : st.uOrigin === "KE" ? ["KE-E", "KE-W", "KE-ES", "KE-IN"] : [st.uOrigin];
++    d.rows.forEach(function (r) {
++      if (!gradeIn(set, r[2])) return;
++      var inO = list.indexOf(r[1]) >= 0, inSale = st.uSale === "all" || r[0] === st.uSale;
++      if (inO) { var m = mk[r[0]] || (mk[r[0]] = [0, 0]); m[0] += r[4]; m[1] += r[5] / 100; }
++      if (r[3] !== bi) return;
++      if (inSale && oList.indexOf(r[1]) >= 0) byO[r[1]] = (byO[r[1]] || 0) + r[4];
++      if (inSale && inO) byG[r[2]] = (byG[r[2]] || 0) + r[4];
++      if (inO) { var b = bySale[r[0]] || (bySale[r[0]] = [0, 0]); b[0] += r[4]; b[1] += r[5] / 100; }
++    });
++    var name = d.buyers[bi], what = st.uSale === "all" ? y : "sale " + st.uSale + ", " + y;
++    donut(".u-pie-o", { title: st.uOrigin === "KE" ? "By Kenyan factory group" : "By origin", fmt: kgTxt, note: name + ", " + what,
++      slices: oList.filter(function (o) { return byO[o]; }).map(function (o) { return { label: SHORT[o] || o, value: byO[o], color: COL[o] }; }) });
++    donut(".u-pie-g", { title: "By grade", fmt: kgTxt, note: name + ", " + what,
++      slices: PRIMARY.concat(SECONDARY, ["X", "O"]).filter(function (g) { return byG[g]; }).map(function (g) { return { label: g === "X" ? "Other CTC" : g === "O" ? "Orthodox" : g, value: byG[g], color: GRADE_COL[g] }; }) });
++    var labels = sales.map(function (s) { return { short: String(s), long: "Sale " + s + ", " + day(d.dates[s]) }; });
++    lineChart($(".u-chart"), labels, [
++      { name: name.length > 28 ? name.slice(0, 26) + "…" : name, color: "#2a6fdb", v: sales.map(function (s) { var b = bySale[s]; return b && b[0] ? b[1] / b[0] : null; }) },
++      { name: "All buyers", color: "#f28e2b", dash: true, v: sales.map(function (s) { var m = mk[s]; return m && m[0] ? m[1] / m[0] : null; }) }], price, { label: "Average price paid at each sale" });
++  }
++
++  function all() { ytd(); mainSec(); absorption(); priceBands(); range(); buyers(); shilling(); }
+ 
+-  document.querySelectorAll("[data-dl]").forEach(function (b) { if (["ytd", "ms", "ab", "pb", "range", "fx"].indexOf(b.dataset.dl) >= 0) b.addEventListener("click", function () { download(b.dataset.dl); }); });
++  document.querySelectorAll("[data-dl]").forEach(function (b) { if (["ytd", "ms", "ab", "pb", "range", "buyers", "fx"].indexOf(b.dataset.dl) >= 0) b.addEventListener("click", function () { download(b.dataset.dl); }); });
+   document.addEventListener("cwd:change", function () { if (years.length) all(); });
+ 
+   Promise.all([
+@@ -355,6 +454,11 @@
+     on("pb-year", function (v) { st.bYear = v; priceBands(); }); on("pb-sale", function (v) { st.bSale = +v; priceBands(); }); on("pb-origin", function (v) { st.bOrigin = v; priceBands(); });
+     on("r-year", function (v) { st.rYear = v; range(); }); on("r-sale", function (v) { st.rSale = +v; range(); }); on("r-origin", function (v) { st.rOrigin = v; range(); });
+     on("f-year", function (v) { st.fYear = v; shilling(); });
++    st.uYear = last; st.uSale = "all"; st.uOrigin = "ALL"; st.uGrade = "all";
++    fill($("[name=u-year]"), yearOpts, last); fill($("[name=u-origin]"), ORIGINS, "ALL"); fill($("[name=u-grade]"), GRADE_SETS, "all");
++    on("u-year", function (v) { st.uYear = v; st.uSale = "all"; buyers(); }); on("u-sale", function (v) { st.uSale = v === "all" ? "all" : +v; buyers(); });
++    on("u-origin", function (v) { st.uOrigin = v; buyers(); }); on("u-grade", function (v) { st.uGrade = v; buyers(); });
++    on("u-buyer", function (v) { st.uBuyer = +v; loadBuyers(st.uYear).then(function (d) { profile(d, st.uYear, Object.keys(d.dates).map(Number).sort(function (a, b) { return a - b; })); }); });
+     all();
+   });
+ })();
+diff --git a/assets/detailed.js b/assets/detailed.js
+index 6bb1484..cd9d306 100644
+--- a/assets/detailed.js
++++ b/assets/detailed.js
+@@ -1,5 +1,5 @@
+ /* Detailed auction report (/auctions/detailed/): tea and price-unit switches shared with grades.js, sale by origin,
+-   this year against last year, and the table builder. Data: assets/data/origin-sales.json, rows
++   this year against last year. Data: assets/data/origin-sales.json, rows
+    [year, sale, date, origin, tea, offered_kg, sold_kg, avg_usc|null], tea P (primary CTC), S (secondary CTC), O (orthodox). */
+ (function () {
+   var host = document.getElementById("detail");
+@@ -11,17 +11,15 @@
+   var SHORT = { ALL: "All", KE: "Kenya", "KE-E": "KTDA east", "KE-W": "KTDA west", "KE-ES": "Estates", "KE-IN": "Independents",
+     UG: "Uganda", RW: "Rwanda", TZ: "Tanzania", BI: "Burundi", OTHER: "Other" };
+   var COUNTRY = ["KE", "UG", "RW", "TZ", "BI", "OTHER"];
+-  var COLS = { kenya: ["KE", "KE-E", "KE-W", "KE-ES", "KE-IN"], countries: ["ALL", "KE", "UG", "RW", "TZ", "BI", "OTHER"] };
+   var TEAS = { all: ["P", "S", "O"], ctc: ["P", "S"], P: ["P"], S: ["S"], O: ["O"] };
+   var TEA_NAME = { all: "all teas", ctc: "CTC", P: "primary CTC", S: "secondary CTC", O: "orthodox" };
+   var FIGS = [["price", "Average price"], ["sold", "Kilos sold"], ["off", "Kilos offered"], ["abs", "Absorption"], ["share", "Share of kilos sold"]];
+   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+-  var MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+   var $ = function (s) { return document.querySelector(s); };
+   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
+   var day = function (d) { var p = d.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1]; };
+   var data = {}, sales = {}, years = [];
+-  var st = { oYear: null, oSale: null, yYear: null, yOrigin: "KE", yFig: "price", bRows: "year", bFrom: null, bTo: null, bCols: "kenya", bFig: "price", bShow: "value" };
++  var st = { oYear: null, oSale: null, yYear: null, yOrigin: "KE", yFig: "price" };
+   var csv = {};
+ 
+   /* figures */
+@@ -99,6 +97,16 @@
+     $(".origin-note").textContent = any ? "Small figures show the change since " + (p ? "sale " + p[1] + (p[0] !== y ? " of " + p[0] : "") : "the sale before") +
+       "; the last column compares the average price with sale " + s + " of " + (+y - 1) + "." : "";
+     csv.origin = { name: "mombasa-sale-" + s + "-" + y + "-by-origin", rows: rows };
++    var pieBox = $(".origin-pies");
++    if (pieBox && window.CWPie) {
++      var COL = { KE: "#2a6fdb", UG: "#f28e2b", RW: "#2ca25f", TZ: "#e15759", BI: "#8e6bd1", OTHER: "#8a8f87", "KE-E": "#2a6fdb", "KE-W": "#f28e2b", "KE-ES": "#2ca25f", "KE-IN": "#f2c12e" };
++      var kgTxt = function (v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + " m kg" : Math.round(v / 1e3).toLocaleString("en") + " thousand kg"; };
++      var slices = function (list) { return list.map(function (o) { var a = agg(y, s, o); return { label: SHORT[o], value: a ? a.sold : 0, color: COL[o] }; }); };
++      pieBox.innerHTML = '<div class="pie-slot pie-o1"></div><div class="pie-slot pie-o2"></div>';
++      var all = agg(y, s, "ALL"), ke = agg(y, s, "KE");
++      window.CWPie.donut($(".pie-o1"), { title: "Kilos sold by origin", fmt: kgTxt, centre: all ? kgTxt(all.sold).replace(" kg", "") : "", sub: "kg sold", slices: slices(["KE", "UG", "RW", "TZ", "BI", "OTHER"]), note: "Sale " + s + ", " + y + ", " + TEA_NAME[S.tea] });
++      window.CWPie.donut($(".pie-o2"), { title: "Kenya by factory group", fmt: kgTxt, centre: ke ? kgTxt(ke.sold).replace(" kg", "") : "", sub: "kg sold", slices: slices(["KE-E", "KE-W", "KE-ES", "KE-IN"]), note: "Sale " + s + ", " + y + ", " + TEA_NAME[S.tea] });
++    }
+   }
+ 
+   /* 2. this year against last year */
+@@ -154,9 +162,9 @@
+       pts.forEach(function (p, i) { var v = p[key]; if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + yy(v).toFixed(1); pen = true; });
+       return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2"' + (dash ? ' stroke-dasharray="5 4"' : "") + ' stroke-linejoin="round" stroke-linecap="round"/>';
+     }
+-    svg += line("b", "#8a8f87", true) + line("a", "#257de0");
++    svg += line("b", "#f28e2b", true) + line("a", "#2a6fdb");
+     svg += '<line class="dash-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/><rect class="hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/>';
+-    fig.innerHTML = '<div class="dash-legend"><span><i class="k-line" style="border-top-color:#257de0"></i>' + y + '</span><span><i class="k-line" style="border-top-color:#8a8f87;border-top-style:dashed"></i>' + ly +
++    fig.innerHTML = '<div class="dash-legend"><span><i class="k-line" style="border-top-color:#2a6fdb"></i>' + y + '</span><span><i class="k-line" style="border-top-color:#f28e2b;border-top-style:dashed"></i>' + ly +
+       '</span></div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + " against " + ly + ', sale by sale">' + svg + '</svg><div class="dash-tip" hidden></div>';
+     var el = fig.querySelector("svg"), tip = fig.querySelector(".dash-tip"), cross = el.querySelector(".dash-cross"), hit = el.querySelector(".hit");
+     hit.addEventListener("pointermove", function (e) {
+@@ -164,86 +172,20 @@
+       var i = Math.max(0, Math.min(pts.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, pts.length - 1))))), p = pts[i];
+       cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+       tip.innerHTML = '<div class="dash-tip-h">Sale ' + p.s + "</div>" +
+-        '<div class="dash-tip-row"><i class="k-line" style="border-top-color:#257de0"></i>' + y + " <b>" + show(p.a, f) + "</b></div>" +
+-        '<div class="dash-tip-row"><i class="k-line" style="border-top-color:#8a8f87;border-top-style:dashed"></i>' + ly + " <b>" + show(p.b, f) + "</b></div>";
++        '<div class="dash-tip-row"><i class="k-line" style="border-top-color:#2a6fdb"></i>' + y + " <b>" + show(p.a, f) + "</b></div>" +
++        '<div class="dash-tip-row"><i class="k-line" style="border-top-color:#f28e2b;border-top-style:dashed"></i>' + ly + " <b>" + show(p.b, f) + "</b></div>";
+       tip.hidden = false;
+       var left = x(i) * r.width / W; tip.style.left = Math.min(left + 12, r.width - 150) + "px"; tip.style.top = "40px";
+     });
+     hit.addEventListener("pointerleave", function () { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+   }
+ 
+-  /* 3. build a table */
+-  function periods() {
+-    var out = [];
+-    if (st.bRows === "year") {
+-      years.forEach(function (y) {
+-        if (+y < +st.bFrom || +y > +st.bTo) return;
+-        var py = String(+y - 1), n = sales[y][sales[y].length - 1].sale;
+-        out.push({ label: y, key: y, list: sales[y].map(function (x) { return [y, x.sale]; }),
+-          ya: (sales[py] || []).filter(function (x) { return x.sale <= n; }).map(function (x) { return [py, x.sale]; }) });
+-      });
+-    } else if (st.bRows === "month") {
+-      var m = {};
+-      sales[st.bTo].forEach(function (x) { var k = +x.date.slice(5, 7); (m[k] = m[k] || []).push([st.bTo, x.sale]); });
+-      var py = String(+st.bTo - 1), pm = {};
+-      (sales[py] || []).forEach(function (x) { var k = +x.date.slice(5, 7); (pm[k] = pm[k] || []).push([py, x.sale]); });
+-      Object.keys(m).sort(function (a, b) { return a - b; }).forEach(function (k) { out.push({ label: MONTHS_LONG[k - 1], key: st.bTo + "-" + ("0" + k).slice(-2), list: m[k], ya: pm[k] || [] }); });
+-    } else {
+-      sales[st.bTo].forEach(function (x) { out.push({ label: "Sale " + x.sale + " · " + day(x.date), key: x.sale, list: [[st.bTo, x.sale]], ya: [[String(+st.bTo - 1), x.sale]] }); });
+-    }
+-    return out;
+-  }
+-  function cell(list, o, f) {
+-    var a = sum(list.map(function (k) { return agg(k[0], k[1], o); }));
+-    return fig(a, f, f === "share" ? sum(list.map(function (k) { return agg(k[0], k[1], "ALL"); })) : null);
+-  }
+-  function build() {
+-    var rowsBy = st.bRows, cols = COLS[st.bCols], f = st.bFig, mode = st.bShow;
+-    $(".b-from").hidden = rowsBy !== "year";
+-    $(".b-to-label").textContent = rowsBy === "year" ? "To" : "Year";
+-    if (+st.bFrom > +st.bTo) st.bFrom = st.bTo;
+-    fill($("[name=b-from]"), years.map(function (y) { return [y, y]; }), st.bFrom);
+-    fill($("[name=b-to]"), years.slice().reverse().map(function (y) { return [y, y]; }), st.bTo);
+-    var ps = periods(), figName = FIGS.find(function (x) { return x[0] === f; })[1];
+-    var vals = ps.map(function (p) {
+-      return cols.map(function (o) {
+-        if (mode === "yago") return [cell(p.list, o, f), p.ya && p.ya.length ? cell(p.ya.filter(function (k) { return sales[k[0]] && sales[k[0]].some(function (x) { return x.sale === k[1]; }); }), o, f) : null];
+-        return [cell(p.list, o, f)];
+-      });
+-    });
+-    var head = (rowsBy === "year" ? "Year" : rowsBy === "month" ? "Month" : "Sale");
+-    var h = '<table class="data-table detail-table build"><caption>' + figName + (f === "price" ? ", " + unitWord(f) : "") + ", " + TEA_NAME[S.tea] +
+-      (mode === "change" ? ": change on the row above" : mode === "yago" ? ": change on a year earlier" : "") + (rowsBy !== "year" ? ", " + st.bTo : "") +
+-      "</caption><thead><tr><th>" + head + "</th>" + cols.map(function (o) { return '<th class="num">' + esc(SHORT[o]).replace(" ", "<br>") + "</th>"; }).join("") + "</tr></thead><tbody>";
+-    var rows = [[head].concat(cols.map(function (o) { return NAME[o]; }))];
+-    ps.forEach(function (p, i) {
+-      h += '<tr><th scope="row">' + esc(p.label) + "</th>";
+-      var line = [p.key];
+-      cols.forEach(function (o, j) {
+-        var v = vals[i][j][0], c;
+-        if (mode === "value") { c = show(v, f); line.push(raw(v, f)); }
+-        else {
+-          var b = mode === "change" ? (i ? vals[i - 1][j][0] : null) : vals[i][j][1];
+-          c = change(v, b, f); line.push(rawChange(v, b, f));
+-        }
+-        h += '<td class="num">' + c + "</td>";
+-      });
+-      rows.push(line);
+-      h += "</tr>";
+-    });
+-    $(".build-table").innerHTML = h + "</tbody></table>";
+-    $(".build-note").textContent = (mode === "yago" ? "Each row is compared with the same sale numbers a year earlier. " : "") +
+-      (f === "off" || f === "sold" ? "Kilos changes are shown in per cent; absorption and shares in points. " : f === "abs" || f === "share" ? "Changes in absorption and shares are in percentage points. " : "") +
+-      (f === "share" ? "Share of kilos sold is each origin's part of all kilos sold." : "");
+-    csv.build = { name: "mombasa-" + f + "-by-" + rowsBy + "-" + (rowsBy === "year" ? st.bFrom + "-" + st.bTo : st.bTo), rows: rows };
+-  }
+-
+   function download(key) {
+     var c = csv[key]; if (!c) return;
+     var text = c.rows.map(function (r) { return r.map(function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(","); }).join("\n");
+     var a = document.createElement("a");
+     a.href = URL.createObjectURL(new Blob(["﻿" + text + "\n"], { type: "text/csv" }));
+-    a.download = "chai-weekly-" + c.name + (key === "build" || key === "yoy" || key === "origin" ? "-" + S.tea : "") + ".csv";
++    a.download = "chai-weekly-" + c.name + (key === "yoy" || key === "origin" ? "-" + S.tea : "") + ".csv";
+     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
+   }
+   window.CWDdownload = function (key, c) { csv[key] = c; download(key); };
+@@ -252,7 +194,7 @@
+     document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
+     document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.unit === S.unit); });
+   }
+-  function all() { bar(); byOrigin(); yoy(); build(); }
++  function all() { bar(); byOrigin(); yoy(); }
+ 
+   document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.addEventListener("click", function () { S.tea = b.dataset.tea; all(); document.dispatchEvent(new Event("cwd:change")); }); });
+   document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.addEventListener("click", function () { S.unit = b.dataset.unit; all(); document.dispatchEvent(new Event("cwd:change")); }); });
+@@ -269,20 +211,16 @@
+     years = Object.keys(sales).sort();
+     Object.keys(sales).forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
+     var last = years[years.length - 1];
+-    st.oYear = st.yYear = st.bTo = last; st.bFrom = years[0];
++    st.oYear = st.yYear = last;
+     fill($("[name=o-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), last);
+     fill($("[name=y-year]"), years.slice(1).reverse().map(function (y) { return [y, y]; }), last);
+     fill($("[name=y-origin]"), ORIGINS, st.yOrigin);
+     fill($("[name=y-fig]"), FIGS, st.yFig);
+-    fill($("[name=b-fig]"), FIGS, st.bFig);
+     $("[name=o-year]").addEventListener("change", function (e) { st.oYear = e.target.value; byOrigin(); });
+     $("[name=o-sale]").addEventListener("change", function (e) { st.oSale = +e.target.value; byOrigin(); });
+     $("[name=y-year]").addEventListener("change", function (e) { st.yYear = e.target.value; yoy(); });
+     $("[name=y-origin]").addEventListener("change", function (e) { st.yOrigin = e.target.value; yoy(); });
+     $("[name=y-fig]").addEventListener("change", function (e) { st.yFig = e.target.value; yoy(); });
+-    ["rows", "from", "to", "cols", "fig", "show"].forEach(function (k) {
+-      $("[name=b-" + k + "]").addEventListener("change", function (e) { st["b" + k[0].toUpperCase() + k.slice(1)] = e.target.value; build(); });
+-    });
+     all();
+   });
+ })();
+diff --git a/assets/style.css b/assets/style.css
+index 0742692..5b98620 100644
+--- a/assets/style.css
++++ b/assets/style.css
+@@ -590,3 +590,26 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+ .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
+ .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
+ @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
++/* Detailed report: doughnuts, buyers, colour and printing (test copy) */
++.dash-pies.two { grid-template-columns:repeat(2, minmax(0, 1fr)); margin:24px 0 8px; }
++.detail-sec .pie-h { font-size:19px; }
++.detail-table.buyers th[scope=row] { min-width:220px; }
++.detail-table.buyers small.rank { display:inline-block; min-width:22px; margin:0; color:var(--muted); font-weight:400; }
++.u-one-h { margin:34px 0 10px; font:800 12px/1.3 var(--sans); letter-spacing:.12em; text-transform:uppercase; }
++.u-buyer-pick select { min-width:280px; max-width:100%; }
++.detail-sec h2.label.rule { border-top-color:var(--c-blue, #2a6fdb); }
++.detail-table thead th { color:var(--c-blue, #2a6fdb); }
++.detail-table tr.grand th, .detail-table tr.grand td { background:#eaf1fc; }
++@media (max-width: 699px) { .dash-pies.two { grid-template-columns:1fr; } .u-buyer-pick select { min-width:0; } .detail-table.buyers th[scope=row] { min-width:0; font-size:12.5px; } .detail-table.buyers td { font-size:12.5px; } }
++@media print {
++  @page { margin:14mm 12mm; }
++  body { background:#fff; }
++  .strip, .ticker, .sections, .nav-menu, .side-rail, .colophon, .signup, .dash-controls, .detail-bar .dash-field:not(:first-child), .more-rows, .dash-tip, .dash-cross, .u-one-h, .pdf-btn, .detail-bar { display:none !important; }
++  .detail-sec { break-inside:auto; margin-top:22px; }
++  .detail-sec h2, figure, .pie, tr { break-inside:avoid; }
++  .detail-table-wrap { overflow:visible; }
++  .detail-table .sm-hide { display:table-cell !important; }
++  a[href]::after { content:none; }
++  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
++  body > div[style*="B98B4B"] { display:none !important; }
++}
+diff --git a/auctions-detailed.html b/auctions-detailed.html
+index 78ffaca..7446967 100644
+--- a/auctions-detailed.html
++++ b/auctions-detailed.html
+@@ -1,7 +1,7 @@
+ ---
+ layout: default
+ title: Detailed auction report
+-description: "Mombasa auction figures by origin, tea and grade at every sale since 2009: this year against last, the year to date, price bands, price ranges and tables you can build and download."
++description: "Mombasa auction figures by origin, tea and grade at every sale since 2009: this year against last, the year to date, price bands, price ranges, buyers and downloads."
+ permalink: /auctions/detailed/
+ rail: false
+ ---
+@@ -12,6 +12,7 @@ rail: false
+   <div class="dash detail-bar" id="detail-bar">
+     <div class="dash-field"><span>Tea</span><div class="chips"><button type="button" class="chip" data-tea="all">All teas</button><button type="button" class="chip" data-tea="ctc">CTC</button><button type="button" class="chip" data-tea="P">Primary CTC</button><button type="button" class="chip" data-tea="S">Secondary CTC</button><button type="button" class="chip" data-tea="O">Orthodox</button></div></div>
+     <div class="dash-field"><span>Prices in</span><div class="chips"><button type="button" class="chip" data-unit="usd">US$ per kg</button><button type="button" class="chip" data-unit="usc">US cents</button></div></div>
++    <div class="dash-field"><span>Report</span><div class="chips"><button type="button" class="chip pdf-btn" id="report-pdf">Download as PDF</button></div></div>
+   </div>
+   <div id="detail" data-src="{{ '/assets/data/origin-sales.json' | relative_url }}?v={{ site.time | date: '%s' }}">
+   <section class="detail-sec" id="by-origin">
+@@ -24,6 +25,7 @@ rail: false
+       </div>
+       <div class="detail-table-wrap origin-table"></div>
+       <p class="fine origin-note"></p>
++      <div class="dash-pies two origin-pies"></div>
+     </div>
+   </section>
+   <section class="detail-sec" id="year-on-year">
+@@ -40,7 +42,7 @@ rail: false
+     </div>
+   </section>
+   </div>
+-  <div id="detail-more" hidden data-src="{{ '/assets/data/origin-sales.json' | relative_url }}?v={{ site.time | date: '%s' }}" data-bands="{{ '/assets/data/price-bands.json' | relative_url }}?v={{ site.time | date: '%s' }}" data-fx="{{ '/assets/data/kes-usd.json' | relative_url }}?v={{ site.time | date: '%s' }}" data-grades="{{ '/assets/data/grades/' | relative_url }}"></div>
++  <div id="detail-more" hidden data-src="{{ '/assets/data/origin-sales.json' | relative_url }}?v={{ site.time | date: '%s' }}" data-bands="{{ '/assets/data/price-bands.json' | relative_url }}?v={{ site.time | date: '%s' }}" data-fx="{{ '/assets/data/kes-usd.json' | relative_url }}?v={{ site.time | date: '%s' }}" data-grades="{{ '/assets/data/grades/' | relative_url }}" data-buyers="{{ '/assets/data/buyers/' | relative_url }}"></div>
+   <section class="detail-sec" id="year-to-date">
+     <h2 class="label rule">Year to date</h2>
+     <div class="dash">
+@@ -49,6 +51,7 @@ rail: false
+         <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="ytd">CSV</button></div>
+       </div>
+       <div class="detail-table-wrap ytd-table"></div>
++      <div class="dash-pies two ytd-pies"></div>
+       <p class="fine">Each year counts the same sale numbers as the latest sale of the chosen year, so the two years cover the same weeks. Small figures show the change on a year earlier.</p>
+     </div>
+   </section>
+@@ -88,6 +91,7 @@ rail: false
+       </div>
+       <div class="detail-table-wrap pb-table"></div>
+       <p class="fine pb-note"></p>
++      <div class="dash-pies two"><div class="pie-slot pb-pie"></div></div>
+       <figure class="dash-panel"><figcaption><span class="dash-panel-h">Share of kilos sold in each band, sale by sale</span></figcaption><div class="chart dash-chart pb-chart"></div></figure>
+       <p class="fine">Primary CTC teas, grouped by how the factory's teas sold: each selling mark goes in the band of its average primary CTC price at that sale, in US dollars per kg. A mark that sold nothing at a sale stays in the band of its last sale. Bands are fixed in dollars, so over the years they also move with the general price level. Click a bar to see that sale.</p>
+     </div>
+@@ -125,23 +129,27 @@ rail: false
+         <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="range">CSV</button></div>
+       </div>
+       <div class="detail-table-wrap r-table"></div>
++      <div class="dash-pies two"><div class="pie-slot r-pie"></div></div>
+       <p class="fine">The lowest and highest price paid for a single lot of each grade, with the average for all lots. The bar runs from the lowest to the highest price; the mark is the average.</p>
+     </div>
+   </section>
+-  <section class="detail-sec" id="build">
+-    <h2 class="label rule">Build a table</h2>
+-    <div class="dash" id="builder">
++  <section class="detail-sec" id="buyers">
++    <h2 class="label rule">Buyers</h2>
++    <div class="dash">
+       <div class="dash-controls">
+-        <label class="dash-field"><span>Rows</span><select name="b-rows"><option value="year">Years</option><option value="month">Months</option><option value="sale">Sales</option></select></label>
+-        <label class="dash-field b-from"><span>From</span><select name="b-from"></select></label>
+-        <label class="dash-field"><span class="b-to-label">To</span><select name="b-to"></select></label>
+-        <label class="dash-field"><span>Columns</span><select name="b-cols"><option value="kenya">Kenya groups</option><option value="countries">Origins</option></select></label>
+-        <label class="dash-field"><span>Figure</span><select name="b-fig"></select></label>
+-        <label class="dash-field"><span>Show</span><select name="b-show"><option value="value">Figures</option><option value="change">Change on the row above</option><option value="yago">Change on a year earlier</option></select></label>
+-        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="build">CSV</button></div>
++        <label class="dash-field"><span>Year</span><select name="u-year"></select></label>
++        <label class="dash-field"><span>Sale</span><select name="u-sale"></select></label>
++        <label class="dash-field"><span>Origin</span><select name="u-origin"></select></label>
++        <label class="dash-field"><span>Grade</span><select name="u-grade"></select></label>
++        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="buyers">CSV</button></div>
+       </div>
+-      <div class="detail-table-wrap build-table"></div>
+-      <p class="fine build-note"></p>
++      <div class="dash-pies two"><div class="pie-slot u-pie"></div></div>
++      <div class="detail-table-wrap u-table"></div>
++      <h3 class="label u-one-h">One buyer</h3>
++      <div class="dash-controls"><label class="dash-field u-buyer-pick"><span>Buyer</span><select name="u-buyer"></select></label></div>
++      <div class="dash-pies two"><div class="pie-slot u-pie-o"></div><div class="pie-slot u-pie-g"></div></div>
++      <figure class="dash-panel"><figcaption><span class="dash-panel-h">Average price paid at each sale, against all buyers</span></figcaption><div class="chart dash-chart u-chart"></div></figure>
++      <p class="fine">Kilos each buyer bought at the auction or straight after it, with the value paid, from the sale records. "Against average" compares a buyer's average price with all buyers for the same choice. Buyer names are as the records spell them; different spellings of one company are joined.</p>
+     </div>
+   </section>
+   <section class="detail-sec" id="shilling" hidden>
+@@ -157,6 +165,8 @@ rail: false
+     </div>
+   </section>
+   <p class="fine detail-notes">Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. A year ago means the sale with the same number a year earlier. Where a figure is missing, the records for that sale do not support one.</p>
++  <script defer src="{{ '/assets/pie.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
++  <script>document.getElementById("report-pdf").addEventListener("click", function () { window.print(); });</script>
+   <script defer src="{{ '/assets/detailed.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   <script defer src="{{ '/assets/detailed-more.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   <p class="fine"><a href="{{ '/auctions/' | relative_url }}">← Back to the Mombasa auction, sale by sale</a></p>
