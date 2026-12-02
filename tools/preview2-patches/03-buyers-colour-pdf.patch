@@ -1,5 +1,5 @@
 diff --git a/assets/detailed-more.js b/assets/detailed-more.js
-index bbe0b27..a6d20f1 100644
+index bbe0b27..8808366 100644
 --- a/assets/detailed-more.js
 +++ b/assets/detailed-more.js
 @@ -4,7 +4,8 @@
@@ -76,7 +76,7 @@ index bbe0b27..a6d20f1 100644
      });
    }
  
-@@ -314,14 +331,96 @@
+@@ -314,14 +331,93 @@
        (ago ? '; a year earlier KES ' + ago[1].toFixed(2) + "." : ".") + "</p>";
      var labels = cur.map(function (r) { return { short: day(r[0]).replace(/^\d+ /, ""), long: day(r[0]) + " " + y }; });
      var prevV = cur.map(function (r) { var p = at(ly, r[0]); return p ? p[1] : null; });
@@ -122,7 +122,7 @@ index bbe0b27..a6d20f1 100644
 +      var list = buyerRows(d, st.uSale, st.uOrigin, st.uGrade), tot = list.reduce(function (a, b) { return { kg: a.kg + b.kg, val: a.val + b.val }; }, { kg: 0, val: 0 });
 +      var mkt = tot.kg ? tot.val / tot.kg : null, what = (st.uSale === "all" ? "Sales " + sales[0] + " to " + sales[sales.length - 1] + ", " + y : "Sale " + st.uSale + ", " + day(d.dates[st.uSale]) + " " + y) +
 +        ", " + NAME[st.uOrigin] + ", " + GRADE_SETS.find(function (g) { return g[0] === st.uGrade; })[1];
-+      if (!list.length) { box.innerHTML = '<p class="chart-note">No purchases for this choice.</p>'; $(".u-pie").innerHTML = ""; return; }
++      if (!list.length) { box.innerHTML = '<p class="chart-note">No purchases for this choice.</p>'; return; }
 +      var h = '<table class="data-table detail-table buyers"><caption>' + esc(what) + '</caption><thead><tr><th>Buyer</th><th class="num">Kilos<br>bought</th><th class="num">Share</th><th class="num">Average<br>price</th><th class="num sm-hide">Against<br>average</th>' +
 +        (st.uSale === "all" ? '<th class="num sm-hide">Sales<br>bought at</th>' : "") + "</tr></thead><tbody>";
 +      var rows = [["Rank", "Buyer", "Kilos bought", "Share %", "Average price " + unitWord(), "Against the average " + unitWord()].concat(st.uSale === "all" ? ["Sales bought at"] : [])];
@@ -137,9 +137,6 @@ index bbe0b27..a6d20f1 100644
 +      var more = $(".u-table .more-rows");
 +      if (more) more.addEventListener("click", function () { st.uAll = !st.uAll; buyers(); });
 +      csv.buyers = { name: "mombasa-buyers-" + y + "-" + (st.uSale === "all" ? "year" : "sale-" + st.uSale) + "-" + st.uOrigin.toLowerCase() + "-" + st.uGrade.toLowerCase(), rows: rows };
-+      var top = list.slice(0, 9), rest = list.slice(9).reduce(function (a, b) { return a + b.kg; }, 0);
-+      donut(".u-pie", { title: "Share of kilos bought", fmt: kgTxt, centre: kgTxt(tot.kg).replace(" kg", ""), sub: "kg bought", note: what,
-+        slices: top.map(function (b) { return { label: d.buyers[b.i], value: b.kg }; }).concat(rest ? [{ label: "Other buyers", value: rest, color: "#c9c5bb" }] : []) });
 +      // one buyer
 +      if (st.uBuyer == null || !d.buyers[st.uBuyer] || !list.some(function (b) { return b.i === st.uBuyer; })) st.uBuyer = list[0].i;
 +      fill($("[name=u-buyer]"), list.map(function (b) { return [b.i, d.buyers[b.i]]; }), st.uBuyer);
@@ -176,7 +173,7 @@ index bbe0b27..a6d20f1 100644
    document.addEventListener("cwd:change", function () { if (years.length) all(); });
  
    Promise.all([
-@@ -355,6 +454,11 @@
+@@ -355,6 +451,11 @@
      on("pb-year", function (v) { st.bYear = v; priceBands(); }); on("pb-sale", function (v) { st.bSale = +v; priceBands(); }); on("pb-origin", function (v) { st.bOrigin = v; priceBands(); });
      on("r-year", function (v) { st.rYear = v; range(); }); on("r-sale", function (v) { st.rSale = +v; range(); }); on("r-origin", function (v) { st.rOrigin = v; range(); });
      on("f-year", function (v) { st.fYear = v; shilling(); });
@@ -369,15 +366,25 @@ index 6bb1484..cd9d306 100644
    });
  })();
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..5b98620 100644
+index 0742692..26df1f5 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -590,3 +590,26 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -590,3 +590,36 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
 +/* Detailed report: doughnuts, buyers, colour and printing (test copy) */
 +.dash-pies.two { grid-template-columns:repeat(2, minmax(0, 1fr)); margin:24px 0 8px; }
++.dash-pies.one { grid-template-columns:1fr; margin:24px 0 8px; }
++@media (min-width: 700px) {
++  .dash-pies.one .pie-body, .dash-pies.one .pie-many .pie-body { flex-direction:row; align-items:center; gap:clamp(20px, 3vw, 40px); }
++  .dash-pies.one .pie-body svg { width:170px; height:170px; }
++  .dash-pies.one .pie-legend, .dash-pies.one .pie-many .pie-legend { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); column-gap:24px; }
++}
++@media (min-width: 900px) {
++  .dash-pies.two .pie-many .pie-body { flex-direction:row; align-items:center; gap:20px; }
++  .dash-pies.two .pie-many .pie-legend { grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:14px; }
++}
 +.detail-sec .pie-h { font-size:19px; }
 +.detail-table.buyers th[scope=row] { min-width:220px; }
 +.detail-table.buyers small.rank { display:inline-block; min-width:22px; margin:0; color:var(--muted); font-weight:400; }
@@ -400,7 +407,7 @@ index 0742692..5b98620 100644
 +  body > div[style*="B98B4B"] { display:none !important; }
 +}
 diff --git a/auctions-detailed.html b/auctions-detailed.html
-index 78ffaca..7446967 100644
+index 78ffaca..8ab05c7 100644
 --- a/auctions-detailed.html
 +++ b/auctions-detailed.html
 @@ -1,7 +1,7 @@
@@ -449,15 +456,15 @@ index 78ffaca..7446967 100644
        </div>
        <div class="detail-table-wrap pb-table"></div>
        <p class="fine pb-note"></p>
-+      <div class="dash-pies two"><div class="pie-slot pb-pie"></div></div>
++      <div class="dash-pies one"><div class="pie-slot pb-pie"></div></div>
        <figure class="dash-panel"><figcaption><span class="dash-panel-h">Share of kilos sold in each band, sale by sale</span></figcaption><div class="chart dash-chart pb-chart"></div></figure>
        <p class="fine">Primary CTC teas, grouped by how the factory's teas sold: each selling mark goes in the band of its average primary CTC price at that sale, in US dollars per kg. A mark that sold nothing at a sale stays in the band of its last sale. Bands are fixed in dollars, so over the years they also move with the general price level. Click a bar to see that sale.</p>
      </div>
-@@ -125,23 +129,27 @@ rail: false
+@@ -125,23 +129,26 @@ rail: false
          <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="range">CSV</button></div>
        </div>
        <div class="detail-table-wrap r-table"></div>
-+      <div class="dash-pies two"><div class="pie-slot r-pie"></div></div>
++      <div class="dash-pies one"><div class="pie-slot r-pie"></div></div>
        <p class="fine">The lowest and highest price paid for a single lot of each grade, with the average for all lots. The bar runs from the lowest to the highest price; the mark is the average.</p>
      </div>
    </section>
@@ -483,7 +490,6 @@ index 78ffaca..7446967 100644
        </div>
 -      <div class="detail-table-wrap build-table"></div>
 -      <p class="fine build-note"></p>
-+      <div class="dash-pies two"><div class="pie-slot u-pie"></div></div>
 +      <div class="detail-table-wrap u-table"></div>
 +      <h3 class="label u-one-h">One buyer</h3>
 +      <div class="dash-controls"><label class="dash-field u-buyer-pick"><span>Buyer</span><select name="u-buyer"></select></label></div>
@@ -493,7 +499,7 @@ index 78ffaca..7446967 100644
      </div>
    </section>
    <section class="detail-sec" id="shilling" hidden>
-@@ -157,6 +165,8 @@ rail: false
+@@ -157,6 +164,8 @@ rail: false
      </div>
    </section>
    <p class="fine detail-notes">Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. A year ago means the sale with the same number a year earlier. Where a figure is missing, the records for that sale do not support one.</p>
