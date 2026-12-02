@@ -7,13 +7,6 @@
 # Only add an event with a link to where the date was found. The Wednesday draft checks the
 # "events" news feed and proposes additions or date changes in its pull request.
 
-- name: Folk Tea Festival (6th edition)
-  start: 2026-11-28
-  end: 2026-11-29
-  place: Hatipoti Tea Estate, Biswanath Chariali, Assam, India
-  kind: Festival
-  url: https://www.sentinelassam.com/north-east-india-news/assam-news/assam-welcomes-creative-minds-and-tradition-for-the-6th-folk-tea-festival-this-november
-
 - name: Global Tea Fair China (Shenzhen)
   month: 2026-12
   place: Shenzhen Convention & Exhibition Center, China
