@@ -1,5 +1,6 @@
 /* Detailed auction report: average price by grade and origin at each Mombasa sale, or against the market (all origins).
-   Tea and price-unit switches come from detailed.js (window.CWD).
+   Tea and price-unit switches and the period come from detailed.js (window.CWD, CWD.period); a period of several sales is
+   shown as kilo-weighted averages over those sales.
    Data: assets/data/grades/<year>.json, rows [sale, date, origin, grade, sold_kg, avg_usc|null, offered_kg]. */
 (function () {
   var root = document.getElementById("grades");
@@ -12,7 +13,7 @@
   var SETS = { main: ["BP1", "PF1", "PD", "DUST1"], other: ["BP", "PF", "DUST", "FNGS1", "FNGS", "BMF"] };
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var COUNTRY = ["KE", "UG", "RW", "TZ", "BI", "OTHER"], CWD = window.CWD = window.CWD || { unit: "usd", tea: "all" };
-  var cache = {}, state = { year: years[years.length - 1], sale: null, set: "main", grade: "PF1", show: "price" }, csvRows = null;
+  var cache = {}, state = { set: "main", grade: "PF1", show: "price" }, csvRows = null;
   var $ = function (s) { return root.querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var day = function (d) { var p = d.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1]; };
@@ -44,11 +45,23 @@
     sel.innerHTML = items.map(function (i) { return '<option value="' + i[0] + '"' + (String(i[0]) === String(value) ? " selected" : "") + ">" + esc(i[1]) + "</option>"; }).join("");
   }
 
-  function table(sales) {
-    var i = sales.findIndex(function (s) { return s.sale === state.sale; }), s = sales[i], prev = sales[i - 1], grades = SETS[state.set];
+  /* one sale-like object {p} from several sales: kilo-weighted average prices */
+  function merge(list) {
+    if (!list.length) return null;
+    var p = {};
+    list.forEach(function (s) { Object.keys(s.p).forEach(function (k) {
+      var c = s.p[k], a = p[k] || (p[k] = { kg: 0, off: 0, v: 0, pk: 0 });
+      a.kg += c.kg || 0; a.off += c.off || 0;
+      if (c.usc != null && c.kg) { a.v += c.usc * c.kg; a.pk += c.kg; }
+    }); });
+    Object.keys(p).forEach(function (k) { var a = p[k]; a.usc = a.pk ? a.v / a.pk : null; });
+    return { p: p };
+  }
+  function table(s, prev, per) {
+    var grades = SETS[state.set];
     var mkt = state.show === "mkt", mk = {}, unit = CWD.unit === "usc" ? "US cents per kg" : "US$ per kg";
     grades.forEach(function (g) { mk[g] = market(s, g); });
-    var h = '<table class="data-table grade-table"><caption>Sale ' + s.sale + ", " + day(s.date) + " " + state.year + (mkt ? ": average price above or below the market for each grade, " : ": average price, ") + unit + "</caption><thead><tr><th>Origin</th>" +
+    var h = '<table class="data-table grade-table"><caption>' + esc(per.label) + (mkt ? ": average price above or below the market for each grade, " : ": average price, ") + unit + "</caption><thead><tr><th>Origin</th>" +
       grades.map(function (g) { return "<th>" + g + "</th>"; }).join("") + "</tr></thead><tbody>";
     var rows = [["Origin"].concat(grades.map(function (g) { return g + (mkt ? " against market" : "") + " " + unit; }))];
     h += '<tr class="grand"><th scope="row">Market, all origins</th>' + grades.map(function (g) { return mk[g] == null ? '<td class="nil">–</td>' : "<td>" + usd(mk[g]) + "</td>"; }).join("") + "</tr>";
@@ -78,16 +91,16 @@
       h += '<tr class="' + (o[0] === "KE" ? "total" : o[0].indexOf("KE-") === 0 ? "sub" : "") + '"><th scope="row">' + esc(o[1]) + "</th>" + cells + "</tr>";
     });
     $(".grade-table-wrap").innerHTML = h + "</tbody></table>";
-    csvRows = { name: "mombasa-sale-" + s.sale + "-" + state.year + "-grades-" + state.set + (mkt ? "-against-market" : ""), rows: rows };
-    $(".grade-table-note").textContent = (CWD.tea === "O" ? "Grade prices cover CTC teas only. " : "") + (mkt ? "Market is the average price of the grade across all origins at this sale, weighted by kilos sold. " :
-      prev ? "Arrows show the change since sale " + prev.sale + ". " : "") + "Hover a price for the kilos sold and offered.";
+    csvRows = { name: "mombasa-" + per.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-grades-" + state.set + (mkt ? "-against-market" : ""), rows: rows };
+    $(".grade-table-note").textContent = (CWD.tea === "O" ? "Grade prices cover CTC teas only. " : "") + (mkt ? "Market is the average price of the grade across all origins" + (per.single ? " at this sale" : " in this period") + ", weighted by kilos sold. " :
+      prev ? "Arrows show the change on " + per.cmp.label + ". " : "") + "Hover a price for the kilos sold and offered.";
   }
 
   function chart(sales) {
     var W = 720, H = 300, L = 44, R = 92, T = 12, B = 28, g = state.grade;
     var pts = LINES.map(function (l) { return { o: l[0], c: l[1], v: sales.map(function (s) { var c = s.p[l[0] + "|" + g]; return c && c.usc != null ? c.usc : null; }) }; });
     var all = [].concat.apply([], pts.map(function (p) { return p.v; })).filter(function (v) { return v != null; });
-    if (!all.length) { $(".grade-chart").innerHTML = '<p class="chart-note">No ' + g + " sold this year.</p>"; return; }
+    if (!all.length) { $(".grade-chart").innerHTML = '<p class="chart-note">No ' + g + " sold in this period.</p>"; return; }
     var lo = Math.floor(Math.min.apply(null, all) / 25) * 25, hi = Math.ceil(Math.max.apply(null, all) / 25) * 25;
     var x = function (i) { return L + (sales.length < 2 ? 0 : i * (W - L - R) / (sales.length - 1)); };
     var y = function (v) { return T + (hi - v) * (H - T - B) / (hi - lo || 1); };
@@ -107,7 +120,7 @@
     svg += '<line class="dash-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/><rect class="hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/>';
     var fig = $(".grade-chart");
     fig.innerHTML = '<div class="dash-legend">' + LINES.map(function (l) { return '<span><i class="k-line" style="border-top-color:' + l[1] + '"></i>' + SHORT[l[0]] + "</span>"; }).join("") +
-      '</div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + g + ' average price at each sale in ' + state.year + ' by origin">' + svg + '</svg><div class="dash-tip" hidden></div>';
+      '</div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + g + ' average price at each sale by origin">' + svg + '</svg><div class="dash-tip" hidden></div>';
     var el = fig.querySelector("svg"), tip = fig.querySelector(".dash-tip"), cross = el.querySelector(".dash-cross");
     el.querySelector(".hit").addEventListener("pointermove", function (e) {
       var r = el.getBoundingClientRect(), px = (e.clientX - r.left) * W / r.width;
@@ -122,21 +135,27 @@
   }
 
   function draw() {
-    load(state.year).then(function (sales) {
-      if (!sales.some(function (s) { return s.sale === state.sale; })) state.sale = sales[sales.length - 1].sale;
-      fillSelect($("[name=g-sale]"), sales.map(function (s) { return [s.sale, "Sale " + s.sale + " · " + day(s.date)]; }), state.sale);
+    var per = CWD.period;
+    if (!per) return;
+    var pairs = per.list.concat(per.series, per.cmp ? per.cmp.list : []), ys = [];
+    pairs.forEach(function (p) { if (ys.indexOf(p[0]) < 0) ys.push(p[0]); });
+    ys = ys.filter(function (y) { return years.indexOf(y) >= 0; });
+    Promise.all(ys.map(load)).then(function (r) {
+      var map = {};
+      ys.forEach(function (y, i) { r[i].forEach(function (s) { map[y + "|" + s.sale] = s; }); });
+      var pick = function (list) { return list.map(function (p) { return map[p[0] + "|" + p[1]]; }).filter(Boolean); };
       root.querySelectorAll("[data-set]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.set === state.set); });
       root.querySelectorAll("[data-show]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.show === state.show); });
-      table(sales);
-      $(".grade-chart-h").textContent = state.grade + " through " + state.year;
-      chart(sales);
+      var cur = pick(per.list);
+      if (!cur.length) { $(".grade-table-wrap").innerHTML = '<p class="chart-note">No grade prices for ' + esc(per.label) + ".</p>"; $(".grade-chart").innerHTML = ""; return; }
+      table(merge(cur), per.cmp ? merge(pick(per.cmp.list)) : null, per);
+      var ser = pick(per.series);
+      $(".grade-chart-h").textContent = state.grade + ", sale by sale" + (ser.length ? ": sales " + ser[0].sale + " to " + ser[ser.length - 1].sale + " of " + per.y : "");
+      chart(ser);
     });
   }
 
-  fillSelect($("[name=g-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), state.year);
   fillSelect($("[name=g-grade]"), SETS.main.concat(SETS.other).map(function (g) { return [g, g]; }), state.grade);
-  $("[name=g-year]").addEventListener("change", function (e) { state.year = e.target.value; state.sale = null; draw(); });
-  $("[name=g-sale]").addEventListener("change", function (e) { state.sale = +e.target.value; draw(); });
   $("[name=g-grade]").addEventListener("change", function (e) { state.grade = e.target.value; draw(); });
   root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
   root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });

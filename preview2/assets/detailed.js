@@ -1,6 +1,9 @@
 /* Detailed auction report (/auctions/detailed/): tea and price-unit switches shared with grades.js, sale by origin,
    this year against last year. Data: assets/data/origin-sales.json, rows
-   [year, sale, date, origin, tea, offered_kg, sold_kg, avg_usc|null], tea P (primary CTC), S (secondary CTC), O (orthodox). */
+   [year, sale, date, origin, tea, offered_kg, sold_kg, avg_usc|null], tea P (primary CTC), S (secondary CTC), O (orthodox).
+   Also owns the report's period filter (one sale, a month, a year or a run of sales). The chosen period is window.CWD.period:
+   { mode, y, list: [[year, sale]...] (the period), series: [[year, sale]...] (sales for charts), cmp: {list, label} (the period before),
+     ago: {list, label} (the same sales a year earlier), label, single }. Every change fires "cwd:change". */
 (function () {
   var host = document.getElementById("detail");
   if (!host) return;
@@ -15,11 +18,13 @@
   var TEA_NAME = { all: "all teas", ctc: "CTC", P: "primary CTC", S: "secondary CTC", O: "orthodox" };
   var FIGS = [["price", "Average price"], ["sold", "Kilos sold"], ["off", "Kilos offered"], ["abs", "Absorption"], ["share", "Share of kilos sold"]];
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var day = function (d) { var p = d.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1]; };
   var data = {}, sales = {}, years = [];
-  var st = { oYear: null, oSale: null, yYear: null, yOrigin: "KE", yFig: "price" };
+  var st = { yOrigin: "KE", yFig: "price" };
+  var PS = { mode: "sale", y: null, sale: null, month: null, from: null, to: null };
   var csv = {};
 
   /* figures */
@@ -33,6 +38,7 @@
     parts.forEach(function (p) { if (p) { a.off += p.off; a.sold += p.sold; a.val += p.val; a.n++; } });
     return a.n ? a : null;
   }
+  function aggP(pairs, o) { return pairs ? sum(pairs.map(function (p) { return agg(p[0], p[1], o); })) : null; }
   function fig(a, f, all) {
     if (!a) return null;
     if (f === "price") return a.sold ? a.val / a.sold : null;
@@ -73,18 +79,79 @@
     return sales[py] ? [py, sales[py][sales[py].length - 1].sale] : null;
   }
 
+  /* the period filter */
+  var pairs = function (y, l) { return l.map(function (x) { return [y, x.sale]; }); };
+  var monthName = function (m) { return MONTH_FULL[+m.slice(5) - 1] + " " + m.slice(0, 4); };
+  function sameLastYear(y, list) {
+    var ly = String(+y - 1), l = list.filter(function (p) { return sales[ly] && sales[ly].some(function (x) { return x.sale === p[1]; }); }).map(function (p) { return [ly, p[1]]; });
+    return l.length ? l : null;
+  }
+  function buildPeriod() {
+    var y = PS.y, l = sales[y], out = { mode: PS.mode, y: y }, ly = String(+y - 1);
+    if (PS.mode === "sale") {
+      if (!l.some(function (x) { return x.sale === PS.sale; })) PS.sale = l[l.length - 1].sale;
+      var x = l.find(function (x) { return x.sale === PS.sale; }), p = prevSale(y, PS.sale);
+      out.list = [[y, PS.sale]]; out.label = "Sale " + PS.sale + ", " + day(x.date) + " " + y;
+      out.series = pairs(y, l.filter(function (s) { return s.sale <= PS.sale; }));
+      out.cmp = p ? { list: [p], label: "sale " + p[1] + (p[0] !== y ? " of " + p[0] : "") } : null;
+      var a = sameLastYear(y, out.list);
+      out.ago = a ? { list: a, label: "sale " + PS.sale + " of " + ly } : null;
+    } else if (PS.mode === "month") {
+      var months = [];
+      l.forEach(function (x) { var m = x.date.slice(0, 7); if (months.indexOf(m) < 0) months.push(m); });
+      if (months.indexOf(PS.month) < 0) PS.month = months[months.length - 1];
+      var inM = l.filter(function (x) { return x.date.slice(0, 7) === PS.month; });
+      out.list = pairs(y, inM); out.series = out.list; out.label = monthName(PS.month);
+      var all = [];
+      [ly, y].forEach(function (yy) { (sales[yy] || []).forEach(function (x) { all.push([yy, x.sale, x.date.slice(0, 7)]); }); });
+      var before = all.filter(function (r) { return r[2] < PS.month; }), pm = before.length ? before[before.length - 1][2] : null;
+      out.cmp = pm ? { list: before.filter(function (r) { return r[2] === pm; }).map(function (r) { return [r[0], r[1]]; }), label: monthName(pm) } : null;
+      var lm = String(+PS.month.slice(0, 4) - 1) + PS.month.slice(4), am = (sales[ly] || []).filter(function (x) { return x.date.slice(0, 7) === lm; });
+      out.ago = am.length ? { list: pairs(ly, am), label: monthName(lm) } : null;
+      out.months = months;
+    } else {
+      var list = l;
+      if (PS.mode === "range") {
+        var nums = l.map(function (x) { return x.sale; });
+        if (nums.indexOf(PS.to) < 0) PS.to = nums[nums.length - 1];
+        if (nums.indexOf(PS.from) < 0 || PS.from > PS.to) PS.from = nums[Math.max(0, nums.indexOf(PS.to) - 3)];
+        list = l.filter(function (x) { return x.sale >= PS.from && x.sale <= PS.to; });
+        out.label = "Sales " + PS.from + " to " + PS.to + ", " + y;
+      } else out.label = "The year " + y + " (sales " + l[0].sale + " to " + l[l.length - 1].sale + ")";
+      out.list = out.series = pairs(y, list);
+      var c = sameLastYear(y, out.list);
+      out.cmp = out.ago = c ? { list: c, label: "the same sales of " + ly } : null;
+    }
+    out.single = out.list.length === 1;
+    out.last = out.list[out.list.length - 1][1];
+    return out;
+  }
+  function periodControls() {
+    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === PS.mode); });
+    document.querySelectorAll("#detail-period [data-for]").forEach(function (f) { f.hidden = f.dataset.for.split(" ").indexOf(PS.mode) < 0; });
+    var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, "Sale " + x.sale + " · " + day(x.date)]; });
+    fill($("[name=p-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), PS.y);
+    fill($("[name=p-sale]"), opts, PS.sale);
+    if (S.period.months) fill($("[name=p-month]"), S.period.months.slice().reverse().map(function (m) { return [m, MONTH_FULL[+m.slice(5) - 1]]; }), PS.month);
+    fill($("[name=p-from]"), opts, PS.from); fill($("[name=p-to]"), opts, PS.to);
+    $(".period-now").innerHTML = "Showing <b>" + esc(S.period.label) + "</b>" + (S.period.cmp ? ", compared with " + esc(S.period.cmp.label) : "") + ".";
+  }
+  function setPeriod() {
+    S.period = buildPeriod();
+    periodControls();
+    all();
+    document.dispatchEvent(new Event("cwd:change"));
+  }
+  S.setSale = function (y, s) { PS.mode = "sale"; PS.y = String(y); PS.sale = +s; setPeriod(); };
+
   /* 1. sale by origin */
   function byOrigin() {
-    var y = st.oYear, l = sales[y];
-    if (!l.some(function (x) { return x.sale === st.oSale; })) st.oSale = l[l.length - 1].sale;
-    fill($("[name=o-sale]"), l.slice().reverse().map(function (x) { return [x.sale, "Sale " + x.sale + " · " + day(x.date)]; }), st.oSale);
-    var s = st.oSale, p = prevSale(y, s), ya = sales[+y - 1] && sales[+y - 1].some(function (x) { return x.sale === s; }) ? [String(+y - 1), s] : null;
-    var date = l.find(function (x) { return x.sale === s; }).date;
-    var h = '<table class="data-table detail-table"><caption>Sale ' + s + ", " + day(date) + " " + y + ", " + TEA_NAME[S.tea] + "</caption><thead><tr><th>Origin</th>" +
+    var P = S.period, b0 = P.cmp && P.cmp.list, c0 = P.ago && P.ago.list;
+    var h = '<table class="data-table detail-table"><caption>' + esc(P.label) + ", " + TEA_NAME[S.tea] + "</caption><thead><tr><th>Origin</th>" +
       '<th class="num sm-hide">Offered<br>kg</th><th class="num">Sold<br>kg</th><th class="num">Absorp&shy;tion</th><th class="num">Average<br>price</th><th class="num">A year<br>ago</th></tr></thead><tbody>';
-    var rows = [["Origin", "Offered kg", "Sold kg", "Absorption %", "Average price " + unitWord("price"), "Price change on sale " + (p ? p[1] + " " + p[0] : "before"), "Price a year ago", "Price change on a year ago"]], any = false;
+    var rows = [["Origin", "Offered kg", "Sold kg", "Absorption %", "Average price " + unitWord("price"), "Price change on " + (P.cmp ? P.cmp.label : "the period before"), "Price a year ago", "Price change on a year ago"]], any = false;
     ORIGINS.forEach(function (o) {
-      var a = agg(y, s, o[0]), b = p && agg(p[0], p[1], o[0]), c = ya && agg(ya[0], ya[1], o[0]);
+      var a = aggP(P.list, o[0]), b = aggP(b0, o[0]), c = aggP(c0, o[0]);
       var pr = fig(a, "price"), ab = fig(a, "abs"), cp = fig(c, "price");
       if (a) any = true;
       var cls = o[0] === "ALL" ? "grand" : o[0] === "KE" ? "total" : o[0].indexOf("KE-") === 0 ? "sub" : "";
@@ -93,42 +160,46 @@
         '</td><td class="num">' + price(cp) + change(pr, cp, "price", "small") + "</td></tr>";
       rows.push([o[1], a ? Math.round(a.off) : "", a ? Math.round(a.sold) : "", raw(ab, "abs"), raw(pr, "price"), rawChange(pr, fig(b, "price"), "price"), raw(cp, "price"), rawChange(pr, cp, "price")]);
     });
-    $(".origin-table").innerHTML = any ? h + "</tbody></table>" : '<p class="chart-note">No ' + TEA_NAME[S.tea] + " figures for this sale.</p>";
-    $(".origin-note").textContent = any ? "Small figures show the change since " + (p ? "sale " + p[1] + (p[0] !== y ? " of " + p[0] : "") : "the sale before") +
-      "; the last column compares the average price with sale " + s + " of " + (+y - 1) + "." : "";
-    csv.origin = { name: "mombasa-sale-" + s + "-" + y + "-by-origin", rows: rows };
+    $(".origin-table").innerHTML = any ? h + "</tbody></table>" : '<p class="chart-note">No ' + TEA_NAME[S.tea] + " figures for this period.</p>";
+    $(".origin-note").textContent = any ? (P.cmp ? "Small figures show the change on " + P.cmp.label + "; " : "") +
+      (P.ago ? "the last column is " + P.ago.label + ", with the change in the average price." : "") : "";
+    csv.origin = { name: "mombasa-" + P.label.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "") + "-by-origin", rows: rows };
     var pieBox = $(".origin-pies");
     if (pieBox && window.CWPie) {
       var COL = { KE: "#2a6fdb", UG: "#f28e2b", RW: "#2ca25f", TZ: "#e15759", BI: "#8e6bd1", OTHER: "#8a8f87", "KE-E": "#2a6fdb", "KE-W": "#f28e2b", "KE-ES": "#2ca25f", "KE-IN": "#f2c12e" };
       var kgTxt = function (v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + " m kg" : Math.round(v / 1e3).toLocaleString("en") + " thousand kg"; };
-      var slices = function (list) { return list.map(function (o) { var a = agg(y, s, o); return { label: SHORT[o], value: a ? a.sold : 0, color: COL[o] }; }); };
+      var slices = function (list) { return list.map(function (o) { var a = aggP(P.list, o); return { label: SHORT[o], value: a ? a.sold : 0, color: COL[o] }; }); };
       pieBox.innerHTML = '<div class="pie-slot pie-o1"></div><div class="pie-slot pie-o2"></div>';
-      var all = agg(y, s, "ALL"), ke = agg(y, s, "KE");
-      window.CWPie.donut($(".pie-o1"), { title: "Kilos sold by origin", fmt: kgTxt, centre: all ? kgTxt(all.sold).replace(" kg", "") : "", sub: "kg sold", slices: slices(["KE", "UG", "RW", "TZ", "BI", "OTHER"]), note: "Sale " + s + ", " + y + ", " + TEA_NAME[S.tea] });
-      window.CWPie.donut($(".pie-o2"), { title: "Kenya by factory group", fmt: kgTxt, centre: ke ? kgTxt(ke.sold).replace(" kg", "") : "", sub: "kg sold", slices: slices(["KE-E", "KE-W", "KE-ES", "KE-IN"]), note: "Sale " + s + ", " + y + ", " + TEA_NAME[S.tea] });
+      var all = aggP(P.list, "ALL"), ke = aggP(P.list, "KE");
+      window.CWPie.donut($(".pie-o1"), { title: "Kilos sold by origin", fmt: kgTxt, centre: all ? kgTxt(all.sold).replace(" kg", "") : "", sub: "kg sold", slices: slices(["KE", "UG", "RW", "TZ", "BI", "OTHER"]), note: P.label + ", " + TEA_NAME[S.tea] });
+      window.CWPie.donut($(".pie-o2"), { title: "Kenya by factory group", fmt: kgTxt, centre: ke ? kgTxt(ke.sold).replace(" kg", "") : "", sub: "kg sold", slices: slices(["KE-E", "KE-W", "KE-ES", "KE-IN"]), note: P.label + ", " + TEA_NAME[S.tea] });
     }
   }
 
   /* 2. this year against last year */
   function yoy() {
-    var y = st.yYear, ly = String(+y - 1), o = st.yOrigin, f = st.yFig;
-    var n = Math.max(sales[y].length ? sales[y][sales[y].length - 1].sale : 0, sales[ly] ? sales[ly][sales[ly].length - 1].sale : 0);
+    var P = S.period, y = P.y, ly = String(+y - 1), o = st.yOrigin, f = st.yFig;
+    var nums = P.series.map(function (p) { return p[1]; }), first = nums[0], n = nums[nums.length - 1];
+    if (P.mode === "year" && sales[ly]) n = Math.max(n, sales[ly][sales[ly].length - 1].sale);
     var pts = [], rows = [["Sale", "Date " + y, y + " " + unitWord(f), ly + " " + unitWord(f), "Change"]];
-    var lastThis = sales[y][sales[y].length - 1].sale;
-    for (var s = 1; s <= n; s++) {
+    var inP = P.list.map(function (p) { return p[1]; }), lastThis = P.last;
+    for (var s = first; s <= n; s++) {
+      if (s <= nums[nums.length - 1] && nums.indexOf(s) < 0 && !(P.mode === "year")) continue;
       var a = sales[y].find(function (x) { return x.sale === s; }), b = sales[ly] && sales[ly].find(function (x) { return x.sale === s; });
       var ra = a && agg(y, s, o), rb = b && agg(ly, s, o);
       var all = f === "share" ? [a && agg(y, s, "ALL"), b && agg(ly, s, "ALL")] : [];
       pts.push({ s: s, d: a ? a.date : null, a: fig(ra, f, all[0]), b: fig(rb, f, all[1]), ra: ra, rb: rb });
     }
-    var tA = sum(pts.filter(function (p) { return p.s <= lastThis; }).map(function (p) { return p.ra; })),
-      tB = sum(pts.filter(function (p) { return p.s <= lastThis; }).map(function (p) { return p.rb; }));
-    var ytd = f === "share" ? [fig(tA, f, sum(pts.filter(function (p) { return p.s <= lastThis; }).map(function (p) { return agg(y, p.s, "ALL"); }))),
-      fig(tB, f, sum(pts.filter(function (p) { return p.s <= lastThis && sales[ly]; }).map(function (p) { return agg(ly, p.s, "ALL"); })))] : [fig(tA, f), fig(tB, f)];
+    var inSel = function (p) { return inP.indexOf(p.s) >= 0; };
+    var tA = sum(pts.filter(inSel).map(function (p) { return p.ra; })),
+      tB = sum(pts.filter(inSel).map(function (p) { return p.rb; }));
+    var ytd = f === "share" ? [fig(tA, f, sum(pts.filter(inSel).map(function (p) { return agg(y, p.s, "ALL"); }))),
+      fig(tB, f, sum(pts.filter(function (p) { return inSel(p) && sales[ly]; }).map(function (p) { return agg(ly, p.s, "ALL"); })))] : [fig(tA, f), fig(tB, f)];
+    var totLabel = P.single ? "Sale " + lastThis : P.mode === "month" ? P.label.replace(/ \d{4}$/, "") : "Sales " + inP[0] + " to " + lastThis;
     var h = '<table class="data-table detail-table yoy"><caption>' + esc(NAME[o]) + ", " + TEA_NAME[S.tea] + ": " + FIGS.find(function (x) { return x[0] === f; })[1].toLowerCase() +
       (f === "price" ? ", " + unitWord(f) : "") + '</caption><thead><tr><th>Sale</th><th class="num">' + y + '</th><th class="num">' + ly + '</th><th class="num">Change</th></tr></thead><tbody>';
-    h += '<tr class="total"><th scope="row">Sales 1 to ' + lastThis + '</th><td class="num">' + show(ytd[0], f) + '</td><td class="num">' + show(ytd[1], f) + '</td><td class="num">' + change(ytd[0], ytd[1], f) + "</td></tr>";
-    rows.push(["Sales 1 to " + lastThis, "", raw(ytd[0], f), raw(ytd[1], f), rawChange(ytd[0], ytd[1], f)]);
+    h += '<tr class="total"><th scope="row">' + totLabel + '</th><td class="num">' + show(ytd[0], f) + '</td><td class="num">' + show(ytd[1], f) + '</td><td class="num">' + change(ytd[0], ytd[1], f) + "</td></tr>";
+    rows.push([totLabel, "", raw(ytd[0], f), raw(ytd[1], f), rawChange(ytd[0], ytd[1], f)]);
     var shown = 0;
     pts.slice().reverse().forEach(function (p) {
       if (p.a == null && p.b == null) return;
@@ -211,16 +282,29 @@
     years = Object.keys(sales).sort();
     Object.keys(sales).forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
     var last = years[years.length - 1];
-    st.oYear = st.yYear = last;
-    fill($("[name=o-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), last);
-    fill($("[name=y-year]"), years.slice(1).reverse().map(function (y) { return [y, y]; }), last);
+    PS.y = last;
     fill($("[name=y-origin]"), ORIGINS, st.yOrigin);
     fill($("[name=y-fig]"), FIGS, st.yFig);
-    $("[name=o-year]").addEventListener("change", function (e) { st.oYear = e.target.value; byOrigin(); });
-    $("[name=o-sale]").addEventListener("change", function (e) { st.oSale = +e.target.value; byOrigin(); });
-    $("[name=y-year]").addEventListener("change", function (e) { st.yYear = e.target.value; yoy(); });
     $("[name=y-origin]").addEventListener("change", function (e) { st.yOrigin = e.target.value; yoy(); });
     $("[name=y-fig]").addEventListener("change", function (e) { st.yFig = e.target.value; yoy(); });
+    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.addEventListener("click", function () {
+      if (PS.mode === b.dataset.mode) return;
+      var P = S.period; PS.mode = b.dataset.mode;
+      if (PS.mode === "sale") PS.sale = P.last;
+      if (PS.mode === "month") { var x = sales[PS.y].find(function (x) { return x.sale === P.last; }); PS.month = x ? x.date.slice(0, 7) : null; }
+      if (PS.mode === "range") { PS.to = P.last; PS.from = P.list[0][1] === P.last ? null : P.list[0][1]; }
+      setPeriod();
+    }); });
+    var on = function (name, fn) { $("[name=" + name + "]").addEventListener("change", function (e) { fn(e.target.value); setPeriod(); }); };
+    on("p-year", function (v) { PS.y = v; PS.sale = PS.month = PS.from = PS.to = null; });
+    on("p-sale", function (v) { PS.sale = +v; });
+    on("p-month", function (v) { PS.month = v; });
+    on("p-from", function (v) { PS.from = +v; if (PS.from > PS.to) PS.to = PS.from; });
+    on("p-to", function (v) { PS.to = +v; if (PS.from > PS.to) PS.from = PS.to; });
+    S.period = buildPeriod();
+    periodControls();
+    window.CWDsales = sales;
     all();
+    document.dispatchEvent(new Event("cwd:change"));
   });
 })();
