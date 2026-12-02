@@ -593,6 +593,18 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block; 
 /* Detailed report: doughnuts, buyers, colour and printing (test copy) */
 .dash-pies.two { grid-template-columns:repeat(2, minmax(0, 1fr)); margin:24px 0 8px; }
 .dash-pies.one { grid-template-columns:1fr; margin:24px 0 8px; }
+.detail-period { display:contents; }
+.detail-bar [hidden] { display:none !important; }
+.period-now { flex-basis:100%; margin:0; font:400 14px/1.4 var(--sans); color:var(--muted); }
+.period-now b { color:var(--ink); font-weight:700; }
+#market-notes .notes { max-width:46em; }
+#market-notes .notes p { font:400 17px/1.55 var(--serif, Georgia, serif); margin:0 0 12px; }
+#market-notes .copy-notes { margin-left:8px; vertical-align:middle; }
+.detail-table.moves td.mv { text-align:center; padding:6px 4px; line-height:1.2; }
+.detail-table.moves td.mv b { display:block; font-weight:700; font-size:14px; }
+.detail-table.moves td.mv small { display:block; color:var(--ink); opacity:.75; font-size:11.5px; }
+.detail-table.moves th.num { text-align:center; }
+@media (max-width: 699px) { .detail-table.moves td.mv b { font-size:12.5px; } .detail-table.moves td.mv small { font-size:10.5px; } .detail-table.moves th[scope=row] { font-size:12.5px; min-width:0; } }
 @media (min-width: 700px) {
   .dash-pies.one .pie-body, .dash-pies.one .pie-many .pie-body { flex-direction:row; align-items:center; gap:clamp(20px, 3vw, 40px); }
   .dash-pies.one .pie-body svg { width:170px; height:170px; }
@@ -613,7 +625,9 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block; 
 @media print {
   @page { margin:14mm 12mm; }
   body { background:#fff; }
-  .strip, .ticker, .sections, .nav-menu, .side-rail, .colophon, .signup, .dash-controls, .detail-bar .dash-field:not(:first-child), .more-rows, .dash-tip, .dash-cross, .u-one-h, .pdf-btn, .detail-bar { display:none !important; }
+  .strip, .ticker, .sections, .nav-menu, .side-rail, .colophon, .signup, .dash-controls, .detail-bar .dash-field, .more-rows, .dash-tip, .dash-cross, .u-one-h, .pdf-btn, .copy-notes { display:none !important; }
+  .detail-bar { position:static; box-shadow:none; border:0; padding:0; margin:12px 0; }
+  .period-now { font-size:14px; }
   .detail-sec { break-inside:auto; margin-top:22px; }
   .detail-sec h2, figure, .pie, tr { break-inside:avoid; }
   .detail-table-wrap { overflow:visible; }
