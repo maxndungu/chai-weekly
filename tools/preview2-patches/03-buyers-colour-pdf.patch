@@ -567,6 +567,70 @@ index bbe0b27..faa9b7a 100644
      all();
    });
  })();
+diff --git a/assets/detailed-nav.js b/assets/detailed-nav.js
+new file mode 100644
+index 0000000..179e7e2
+--- /dev/null
++++ b/assets/detailed-nav.js
+@@ -0,0 +1,58 @@
++/* Detailed auction report: side menu. One section shows at a time (or all of them); the period bar stays on top.
++   The menu is built from the page's .detail-sec sections, grouped as below. Hidden sections (no data) are left out. */
++(function () {
++  var nav = document.getElementById("report-nav"), main = document.querySelector(".report-main");
++  if (!nav || !main) return;
++  var GROUPS = [["This week", ["market-notes", "by-origin", "price-moves"]], ["Trends", ["year-on-year", "year-to-date", "primary-secondary", "absorption"]],
++    ["Prices", ["price-bands", "detailed", "price-range", "shilling"]], ["Who buys", ["buyers"]]];
++  var NAMES = { "market-notes": "Market notes", "by-origin": "Sale by origin", "price-moves": "Price moves", "year-on-year": "This year vs last", "year-to-date": "Year to date",
++    "primary-secondary": "Primary and secondary", absorption: "Absorption", "price-bands": "Price bands", detailed: "Grade prices", "price-range": "Lowest and highest", shilling: "Shilling", buyers: "Buyers" };
++  var secs = {}; document.querySelectorAll(".detail-sec").forEach(function (s) { secs[s.id] = s; });
++  var order = [], current = null, all = false;
++  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
++  function avail(id) { return secs[id] && !secs[id].hidden; }
++  function build() {
++    order = [];
++    var h = '<button type="button" class="rn-toggle" aria-expanded="false"><span class="rn-burger" aria-hidden="true"></span><span class="rn-now"></span></button><div class="rn-list">';
++    GROUPS.forEach(function (g) {
++      var items = g[1].filter(avail);
++      if (!items.length) return;
++      h += '<p class="rn-group">' + esc(g[0]) + "</p><ul>";
++      items.forEach(function (id) { order.push(id); h += '<li><a href="#' + id + '" data-sec="' + id + '">' + esc(NAMES[id] || id) + "</a></li>"; });
++      h += "</ul>";
++    });
++    h += '<p class="rn-group">View</p><ul><li><a href="#all" data-sec="all">All sections on one page</a></li></ul></div>';
++    nav.innerHTML = h;
++    nav.querySelector(".rn-toggle").addEventListener("click", function () { var o = nav.classList.toggle("open"); this.setAttribute("aria-expanded", o); });
++    nav.querySelectorAll("[data-sec]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); show(a.dataset.sec, true); }); });
++  }
++  function show(id, user) {
++    all = id === "all";
++    if (!all && !avail(id)) id = order[0];
++    current = all ? current || order[0] : id;
++    Object.keys(secs).forEach(function (k) { secs[k].classList.toggle("is-off", !all && k !== current); });
++    main.classList.toggle("show-all", all);
++    nav.querySelectorAll("[data-sec]").forEach(function (a) { a.classList.toggle("on", a.dataset.sec === (all ? "all" : current)); a.setAttribute("aria-current", a.classList.contains("on") ? "page" : "false"); });
++    nav.querySelector(".rn-now").textContent = all ? "All sections" : NAMES[current];
++    nav.classList.remove("open"); nav.querySelector(".rn-toggle").setAttribute("aria-expanded", "false");
++    document.querySelectorAll(".rn-pager").forEach(function (p) { p.remove(); });
++    if (!all) {
++      var i = order.indexOf(current), prev = order[i - 1], next = order[i + 1], pg = document.createElement("div");
++      pg.className = "rn-pager";
++      pg.innerHTML = (prev ? '<a href="#' + prev + '" data-go="' + prev + '">← ' + esc(NAMES[prev]) + "</a>" : "<span></span>") + (next ? '<a href="#' + next + '" data-go="' + next + '">' + esc(NAMES[next]) + " →</a>" : "");
++      secs[current].appendChild(pg);
++      pg.querySelectorAll("[data-go]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); show(a.dataset.go, true); }); });
++    }
++    if (user) {
++      try { history.replaceState(null, "", "#" + (all ? "all" : current)); } catch (e) {}
++      var top = main.getBoundingClientRect().top + window.scrollY - 8;
++      if (window.scrollY > top) window.scrollTo(0, top);
++    }
++  }
++  build();
++  show((location.hash || "").slice(1) || "market-notes");
++  // the shilling section appears once it has data
++  document.addEventListener("cwd:change", function () { setTimeout(function () { var n = Object.keys(secs).filter(avail).length; if (n !== order.length) { build(); show(all ? "all" : current); } }, 0); });
++  window.addEventListener("beforeprint", function () { main.classList.add("printing"); });
++  window.addEventListener("afterprint", function () { main.classList.remove("printing"); });
++})();
 diff --git a/assets/detailed.js b/assets/detailed.js
 index 6bb1484..7566fad 100644
 --- a/assets/detailed.js
@@ -1028,10 +1092,10 @@ index 4c63338..7f3a784 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..01ce43e 100644
+index 0742692..c383308 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -590,3 +590,49 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -590,3 +590,78 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
@@ -1039,6 +1103,34 @@ index 0742692..01ce43e 100644
 +.dash-pies.two { grid-template-columns:repeat(2, minmax(0, 1fr)); margin:24px 0 8px; }
 +.dash-pies.one { grid-template-columns:1fr; margin:24px 0 8px; }
 +.detail-period { display:contents; }
++/* detailed report: side menu */
++.report-shell { display:grid; grid-template-columns:230px minmax(0, 1fr); gap:clamp(20px, 3vw, 36px); align-items:start; margin-top:22px; }
++.report-nav { position:sticky; top:12px; background:#173E32; color:#F4F0E6; border-radius:14px; padding:18px 12px; font:500 14px/1.3 var(--sans); max-height:calc(100vh - 24px); overflow:auto; }
++.report-nav .rn-toggle { display:none; }
++.report-nav .rn-group { margin:14px 10px 6px; font:600 10.5px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#B98B4B; }
++.report-nav .rn-group:first-child { margin-top:2px; }
++.report-nav ul { list-style:none; margin:0; padding:0; }
++.report-nav a { display:block; padding:9px 12px; border-radius:9px; color:#F4F0E6; text-decoration:none; }
++.report-nav a:hover { background:rgba(244,240,230,.1); }
++.report-nav a.on { background:#B98B4B; color:#173E32; font-weight:700; }
++.report-main { min-width:0; }
++.report-main .detail-bar { margin-top:0; }
++.report-main .detail-sec.is-off { display:none; }
++.report-main:not(.show-all) .detail-sec { margin-top:18px; }
++.rn-pager { display:flex; justify-content:space-between; gap:12px; margin-top:28px; padding-top:14px; border-top:1px solid var(--hair); font:600 14px var(--sans); }
++.rn-pager a { color:var(--accent); text-decoration:none; }
++.rn-pager a:hover { text-decoration:underline; }
++@media (max-width: 899px) {
++  .report-shell { grid-template-columns:1fr; gap:12px; }
++  .report-nav { position:sticky; top:0; z-index:6; border-radius:10px; padding:0; max-height:none; overflow:visible; }
++  .report-nav .rn-toggle { display:flex; align-items:center; gap:12px; width:100%; padding:12px 16px; background:none; border:0; color:#F4F0E6; font:600 15px var(--sans); text-align:left; cursor:pointer; }
++  .rn-burger, .rn-burger::before, .rn-burger::after { display:block; width:18px; height:2px; background:#F4F0E6; position:relative; content:""; }
++  .rn-burger::before { position:absolute; top:-6px; } .rn-burger::after { position:absolute; top:6px; }
++  .rn-toggle::after { content:"Sections ▾"; margin-left:auto; font:600 11px var(--sans); letter-spacing:.1em; text-transform:uppercase; color:#B98B4B; }
++  .report-nav .rn-list { display:none; padding:0 12px 14px; max-height:70vh; overflow:auto; }
++  .report-nav.open .rn-list { display:block; }
++  .report-main .detail-bar { position:static; }
++}
 +.detail-bar [hidden] { display:none !important; }
 +.period-now { flex-basis:100%; margin:0; font:400 14px/1.4 var(--sans); color:var(--muted); }
 +.period-now b { color:var(--ink); font-weight:700; }
@@ -1072,6 +1164,7 @@ index 0742692..01ce43e 100644
 +  body { background:#fff; }
 +  .strip, .ticker, .sections, .nav-menu, .side-rail, .colophon, .signup, .dash-controls, .detail-bar .dash-field, .more-rows, .dash-tip, .dash-cross, .u-one-h, .pdf-btn, .copy-notes { display:none !important; }
 +  .detail-bar { position:static; box-shadow:none; border:0; padding:0; margin:12px 0; }
++  .report-shell { display:block; } .report-nav, .rn-pager { display:none !important; } .report-main .detail-sec.is-off { display:block !important; }
 +  .period-now { font-size:14px; }
 +  .detail-sec { break-inside:auto; margin-top:22px; }
 +  .detail-sec h2, figure, .pie, tr { break-inside:avoid; }
@@ -1082,7 +1175,7 @@ index 0742692..01ce43e 100644
 +  body > div[style*="B98B4B"] { display:none !important; }
 +}
 diff --git a/auctions-detailed.html b/auctions-detailed.html
-index 78ffaca..19918b2 100644
+index 78ffaca..79fc1c3 100644
 --- a/auctions-detailed.html
 +++ b/auctions-detailed.html
 @@ -1,7 +1,7 @@
@@ -1094,9 +1187,13 @@ index 78ffaca..19918b2 100644
  permalink: /auctions/detailed/
  rail: false
  ---
-@@ -10,27 +10,51 @@ rail: false
+@@ -9,28 +9,55 @@ rail: false
+   <p class="kicker">Markets · Detailed auction report</p>
    <h1 class="headline">Every grade, every origin, every sale</h1>
    <p class="deck">Kilos offered and sold, absorption and average prices at every Mombasa sale since 2009, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, down to each CTC grade.</p>
++  <div class="report-shell">
++  <nav class="report-nav" id="report-nav" aria-label="Report sections"></nav>
++  <div class="report-main">
    <div class="dash detail-bar" id="detail-bar">
 +  <div class="detail-period" id="detail-period">
 +    <div class="dash-field"><span>Period</span><div class="chips"><button type="button" class="chip" data-mode="sale">Sale (week)</button><button type="button" class="chip" data-mode="month">Month</button><button type="button" class="chip" data-mode="year">Year</button><button type="button" class="chip" data-mode="range">From sale to sale</button></div></div>
@@ -1149,7 +1246,7 @@ index 78ffaca..19918b2 100644
          <label class="dash-field"><span>Origin</span><select name="y-origin"></select></label>
          <label class="dash-field"><span>Figure</span><select name="y-fig"></select></label>
          <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="yoy">CSV</button></div>
-@@ -40,28 +64,28 @@ rail: false
+@@ -40,28 +67,28 @@ rail: false
      </div>
    </section>
    </div>
@@ -1182,7 +1279,7 @@ index 78ffaca..19918b2 100644
        <p class="fine">Primary CTC: the main grades BP1, PF1, PD and DUST1. Secondary CTC: every other CTC grade. "Secondary vs primary" is the secondary average price as a share of the primary one; "secondary share of kg" is the secondary part of all CTC kilos sold.</p>
      </div>
    </section>
-@@ -69,35 +93,31 @@ rail: false
+@@ -69,35 +96,31 @@ rail: false
      <h2 class="label rule">Absorption by group and grade</h2>
      <div class="dash">
        <div class="dash-controls">
@@ -1221,7 +1318,7 @@ index 78ffaca..19918b2 100644
        <div class="dash-field"><span>Grades</span><div class="chips"><button type="button" class="chip" data-set="main">Primary</button><button type="button" class="chip" data-set="other">Secondary</button></div></div>
        <div class="dash-field"><span>Show</span><div class="chips"><button type="button" class="chip" data-show="price">Price</button><button type="button" class="chip" data-show="mkt">Against market</button></div></div>
        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="grades">CSV</button></div>
-@@ -119,36 +139,34 @@ rail: false
+@@ -119,36 +142,34 @@ rail: false
      <h2 class="label rule">Lowest and highest prices</h2>
      <div class="dash">
        <div class="dash-controls">
@@ -1271,14 +1368,18 @@ index 78ffaca..19918b2 100644
          <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="fx">CSV</button></div>
        </div>
        <div class="f-tiles"></div>
-@@ -156,7 +174,9 @@ rail: false
+@@ -156,8 +177,13 @@ rail: false
        <p class="fine">Central Bank of Kenya mean rate. Auction prices on this site stay in US dollars; the rate is shown because it decides what growers are paid in shillings.</p>
      </div>
    </section>
 -  <p class="fine detail-notes">Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. A year ago means the sale with the same number a year earlier. Where a figure is missing, the records for that sale do not support one.</p>
 +  <p class="fine detail-notes">Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. The period above applies to every section. For one sale, changes compare with the sale before; for a month, with the month before; for a year or a run of sales, with the same sales a year earlier. A year ago means the same sale numbers, or the same month, a year earlier. Where a figure is missing, the records for that sale do not support one.</p>
++  </div>
++  </div>
 +  <script defer src="{{ '/assets/pie.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 +  <script>document.getElementById("report-pdf").addEventListener("click", function () { window.print(); });</script>
    <script defer src="{{ '/assets/detailed.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
    <script defer src="{{ '/assets/detailed-more.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
++  <script defer src="{{ '/assets/detailed-nav.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
    <p class="fine"><a href="{{ '/auctions/' | relative_url }}">← Back to the Mombasa auction, sale by sale</a></p>
+ </article>
