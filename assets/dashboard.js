@@ -554,10 +554,32 @@
     lineChart("dash-abs", "dash-abs-legend", rows, function (r) { return pick(r).abs; }, function (v) { return Math.round(v * 100) + "%"; }, pct, noneText("No offered figures for these sales"), 0.02);
     kgChart(rows);
   }
+  // Doughnuts for the picked run: sold against unsold, CTC against orthodox, and kilos sold by month (assets/pie.js).
+  function pies(rows) {
+    var box = $("dash-pies");
+    if (!box || !window.CWPie) return;
+    var t = totals(rows), span = rows.length ? (rows.length === 1 ? "Sale " + rows[0].n : "Sales " + rows[0].n + " to " + rows[rows.length - 1].n) + ", " + st.year : "";
+    var kgTxt = function (v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + " m kg" : Math.round(v / 1e3).toLocaleString("en-GB") + " thousand kg"; };
+    box.innerHTML = '<div class="pie-slot" id="dash-pie-abs"></div><div class="pie-slot" id="dash-pie-tea"></div><div class="pie-slot" id="dash-pie-month"></div>';
+    window.CWPie.donut($("dash-pie-abs"), { title: "Sold and unsold", fmt: kgTxt, centre: t.abs != null ? pct(t.abs) : "", sub: t.abs != null ? "sold" : "",
+      slices: t.off ? [{ label: "Sold", value: t.cbKg, color: "#2ca25f" }, { label: "Unsold", value: Math.max(0, t.off - t.cbKg), color: "#e15759" }] : [], note: span + ", " + TEA[st.tea].toLowerCase() });
+    var ctc = 0, orth = 0, months = {};
+    inRange().forEach(function (r) {
+      var c = pick(r, "ctc").kg || 0, o = pick(r, "orthodox").kg || 0;
+      ctc += c; orth += o;
+      var m = r.date ? +r.date.slice(5, 7) - 1 : null, k = pick(r).kg || 0;
+      if (m != null && k) months[m] = (months[m] || 0) + k;
+    });
+    window.CWPie.donut($("dash-pie-tea"), { title: "CTC and orthodox", fmt: kgTxt, centre: ctc + orth ? kgTxt(ctc + orth).replace(" kg", "") : "", sub: "kg sold",
+      slices: [{ label: "CTC", value: ctc, color: "#2a6fdb" }, { label: "Orthodox", value: orth, color: "#f28e2b" }], note: span + ", kilos sold" });
+    var MONTH_COLOURS = ["#2a6fdb", "#f28e2b", "#2ca25f", "#e15759", "#8e6bd1", "#17a2b8", "#f2c12e", "#e377c2", "#9c6b4e", "#4e79a7", "#b07aa1", "#8a8f87"];
+    window.CWPie.donut($("dash-pie-month"), { title: "Kilos sold by month", fmt: kgTxt, centre: t.kg ? kgTxt(t.kg).replace(" kg", "") : "", sub: "kg sold",
+      slices: Object.keys(months).sort(function (a, b) { return a - b; }).map(function (m) { return { label: MON[m], value: months[m], color: MONTH_COLOURS[m] }; }), note: span + ", " + TEA[st.tea].toLowerCase() });
+  }
   function update() {
     syncControls();
     var rows = inRange();
-    stats(rows); draw(); salesTable(rows); yearsTable(); highlightsPanel(); saveUrl();
+    stats(rows); draw(); pies(rows); salesTable(rows); yearsTable(); highlightsPanel(); saveUrl();
   }
 
   function start(data) {
