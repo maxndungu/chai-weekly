@@ -23,6 +23,9 @@ the band of the last sale where it sold (in the same year or earlier), and is le
 Also writes _data/mombasa_origin_sales.csv: every lot (all grades) per sale, origin and tea class, where class is
 P (primary CTC: the main catalogues, grades BP1 PF1 PD DUST1), S (secondary CTC: catalogue S1, other CTC grades) or
 O (orthodox: catalogue M5, workbook TeaType Orthodox).
+With BUYERS_DIR set, also writes <BUYERS_DIR>/<year>.json: kilos and value bought by each buyer at each sale, by origin
+(and Kenyan group) and grade ("X" other CTC grades, "O" orthodox), for the detailed report's buyers section. Buyer
+names are matched across spellings by buyer_key().
 Needs openpyxl (pip install openpyxl).
 
     MARKS_OUT=marks.csv MARK_GROUPS=groups.csv python tools/lots_to_grades.py <files...>
@@ -92,7 +95,7 @@ def rows_of(path):
     return ws.iter_rows(values_only=True)
 
 
-def read_workbook(path, agg, dates, marks, tot, mk=None):
+def read_workbook(path, agg, dates, marks, tot, mk=None, bu=None):
     hdr = None
     for row in rows_of(path):
         if hdr is None:
@@ -123,6 +126,8 @@ def read_workbook(path, agg, dates, marks, tot, mk=None):
             add(agg, year, sale, origin, grade, num(get("Weight Kgs")), sold, value)
         if tea == "P" and mk is not None:
             add_mark(mk, year, sale, country, get("Mark"), origin, num(get("Weight Kgs")), sold, value)
+        if bu is not None:
+            add_buyer(bu, year, sale, origin, "O" if not ctc else grade if grade in GRADES else "X", get("Buyer"), sold, value)
 
 
 def when(v):
@@ -154,15 +159,17 @@ def read_report(path, lots=None):
             "grade": str(get("Grade") or "").strip().upper(), "kg": num(get("Total Weight")),
             "value": num(get("Total Price")), "price": num(get("Purchased Price")),
             "country": str(get("Producer Country") or "").strip().upper(), "mark": get("Selling Mark"),
-            "producer": str(get("Producer") or "").strip(), "category": str(get("Category") or "").strip().upper()}
+            "producer": str(get("Producer") or "").strip(), "category": str(get("Category") or "").strip().upper(),
+            "buyer": str(get("Final Buyer") or get("Buyer Name") or "").strip()}
     return lots
 
 
 def read_book(path):
     agg, tot, dates, marks = defaultdict(new_cell), defaultdict(new_cell), {}, {}
     mk = defaultdict(lambda: [None, 0.0, 0.0, 0.0])
-    read_workbook(path, agg, dates, marks, tot, mk)
-    return dict(agg), dates, marks, dict(tot), dict(mk)
+    bu = defaultdict(lambda: [0.0, 0.0]) if os.environ.get("BUYERS_DIR") else None
+    read_workbook(path, agg, dates, marks, tot, mk, bu)
+    return dict(agg), dates, marks, dict(tot), dict(mk), dict(bu or {})
 
 
 def new_cell():
@@ -185,6 +192,24 @@ def add_mark(mk, year, sale, country, mark, origins, offered, sold, value):
     m[0] = origins; m[1] += offered; m[2] += sold; m[3] += value
 
 
+def buyer_key(name):
+    """One key for the spellings of a buyer's name ("L.A.B. INTERNATIONAL", "LAB INTERNATIONAL (K) LTD")."""
+    t = re.sub(r"[^A-Z0-9 ]", " ", str(name or "").upper().replace("&", " AND ")).split()
+    swap = {"MSA": "MOMBASA", "TRDG": "TRADING", "COMPANY": "CO", "EXPORTES": "EXPORTERS", "IMPORTERS": "IMPORTS"}
+    drop = {"LTD", "LIMITED", "LIMTED", "PLC", "K", "KENYA", "THE"}
+    return "".join(swap.get(w, w) for w in t if w not in drop)
+
+
+def add_buyer(bu, year, sale, origins, grade, name, sold, value):
+    if sold <= 0 or not str(name or "").strip():
+        return
+    k = buyer_key(name)
+    for o in origins:
+        a = bu[(year, sale, o, grade, k)]
+        a[0] += sold; a[1] += value
+    bu.setdefault(("names", k), Counter())[str(name).strip()] += 1
+
+
 def band_of(price):
     return next(b for b, lo in BANDS if price >= lo)
 
@@ -198,10 +223,29 @@ def write(out, cols, key, order, new):
         w = csv.DictWriter(f, cols); w.writeheader(); w.writerows(rows)
 
 
+def write_buyers(folder, bu, dates, size):
+    """<folder>/<year>.json: {"buyers": [names], "dates": {sale: date},
+    "rows": [[sale, origin, grade, buyer index, kg bought, value in US cents], ...]}."""
+    import json
+    names = {k[1]: c.most_common(1)[0][0] for k, c in bu.items() if k[0] == "names"}
+    folder.mkdir(parents=True, exist_ok=True)
+    by_year = defaultdict(list)
+    for k, a in bu.items():
+        if k[0] != "names" and size[(k[0], k[1])] >= 200000:
+            by_year[k[0]].append((k, a))
+    for y, items in by_year.items():
+        keys = sorted({k[4] for k, _ in items}, key=lambda b: names.get(b, b))
+        idx = {b: i for i, b in enumerate(keys)}
+        rows = sorted([k[1], k[2], k[3], idx[k[4]], round(a[0]), round(a[1] * 100)] for k, a in items)
+        out = {"buyers": [re.sub(r"\s+", " ", names.get(b, b)) for b in keys],
+               "dates": {str(s): dates[(y, s)] for (yy, s) in dates if yy == y and size[(y, s)] >= 200000}, "rows": rows}
+        (folder / f"{y}.json").write_text(json.dumps(out, separators=(",", ":")))
+
+
 def main(paths):
     agg, dates, marks = defaultdict(new_cell), {}, {}
     tot = defaultdict(new_cell)
-    mk = {}
+    mk, bu = {}, defaultdict(lambda: [0.0, 0.0])
     books = sorted((p for p in paths if "Auction Data" in Path(p).name), key=lambda p: Path(p).name)
     reports = defaultdict(list)  # folder year -> files
     for p in paths:
@@ -210,8 +254,13 @@ def main(paths):
             reports[int(y.group(1)) if y else 0].append(p)
     from multiprocessing import Pool
     pool = Pool(int(os.environ.get("JOBS", os.cpu_count() or 2)))
-    for p, (a, d, m, t, b) in zip(books, pool.map(read_book, books)):  # in year order, so later years' groups win
+    for p, (a, d, m, t, b, u) in zip(books, pool.map(read_book, books)):  # in year order, so later years' groups win
         mk.update(b)
+        for k, v in u.items():
+            if k[0] == "names":
+                bu.setdefault(k, Counter()).update(v)
+            else:
+                bu[k] = v
         for k, v in a.items():
             agg[k] = v
         for k, v in t.items():
@@ -258,6 +307,8 @@ def main(paths):
                 add(agg, year, sale, origins, l["grade"], l["kg"], sold, value)
             if tea == "P":
                 add_mark(mkr, year, sale, l["country"], l["mark"], origins, l["kg"], sold, value)
+            if os.environ.get("BUYERS_DIR"):
+                add_buyer(bu, year, sale, origins, "O" if tea == "O" else l["grade"] if graded else "X", l["buyer"], sold, value)
         mk.update(mkr)
         print(f"{year}: {len(days)} sales from {len(files)} sale files")
     size = defaultdict(float)
@@ -273,6 +324,8 @@ def main(paths):
             for o in m[0]:
                 c = bands[(y, s, o, last[key])]
                 c[0] += m[1]; c[1] += m[2]; c[2] += m[3]
+    if os.environ.get("BUYERS_DIR"):
+        write_buyers(Path(os.environ["BUYERS_DIR"]), bu, dates, size)
     write(OUT_BANDS, COLS_BANDS, "band", [b for b, _ in BANDS], [
         {"year": y, "sale": s, "date": dates[(y, s)], "origin": o, "band": b, "offered_kg": round(a[0]),
          "sold_kg": round(a[1]), "avg_usc": round(a[2] / a[1] * 100, 1) if a[1] else ""}
