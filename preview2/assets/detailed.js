@@ -1,5 +1,5 @@
 /* Detailed auction report (/auctions/detailed/): tea and price-unit switches shared with grades.js, sale by origin,
-   this year against last year, and the table builder. Data: assets/data/origin-sales.json, rows
+   this year against last year. Data: assets/data/origin-sales.json, rows
    [year, sale, date, origin, tea, offered_kg, sold_kg, avg_usc|null], tea P (primary CTC), S (secondary CTC), O (orthodox). */
 (function () {
   var host = document.getElementById("detail");
@@ -11,17 +11,15 @@
   var SHORT = { ALL: "All", KE: "Kenya", "KE-E": "KTDA east", "KE-W": "KTDA west", "KE-ES": "Estates", "KE-IN": "Independents",
     UG: "Uganda", RW: "Rwanda", TZ: "Tanzania", BI: "Burundi", OTHER: "Other" };
   var COUNTRY = ["KE", "UG", "RW", "TZ", "BI", "OTHER"];
-  var COLS = { kenya: ["KE", "KE-E", "KE-W", "KE-ES", "KE-IN"], countries: ["ALL", "KE", "UG", "RW", "TZ", "BI", "OTHER"] };
   var TEAS = { all: ["P", "S", "O"], ctc: ["P", "S"], P: ["P"], S: ["S"], O: ["O"] };
   var TEA_NAME = { all: "all teas", ctc: "CTC", P: "primary CTC", S: "secondary CTC", O: "orthodox" };
   var FIGS = [["price", "Average price"], ["sold", "Kilos sold"], ["off", "Kilos offered"], ["abs", "Absorption"], ["share", "Share of kilos sold"]];
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var day = function (d) { var p = d.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1]; };
   var data = {}, sales = {}, years = [];
-  var st = { oYear: null, oSale: null, yYear: null, yOrigin: "KE", yFig: "price", bRows: "year", bFrom: null, bTo: null, bCols: "kenya", bFig: "price", bShow: "value" };
+  var st = { oYear: null, oSale: null, yYear: null, yOrigin: "KE", yFig: "price" };
   var csv = {};
 
   /* figures */
@@ -99,6 +97,16 @@
     $(".origin-note").textContent = any ? "Small figures show the change since " + (p ? "sale " + p[1] + (p[0] !== y ? " of " + p[0] : "") : "the sale before") +
       "; the last column compares the average price with sale " + s + " of " + (+y - 1) + "." : "";
     csv.origin = { name: "mombasa-sale-" + s + "-" + y + "-by-origin", rows: rows };
+    var pieBox = $(".origin-pies");
+    if (pieBox && window.CWPie) {
+      var COL = { KE: "#2a6fdb", UG: "#f28e2b", RW: "#2ca25f", TZ: "#e15759", BI: "#8e6bd1", OTHER: "#8a8f87", "KE-E": "#2a6fdb", "KE-W": "#f28e2b", "KE-ES": "#2ca25f", "KE-IN": "#f2c12e" };
+      var kgTxt = function (v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + " m kg" : Math.round(v / 1e3).toLocaleString("en") + " thousand kg"; };
+      var slices = function (list) { return list.map(function (o) { var a = agg(y, s, o); return { label: SHORT[o], value: a ? a.sold : 0, color: COL[o] }; }); };
+      pieBox.innerHTML = '<div class="pie-slot pie-o1"></div><div class="pie-slot pie-o2"></div>';
+      var all = agg(y, s, "ALL"), ke = agg(y, s, "KE");
+      window.CWPie.donut($(".pie-o1"), { title: "Kilos sold by origin", fmt: kgTxt, centre: all ? kgTxt(all.sold).replace(" kg", "") : "", sub: "kg sold", slices: slices(["KE", "UG", "RW", "TZ", "BI", "OTHER"]), note: "Sale " + s + ", " + y + ", " + TEA_NAME[S.tea] });
+      window.CWPie.donut($(".pie-o2"), { title: "Kenya by factory group", fmt: kgTxt, centre: ke ? kgTxt(ke.sold).replace(" kg", "") : "", sub: "kg sold", slices: slices(["KE-E", "KE-W", "KE-ES", "KE-IN"]), note: "Sale " + s + ", " + y + ", " + TEA_NAME[S.tea] });
+    }
   }
 
   /* 2. this year against last year */
@@ -154,9 +162,9 @@
       pts.forEach(function (p, i) { var v = p[key]; if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + yy(v).toFixed(1); pen = true; });
       return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2"' + (dash ? ' stroke-dasharray="5 4"' : "") + ' stroke-linejoin="round" stroke-linecap="round"/>';
     }
-    svg += line("b", "#8a8f87", true) + line("a", "#257de0");
+    svg += line("b", "#f28e2b", true) + line("a", "#2a6fdb");
     svg += '<line class="dash-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" visibility="hidden"/><rect class="hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/>';
-    fig.innerHTML = '<div class="dash-legend"><span><i class="k-line" style="border-top-color:#257de0"></i>' + y + '</span><span><i class="k-line" style="border-top-color:#8a8f87;border-top-style:dashed"></i>' + ly +
+    fig.innerHTML = '<div class="dash-legend"><span><i class="k-line" style="border-top-color:#2a6fdb"></i>' + y + '</span><span><i class="k-line" style="border-top-color:#f28e2b;border-top-style:dashed"></i>' + ly +
       '</span></div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + " against " + ly + ', sale by sale">' + svg + '</svg><div class="dash-tip" hidden></div>';
     var el = fig.querySelector("svg"), tip = fig.querySelector(".dash-tip"), cross = el.querySelector(".dash-cross"), hit = el.querySelector(".hit");
     hit.addEventListener("pointermove", function (e) {
@@ -164,78 +172,12 @@
       var i = Math.max(0, Math.min(pts.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, pts.length - 1))))), p = pts[i];
       cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
       tip.innerHTML = '<div class="dash-tip-h">Sale ' + p.s + "</div>" +
-        '<div class="dash-tip-row"><i class="k-line" style="border-top-color:#257de0"></i>' + y + " <b>" + show(p.a, f) + "</b></div>" +
-        '<div class="dash-tip-row"><i class="k-line" style="border-top-color:#8a8f87;border-top-style:dashed"></i>' + ly + " <b>" + show(p.b, f) + "</b></div>";
+        '<div class="dash-tip-row"><i class="k-line" style="border-top-color:#2a6fdb"></i>' + y + " <b>" + show(p.a, f) + "</b></div>" +
+        '<div class="dash-tip-row"><i class="k-line" style="border-top-color:#f28e2b;border-top-style:dashed"></i>' + ly + " <b>" + show(p.b, f) + "</b></div>";
       tip.hidden = false;
       var left = x(i) * r.width / W; tip.style.left = Math.min(left + 12, r.width - 150) + "px"; tip.style.top = "40px";
     });
     hit.addEventListener("pointerleave", function () { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
-  }
-
-  /* 3. build a table */
-  function periods() {
-    var out = [];
-    if (st.bRows === "year") {
-      years.forEach(function (y) {
-        if (+y < +st.bFrom || +y > +st.bTo) return;
-        var py = String(+y - 1), n = sales[y][sales[y].length - 1].sale;
-        out.push({ label: y, key: y, list: sales[y].map(function (x) { return [y, x.sale]; }),
-          ya: (sales[py] || []).filter(function (x) { return x.sale <= n; }).map(function (x) { return [py, x.sale]; }) });
-      });
-    } else if (st.bRows === "month") {
-      var m = {};
-      sales[st.bTo].forEach(function (x) { var k = +x.date.slice(5, 7); (m[k] = m[k] || []).push([st.bTo, x.sale]); });
-      var py = String(+st.bTo - 1), pm = {};
-      (sales[py] || []).forEach(function (x) { var k = +x.date.slice(5, 7); (pm[k] = pm[k] || []).push([py, x.sale]); });
-      Object.keys(m).sort(function (a, b) { return a - b; }).forEach(function (k) { out.push({ label: MONTHS_LONG[k - 1], key: st.bTo + "-" + ("0" + k).slice(-2), list: m[k], ya: pm[k] || [] }); });
-    } else {
-      sales[st.bTo].forEach(function (x) { out.push({ label: "Sale " + x.sale + " · " + day(x.date), key: x.sale, list: [[st.bTo, x.sale]], ya: [[String(+st.bTo - 1), x.sale]] }); });
-    }
-    return out;
-  }
-  function cell(list, o, f) {
-    var a = sum(list.map(function (k) { return agg(k[0], k[1], o); }));
-    return fig(a, f, f === "share" ? sum(list.map(function (k) { return agg(k[0], k[1], "ALL"); })) : null);
-  }
-  function build() {
-    var rowsBy = st.bRows, cols = COLS[st.bCols], f = st.bFig, mode = st.bShow;
-    $(".b-from").hidden = rowsBy !== "year";
-    $(".b-to-label").textContent = rowsBy === "year" ? "To" : "Year";
-    if (+st.bFrom > +st.bTo) st.bFrom = st.bTo;
-    fill($("[name=b-from]"), years.map(function (y) { return [y, y]; }), st.bFrom);
-    fill($("[name=b-to]"), years.slice().reverse().map(function (y) { return [y, y]; }), st.bTo);
-    var ps = periods(), figName = FIGS.find(function (x) { return x[0] === f; })[1];
-    var vals = ps.map(function (p) {
-      return cols.map(function (o) {
-        if (mode === "yago") return [cell(p.list, o, f), p.ya && p.ya.length ? cell(p.ya.filter(function (k) { return sales[k[0]] && sales[k[0]].some(function (x) { return x.sale === k[1]; }); }), o, f) : null];
-        return [cell(p.list, o, f)];
-      });
-    });
-    var head = (rowsBy === "year" ? "Year" : rowsBy === "month" ? "Month" : "Sale");
-    var h = '<table class="data-table detail-table build"><caption>' + figName + (f === "price" ? ", " + unitWord(f) : "") + ", " + TEA_NAME[S.tea] +
-      (mode === "change" ? ": change on the row above" : mode === "yago" ? ": change on a year earlier" : "") + (rowsBy !== "year" ? ", " + st.bTo : "") +
-      "</caption><thead><tr><th>" + head + "</th>" + cols.map(function (o) { return '<th class="num">' + esc(SHORT[o]).replace(" ", "<br>") + "</th>"; }).join("") + "</tr></thead><tbody>";
-    var rows = [[head].concat(cols.map(function (o) { return NAME[o]; }))];
-    ps.forEach(function (p, i) {
-      h += '<tr><th scope="row">' + esc(p.label) + "</th>";
-      var line = [p.key];
-      cols.forEach(function (o, j) {
-        var v = vals[i][j][0], c;
-        if (mode === "value") { c = show(v, f); line.push(raw(v, f)); }
-        else {
-          var b = mode === "change" ? (i ? vals[i - 1][j][0] : null) : vals[i][j][1];
-          c = change(v, b, f); line.push(rawChange(v, b, f));
-        }
-        h += '<td class="num">' + c + "</td>";
-      });
-      rows.push(line);
-      h += "</tr>";
-    });
-    $(".build-table").innerHTML = h + "</tbody></table>";
-    $(".build-note").textContent = (mode === "yago" ? "Each row is compared with the same sale numbers a year earlier. " : "") +
-      (f === "off" || f === "sold" ? "Kilos changes are shown in per cent; absorption and shares in points. " : f === "abs" || f === "share" ? "Changes in absorption and shares are in percentage points. " : "") +
-      (f === "share" ? "Share of kilos sold is each origin's part of all kilos sold." : "");
-    csv.build = { name: "mombasa-" + f + "-by-" + rowsBy + "-" + (rowsBy === "year" ? st.bFrom + "-" + st.bTo : st.bTo), rows: rows };
   }
 
   function download(key) {
@@ -243,7 +185,7 @@
     var text = c.rows.map(function (r) { return r.map(function (v) { v = String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(","); }).join("\n");
     var a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + text + "\n"], { type: "text/csv" }));
-    a.download = "chai-weekly-" + c.name + (key === "build" || key === "yoy" || key === "origin" ? "-" + S.tea : "") + ".csv";
+    a.download = "chai-weekly-" + c.name + (key === "yoy" || key === "origin" ? "-" + S.tea : "") + ".csv";
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
   }
   window.CWDdownload = function (key, c) { csv[key] = c; download(key); };
@@ -252,7 +194,7 @@
     document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
     document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.unit === S.unit); });
   }
-  function all() { bar(); byOrigin(); yoy(); build(); }
+  function all() { bar(); byOrigin(); yoy(); }
 
   document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.addEventListener("click", function () { S.tea = b.dataset.tea; all(); document.dispatchEvent(new Event("cwd:change")); }); });
   document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.addEventListener("click", function () { S.unit = b.dataset.unit; all(); document.dispatchEvent(new Event("cwd:change")); }); });
@@ -269,20 +211,16 @@
     years = Object.keys(sales).sort();
     Object.keys(sales).forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
     var last = years[years.length - 1];
-    st.oYear = st.yYear = st.bTo = last; st.bFrom = years[0];
+    st.oYear = st.yYear = last;
     fill($("[name=o-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), last);
     fill($("[name=y-year]"), years.slice(1).reverse().map(function (y) { return [y, y]; }), last);
     fill($("[name=y-origin]"), ORIGINS, st.yOrigin);
     fill($("[name=y-fig]"), FIGS, st.yFig);
-    fill($("[name=b-fig]"), FIGS, st.bFig);
     $("[name=o-year]").addEventListener("change", function (e) { st.oYear = e.target.value; byOrigin(); });
     $("[name=o-sale]").addEventListener("change", function (e) { st.oSale = +e.target.value; byOrigin(); });
     $("[name=y-year]").addEventListener("change", function (e) { st.yYear = e.target.value; yoy(); });
     $("[name=y-origin]").addEventListener("change", function (e) { st.yOrigin = e.target.value; yoy(); });
     $("[name=y-fig]").addEventListener("change", function (e) { st.yFig = e.target.value; yoy(); });
-    ["rows", "from", "to", "cols", "fig", "show"].forEach(function (k) {
-      $("[name=b-" + k + "]").addEventListener("change", function (e) { st["b" + k[0].toUpperCase() + k.slice(1)] = e.target.value; build(); });
-    });
     all();
   });
 })();
