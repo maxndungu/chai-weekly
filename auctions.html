@@ -18,6 +18,7 @@ rail: false
   {% include ad.html slot="auctions" %}
   {% include auction-dashboard.html long=false %}
   {% include signup.html id="auctions" class="signup-wide signup-phone-only" %}
+  <script defer src="{{ '/assets/pie.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer src="{{ '/assets/dashboard.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
   <section>
