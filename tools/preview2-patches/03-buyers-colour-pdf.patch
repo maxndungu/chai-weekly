@@ -369,7 +369,7 @@ index 6bb1484..cd9d306 100644
    });
  })();
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..83b6066 100644
+index 0742692..5b98620 100644
 --- a/assets/style.css
 +++ b/assets/style.css
 @@ -590,3 +590,26 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
@@ -386,7 +386,7 @@ index 0742692..83b6066 100644
 +.detail-sec h2.label.rule { border-top-color:var(--c-blue, #2a6fdb); }
 +.detail-table thead th { color:var(--c-blue, #2a6fdb); }
 +.detail-table tr.grand th, .detail-table tr.grand td { background:#eaf1fc; }
-+@media (max-width: 699px) { .dash-pies.two { grid-template-columns:1fr; } .u-buyer-pick select { min-width:0; } }
++@media (max-width: 699px) { .dash-pies.two { grid-template-columns:1fr; } .u-buyer-pick select { min-width:0; } .detail-table.buyers th[scope=row] { min-width:0; font-size:12.5px; } .detail-table.buyers td { font-size:12.5px; } }
 +@media print {
 +  @page { margin:14mm 12mm; }
 +  body { background:#fff; }
