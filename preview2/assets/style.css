@@ -592,6 +592,15 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block; 
 @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
 /* Detailed report: doughnuts, buyers, colour and printing (test copy) */
 .dash-pies.two { grid-template-columns:repeat(2, minmax(0, 1fr)); margin:24px 0 8px; }
+.dash-pies.one { grid-template-columns:1fr; margin:24px 0 8px; }
+@media (min-width: 700px) {
+  .dash-pies.one .pie-body, .dash-pies.one .pie-many .pie-body { flex-direction:row; align-items:center; gap:clamp(20px, 3vw, 40px); }
+  .dash-pies.one .pie-body svg { width:170px; height:170px; }
+  .dash-pies.one .pie-legend, .dash-pies.one .pie-many .pie-legend { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); column-gap:24px; }
+}
+.dash-pies.two .pie-body { flex-direction:column; align-items:stretch; }
+.dash-pies.two .pie-body svg { align-self:center; }
+.dash-pies.two .pie-legend, .dash-pies.two .pie-many .pie-legend { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:16px; }
 .detail-sec .pie-h { font-size:19px; }
 .detail-table.buyers th[scope=row] { min-width:220px; }
 .detail-table.buyers small.rank { display:inline-block; min-width:22px; margin:0; color:var(--muted); font-weight:400; }
