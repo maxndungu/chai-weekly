@@ -1,5 +1,5 @@
 diff --git a/assets/detailed-more.js b/assets/detailed-more.js
-index bbe0b27..b70fd46 100644
+index bbe0b27..faa9b7a 100644
 --- a/assets/detailed-more.js
 +++ b/assets/detailed-more.js
 @@ -1,10 +1,12 @@
@@ -451,7 +451,7 @@ index bbe0b27..b70fd46 100644
 +  function notes() {
 +    var per = P(), cmp = per.cmp, el = $("#market-notes .notes"), ALLT = ["P", "S", "O"];
 +    if (!el) return;
-+    var cents = function (d) { var c = Math.round(Math.abs(d) * 100); return c + (c === 1 ? " cent" : " cents"); };
++    var cents = function (d) { var c = Math.round(Math.abs(d) * 100); return c >= 100 ? "$" + (c / 100).toFixed(2) : c + (c === 1 ? " cent" : " cents"); };
 +    var move = function (a, b) { if (a == null || b == null) return ""; var d = a - b; return Math.round(Math.abs(d) * 100) === 0 ? "steady" : (d > 0 ? "up " : "down ") + cents(d); };
 +    var mkg = function (v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + " million kg" : Math.round(v / 1e3).toLocaleString("en") + " thousand kg"; };
 +    var usd = function (v) { return "$" + v.toFixed(2); };
@@ -460,7 +460,7 @@ index bbe0b27..b70fd46 100644
 +    else if (per.mode === "month") when = "In " + per.label + " (sales " + first[1] + " to " + per.last + ")";
 +    else if (per.mode === "year") when = "In " + per.y + (per.y === years[years.length - 1] ? " so far" : "") + " (sales " + first[1] + " to " + per.last + ")";
 +    else when = "Over sales " + first[1] + " to " + per.last + " of " + per.y;
-+    var vs = cmp ? " on " + cmp.label : "";
++    var vs = cmp ? (per.mode === "month" ? " in " : " on ") + cmp.label : "";
 +    var out = [];
 +    var all = aggP(per.list, "ALL", ALLT), allC = cmp ? aggP(cmp.list, "ALL", ALLT) : null;
 +    if (!all) { el.innerHTML = '<p class="chart-note">No figures for this period.</p>'; return; }
@@ -478,7 +478,7 @@ index bbe0b27..b70fd46 100644
 +      if (withD.length > 1) {
 +        withD.sort(function (a, b) { return b.d - a.d; });
 +        var hi = withD[0], lo = withD[withD.length - 1];
-+        t += " Among the factory groups, " + gname[hi.o] + " did best at " + usd(hi.p) + " (" + move(hi.p, hi.p - hi.d) + "), while " + gname[lo.o] + " " + (lo.d < -0.005 ? "eased most, to " : "made " ) + usd(lo.p) + " (" + move(lo.p, lo.p - lo.d) + ").";
++        t += " Among the factory groups, " + gname[hi.o] + " held up best at " + usd(hi.p) + " (" + move(hi.p, hi.p - hi.d) + "), while " + gname[lo.o] + " " + (lo.d < -0.005 ? "eased most, to " : "made " ) + usd(lo.p) + " (" + move(lo.p, lo.p - lo.d) + ").";
 +      } else if (groups.length > 1) {
 +        groups.sort(function (a, b) { return b.p - a.p; });
 +        t += " " + gname[groups[0].o].charAt(0).toUpperCase() + gname[groups[0].o].slice(1) + " fetched the most, " + usd(groups[0].p) + ", and " + gname[groups[groups.length - 1].o] + " the least, " + usd(groups[groups.length - 1].p) + ".";
