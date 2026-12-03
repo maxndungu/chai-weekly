@@ -1102,10 +1102,10 @@ index 4c63338..7f3a784 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..37d45d7 100644
+index 0742692..edba38e 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -590,3 +590,112 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -590,3 +590,101 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
@@ -1164,17 +1164,6 @@ index 0742692..37d45d7 100644
 +.rn-pager { display:flex; justify-content:space-between; gap:12px; margin-top:28px; padding-top:14px; border-top:1px solid var(--hair); font:600 14px var(--sans); }
 +.rn-pager a { color:var(--accent); text-decoration:none; }
 +.rn-pager a:hover { text-decoration:underline; }
-+@media (max-width: 899px) {
-+  .report-shell { grid-template-columns:1fr; gap:12px; }
-+  .report-nav { position:sticky; top:0; z-index:6; border-radius:10px; padding:0; max-height:none; overflow:visible; }
-+  .report-nav .rn-toggle { display:flex; align-items:center; gap:12px; width:100%; padding:12px 16px; background:none; border:0; color:#F4F0E6; font:600 15px var(--sans); text-align:left; cursor:pointer; }
-+  .rn-burger, .rn-burger::before, .rn-burger::after { display:block; width:18px; height:2px; background:#F4F0E6; position:relative; content:""; }
-+  .rn-burger::before { position:absolute; top:-6px; } .rn-burger::after { position:absolute; top:6px; }
-+  .rn-toggle::after { content:"Sections ▾"; margin-left:auto; font:600 11px var(--sans); letter-spacing:.1em; text-transform:uppercase; color:#B98B4B; }
-+  .report-nav .rn-list { display:none; padding:0 12px 14px; max-height:70vh; overflow:auto; }
-+  .report-nav.open .rn-list { display:block; }
-+  .report-main .detail-bar { position:static; }
-+}
 +.detail-bar [hidden] { display:none !important; }
 +.period-now { flex-basis:100%; margin:0; font:400 14px/1.4 var(--sans); color:var(--muted); }
 +.period-now b { color:var(--ink); font-weight:700; }
