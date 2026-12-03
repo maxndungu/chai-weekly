@@ -1,5 +1,79 @@
+diff --git a/assets/detailed-load.js b/assets/detailed-load.js
+new file mode 100644
+index 0000000..e87981c
+--- /dev/null
++++ b/assets/detailed-load.js
+@@ -0,0 +1,68 @@
++/* Detailed auction report: shared data loader with a progress bar.
++   CWLoad.json(url, {bg}) fetches a JSON file once (later calls share the same request) and counts its bytes.
++   The first files (not marked bg) fill the big "Loading auction figures" panel; once they are in, the report shows.
++   Files fetched later (other years, buyers, price bands) show a thin bar under the top bar instead.
++   CWLoad.idle() resolves when the first files are in, so heavy extras wait until the report is on screen. */
++(function () {
++  var box = document.getElementById("report-loading"), main = document.querySelector(".report-main");
++  var strip = document.getElementById("report-loading-more");
++  var cache = {}, jobs = [], first = true, idleFns = [], timer = null;
++  function est(j) { return Math.max(j.total || 0, j.got * 1.1, 1); }
++  function paint() {
++    var list = jobs.filter(function (j) { return first ? !j.bg : true; }), got = 0, tot = 0;
++    list.forEach(function (j) { got += j.done ? est(j) : Math.min(j.got, est(j) * 0.97); tot += est(j); });
++    var p = tot ? Math.max(2, Math.min(100, Math.round(got / tot * 100))) : 2;
++    var el = first ? box : strip;
++    if (!el) return;
++    el.querySelector(".rl-fill").style.width = p + "%";
++    var n = el.querySelector(".rl-pct"); if (n) n.textContent = p + "%";
++    el.setAttribute("aria-valuenow", p);
++  }
++  function check() {
++    clearTimeout(timer);
++    timer = setTimeout(function () {
++      var open = jobs.filter(function (j) { return !j.done && (first ? !j.bg : true); });
++      if (open.length) return;
++      if (first) {
++        first = false;
++        jobs = jobs.filter(function (j) { return !j.done; });
++        if (box) { box.classList.add("rl-out"); setTimeout(function () { box.hidden = true; }, 400); }
++        if (main) main.classList.remove("is-loading");
++        idleFns.splice(0).forEach(function (f) { f(); });
++        if (jobs.some(function (j) { return !j.done; }) && strip) { strip.hidden = false; paint(); return; }
++      }
++      if (strip) strip.hidden = true;
++      jobs = jobs.filter(function (j) { return !j.done; });
++    }, 120);
++  }
++  function json(url, o) {
++    o = o || {};
++    if (cache[url]) return cache[url];
++    var j = { got: 0, total: 0, done: false, bg: !!o.bg };
++    jobs.push(j);
++    if (!first && strip) { strip.hidden = false; }
++    paint();
++    return (cache[url] = fetch(url).then(function (r) {
++      if (!r.ok) throw new Error(r.status);
++      var len = +r.headers.get("Content-Length") || 0, enc = r.headers.get("Content-Encoding");
++      /* compressed files arrive several times larger than their Content-Length once unpacked */
++      j.total = len ? (enc && enc !== "identity" ? len * 6 : len) : 400000;
++      if (!r.body || !window.TextDecoder) return r.text();
++      var rd = r.body.getReader(), dec = new TextDecoder(), parts = [];
++      return (function pump() {
++        return rd.read().then(function (c) {
++          if (c.done) { parts.push(dec.decode()); return parts.join(""); }
++          j.got += c.value.length; parts.push(dec.decode(c.value, { stream: true })); paint();
++          return pump();
++        });
++      })();
++    }).then(function (t) { return JSON.parse(t); }).then(function (d) {
++      j.done = true; paint(); check(); return d;
++    }, function (e) {
++      j.done = true; delete cache[url]; paint(); check(); throw e;
++    }));
++  }
++  function idle() { return first ? new Promise(function (res) { idleFns.push(res); }) : Promise.resolve(); }
++  window.CWLoad = { json: json, idle: idle };
++  if (main) main.classList.add("is-loading");
++})();
 diff --git a/assets/detailed-more.js b/assets/detailed-more.js
-index bbe0b27..f23bbf4 100644
+index bbe0b27..caa8cbf 100644
 --- a/assets/detailed-more.js
 +++ b/assets/detailed-more.js
 @@ -1,10 +1,12 @@
@@ -28,8 +102,9 @@ index bbe0b27..f23bbf4 100644
    var $ = function (s) { return document.querySelector(s); };
    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
    var day = function (d) { var p = d.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1]; };
-   var data = {}, sales = {}, years = [], bands = {}, gradeCache = {}, fx = [], csv = {};
+-  var data = {}, sales = {}, years = [], bands = {}, gradeCache = {}, fx = [], csv = {};
 -  var st = { tYear: null, mYear: null, mOrigin: "KE", aYear: null, bYear: null, bSale: null, bOrigin: "KE", rYear: null, rSale: null, rOrigin: "KE", mAll: false };
++  var data = {}, sales = {}, years = [], bands = {}, bandsIn = false, gradeCache = {}, fx = [], csv = {};
 +  var st = { mOrigin: "KE", bOrigin: "KE", rOrigin: "KE", mAll: false, gSet: "P" };
 +  var P = function () { return S.period; };
 +  var cmpLabel = function () { return P().cmp ? P().cmp.label : null; };
@@ -127,7 +202,7 @@ index bbe0b27..f23bbf4 100644
 +      { name: "Secondary", color: "#f28e2b", v: ser.map(function (pr) { return avg(agg(pr[0], pr[1], o, ["S"])); }) }], price, { label: "Primary and secondary CTC prices, sale by sale" });
 +    $(".ms-note").textContent = cmp ? "Small figures in the first row show the change on " + cmp.label + "." : "";
 +    csv.ms = { name: "mombasa-" + o.toLowerCase() + "-primary-secondary-" + slug(per.label), rows: rows };
-+  }
+   }
 +  var slug = function (t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); };
 +  var dateOfPair = function (pr) { var x = (sales[pr[0]] || []).find(function (x) { return x.sale === pr[1]; }); return x ? x.date : ""; };
 +
@@ -140,7 +215,7 @@ index bbe0b27..f23bbf4 100644
 +      ys.forEach(function (y, i) { r[i].forEach(function (s) { map[y + "|" + s.sale] = s; }); });
 +      return function (y, s) { return map[y + "|" + s]; };
 +    });
-   }
++  }
 +  function gAgg(look, pairs, o, grades) {
 +    if (!pairs) return null;
 +    var list = o === "ALL" ? COUNTRY : [o], a = { kg: 0, val: 0, off: 0, lo: null, hi: null, n: 0 };
@@ -199,7 +274,7 @@ index bbe0b27..f23bbf4 100644
      });
    }
  
-@@ -203,34 +243,34 @@
+@@ -203,34 +243,35 @@
      list.forEach(function (oo) { var r = bands[y + "|" + s + "|" + oo + "|" + b]; if (r) { a.off += r[0]; a.sold += r[1]; a.val += r[2]; a.n++; } });
      return a.n ? a : null;
    }
@@ -216,6 +291,7 @@ index bbe0b27..f23bbf4 100644
 -    var date = by.find(function (x) { return x.sale === s; }).date;
 -    var h = '<table class="data-table detail-table"><caption>' + esc(NAME[o]) + ", sale " + s + ", " + day(date) + " " + y + ', primary CTC</caption><thead><tr><th>Price band</th><th class="num sm-hide">Offered<br>kg</th>' +
 +    var per = P(), o = st.bOrigin, cmp = per.cmp, box = $(".pb-table");
++    if (!bandsIn) { box.innerHTML = '<p class="chart-note rl-wait">Loading price bands…</p>'; return; }
 +    var by = per.series.filter(function (pr) { return BANDS.some(function (b) { return band(pr[0], pr[1], "ALL", b[0]); }); });
 +    var cells = BANDS.map(function (b) { return bandP(per.list, o, b[0]); }), total = sum(cells);
 +    if (!total) { box.innerHTML = '<p class="chart-note">No price band figures for ' + esc(per.label) + ".</p>"; $(".pb-chart").innerHTML = ""; $(".pb-pie").innerHTML = ""; $(".pb-note").textContent = ""; return; }
@@ -255,7 +331,7 @@ index bbe0b27..f23bbf4 100644
    }
    function stacked(cols, pick) {
      var W = 720, H = 240, L = 40, R = 8, T = 10, B = 26, el = $(".pb-chart"), n = cols.length, bw = (W - L - R) / n, svg = "";
-@@ -238,8 +278,8 @@
+@@ -238,8 +279,8 @@
      var every = Math.max(1, Math.ceil(n / 10));
      cols.forEach(function (c, i) {
        var y0 = H - B;
@@ -266,7 +342,7 @@ index bbe0b27..f23bbf4 100644
        if (i === 0 || i === n - 1 || i % every === 0) svg += '<text class="tick" x="' + (L + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + c.label + "</text>";
      });
      svg += '<rect class="hit" x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent"/>';
-@@ -254,7 +294,7 @@
+@@ -254,14 +295,14 @@
      hit.addEventListener("pointerleave", function () { tip.hidden = true; });
      hit.addEventListener("click", function (e) {
        var r = svgEl.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor(((e.clientX - r.left) * W / r.width - L) / bw)));
@@ -275,7 +351,15 @@ index bbe0b27..f23bbf4 100644
      });
    }
  
-@@ -273,28 +313,27 @@
+   /* 5. lowest and highest prices */
+   function loadGrades(y) {
+     if (gradeCache[y]) return Promise.resolve(gradeCache[y]);
+-    return fetch(host.dataset.grades + y + ".json").then(function (r) { return r.json(); }).then(function (rows) {
++    return CWLoad.json(host.dataset.grades + y + ".json").then(function (rows) {
+       var by = {}, order = [];
+       rows.forEach(function (r) {
+         var s = by[r[0]] || (by[r[0]] = { sale: r[0], date: r[1], p: {} });
+@@ -273,28 +314,27 @@
      });
    }
    function range() {
@@ -316,7 +400,7 @@ index bbe0b27..f23bbf4 100644
      });
    }
  
-@@ -303,10 +342,9 @@
+@@ -303,10 +343,9 @@
      var sec = document.getElementById("shilling");
      if (!fx.length) { sec.hidden = true; return; }
      sec.hidden = false;
@@ -329,7 +413,7 @@ index bbe0b27..f23bbf4 100644
      var cur = byYear[y] || [], ly = byYear[String(+y - 1)] || [];
      var at = function (list, d) { var md = d.slice(5); var best = null; list.forEach(function (r) { if (r[0].slice(5) <= md) best = r; }); return best; };
      var last = fx[fx.length - 1], ago = at(ly.length ? ly : [], last[0]);
-@@ -314,14 +352,199 @@
+@@ -314,20 +353,210 @@
        (ago ? '; a year earlier KES ' + ago[1].toFixed(2) + "." : ".") + "</p>";
      var labels = cur.map(function (r) { return { short: day(r[0]).replace(/^\d+ /, ""), long: day(r[0]) + " " + y }; });
      var prevV = cur.map(function (r) { var p = at(ly, r[0]); return p ? p[1] : null; });
@@ -352,8 +436,8 @@ index bbe0b27..f23bbf4 100644
 +    return g === set;
 +  }
 +  function loadBuyers(y) {
-+    if (buyerCache[y]) return Promise.resolve(buyerCache[y]);
-+    return fetch(host.dataset.buyers + y + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return (buyerCache[y] = d); }).catch(function () { return null; });
++    if (y in buyerCache) return Promise.resolve(buyerCache[y]);
++    return CWLoad.idle().then(function () { return CWLoad.json(host.dataset.buyers + y + ".json", { bg: true }); }).then(function (d) { return (buyerCache[y] = d); }).catch(function () { return (buyerCache[y] = null); });
 +  }
 +  function buyerRows(d, pick, o, set) {
 +    var list = o === "ALL" ? COUNTRY : [o], by = {};
@@ -366,6 +450,7 @@ index bbe0b27..f23bbf4 100644
 +  }
 +  function buyers() {
 +    var per = P(), y = per.y, pick = per.list.filter(function (pr) { return pr[0] === y; }).map(function (pr) { return pr[1]; });
++    if (!(y in buyerCache)) $(".u-table").innerHTML = '<p class="chart-note rl-wait">Loading buyers for ' + y + "…</p>";
 +    loadBuyers(y).then(function (d) {
 +      var box = $(".u-table");
 +      if (!d) { box.innerHTML = '<p class="chart-note">No buyer records for ' + y + ".</p>"; return; }
@@ -416,7 +501,8 @@ index bbe0b27..f23bbf4 100644
 +      { name: name.length > 28 ? name.slice(0, 26) + "…" : name, color: "#2a6fdb", v: sales.map(function (s) { var b = bySale[s]; return b && b[0] ? b[1] / b[0] : null; }) },
 +      { name: "All buyers", color: "#f28e2b", dash: true, v: sales.map(function (s) { var m = mk[s]; return m && m[0] ? m[1] / m[0] : null; }) }], price, { label: "Average price paid at each sale" });
 +  }
-+
+ 
+-  document.querySelectorAll("[data-dl]").forEach(function (b) { if (["ytd", "ms", "ab", "pb", "range", "fx"].indexOf(b.dataset.dl) >= 0) b.addEventListener("click", function () { download(b.dataset.dl); }); });
 +  /* 8. price moves: Kenyan group (and other origins) by grade, against the period before */
 +  var MOVE_ROWS = ["KE", "KE-E", "KE-W", "KE-ES", "KE-IN", "UG", "RW", "BI", "TZ"];
 +  function moves() {
@@ -498,7 +584,8 @@ index bbe0b27..f23bbf4 100644
 +    paint();
 +    var stamp = per.label + "|" + (cmp ? cmp.label : "");
 +    notes.stamp = stamp;
-+    Promise.all([loadMany(per.list.concat(cmp ? cmp.list : [])), loadBuyers(per.y)]).then(function (r) {
++    /* grade lines first; the buyer line follows once the buyers file is in */
++    var write = function (r) {
 +      if (notes.stamp !== stamp) return;
 +      var look = r[0], d = r[1], extra = [];
 +      if (cmp) {
@@ -522,18 +609,34 @@ index bbe0b27..f23bbf4 100644
 +      }
 +      var kept = out.slice(0, 2).concat(extra.slice(0, 1), out.slice(2), extra.slice(1));
 +      el.innerHTML = kept.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
++    };
++    loadMany(per.list.concat(cmp ? cmp.list : [])).then(function (look) {
++      write([look, buyerCache[per.y] || null]);
++      if (!(per.y in buyerCache)) loadBuyers(per.y).then(function (d) { if (d) write([look, d]); });
 +    });
 +  }
 +
 +  function all() { if (!S.period) return; notes(); moves(); ytd(); mainSec(); absorption(); priceBands(); range(); buyers(); shilling(); }
- 
--  document.querySelectorAll("[data-dl]").forEach(function (b) { if (["ytd", "ms", "ab", "pb", "range", "fx"].indexOf(b.dataset.dl) >= 0) b.addEventListener("click", function () { download(b.dataset.dl); }); });
++
 +  document.querySelectorAll("[data-dl]").forEach(function (b) { if (["ytd", "ms", "ab", "pb", "range", "buyers", "fx", "moves"].indexOf(b.dataset.dl) >= 0) b.addEventListener("click", function () { download(b.dataset.dl); }); });
    document.addEventListener("cwd:change", function () { if (years.length) all(); });
  
    Promise.all([
-@@ -339,22 +562,23 @@
-     fx = res[2].filter(function (r) { return r && r[1]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+-    fetch(host.dataset.src).then(function (r) { return r.json(); }),
+-    fetch(host.dataset.bands).then(function (r) { return r.json(); }).catch(function () { return []; }),
+-    fetch(host.dataset.fx).then(function (r) { return r.json(); }).catch(function () { return []; })
++    CWLoad.json(host.dataset.src),
++    CWLoad.json(host.dataset.fx).catch(function () { return []; })
+   ]).then(function (res) {
+     res[0].forEach(function (r) {
+       var y = String(r[0]);
+@@ -335,26 +564,31 @@
+       var l = sales[y] || (sales[y] = []);
+       if (!l.some(function (x) { return x.sale === r[1]; })) l.push({ sale: r[1], date: r[2] });
+     });
+-    res[1].forEach(function (r) { bands[r[0] + "|" + r[1] + "|" + r[3] + "|" + r[4]] = [r[5], r[6], r[7] == null ? 0 : r[6] * r[7] / 100]; });
+-    fx = res[2].filter(function (r) { return r && r[1]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
++    fx = res[1].filter(function (r) { return r && r[1]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
      years = Object.keys(sales).sort();
      years.forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
 -    var last = years[years.length - 1];
@@ -566,6 +669,11 @@ index bbe0b27..f23bbf4 100644
 +      if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { cp.textContent = "Copied"; setTimeout(function () { cp.textContent = "Copy text"; }, 1500); });
 +    });
      all();
++    /* price bands are a big file and only one section uses them, so they load once the report is showing */
++    CWLoad.idle().then(function () { return CWLoad.json(host.dataset.bands, { bg: true }); }).catch(function () { return []; }).then(function (rows) {
++      rows.forEach(function (r) { bands[r[0] + "|" + r[1] + "|" + r[3] + "|" + r[4]] = [r[5], r[6], r[7] == null ? 0 : r[6] * r[7] / 100]; });
++      bandsIn = true; priceBands();
++    });
    });
  })();
 diff --git a/assets/detailed-nav.js b/assets/detailed-nav.js
@@ -640,7 +748,7 @@ index 0000000..38860bd
 +  window.addEventListener("afterprint", function () { main.classList.remove("printing"); });
 +})();
 diff --git a/assets/detailed.js b/assets/detailed.js
-index 6bb1484..8773097 100644
+index 6bb1484..2671957 100644
 --- a/assets/detailed.js
 +++ b/assets/detailed.js
 @@ -1,6 +1,9 @@
@@ -864,7 +972,7 @@ index 6bb1484..8773097 100644
        '</span></div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + " against " + ly + ', sale by sale">' + svg + '</svg><div class="dash-tip" hidden></div>';
      var el = fig.querySelector("svg"), tip = fig.querySelector(".dash-tip"), cross = el.querySelector(".dash-cross"), hit = el.querySelector(".hit");
      hit.addEventListener("pointermove", function (e) {
-@@ -164,97 +262,31 @@
+@@ -164,102 +262,36 @@
        var i = Math.max(0, Math.min(pts.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, pts.length - 1))))), p = pts[i];
        cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
        tip.innerHTML = '<div class="dash-tip-h">Sale ' + p.s + "</div>" +
@@ -968,6 +1076,12 @@ index 6bb1484..8773097 100644
    document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.addEventListener("click", function () { S.unit = b.dataset.unit; all(); document.dispatchEvent(new Event("cwd:change")); }); });
    document.querySelectorAll("[data-dl]").forEach(function (b) { if (b.dataset.dl !== "grades") b.addEventListener("click", function () { download(b.dataset.dl); }); });
    bar();
+ 
+-  fetch(host.dataset.src).then(function (r) { return r.json(); }).then(function (rows) {
++  CWLoad.json(host.dataset.src).then(function (rows) {
+     rows.forEach(function (r) {
+       var y = String(r[0]);
+       data[y + "|" + r[1] + "|" + r[3] + "|" + r[4]] = [r[5], r[6], r[7] == null ? 0 : r[6] * r[7] / 100];
 @@ -269,20 +301,36 @@
      years = Object.keys(sales).sort();
      Object.keys(sales).forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
@@ -1015,7 +1129,7 @@ index 6bb1484..8773097 100644
    });
  })();
 diff --git a/assets/grades.js b/assets/grades.js
-index 4c63338..7f3a784 100644
+index 4c63338..e2d142c 100644
 --- a/assets/grades.js
 +++ b/assets/grades.js
 @@ -1,5 +1,6 @@
@@ -1035,6 +1149,15 @@ index 4c63338..7f3a784 100644
    var $ = function (s) { return root.querySelector(s); };
    var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
    var day = function (d) { var p = d.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1]; };
+@@ -28,7 +29,7 @@
+ 
+   function load(y) {
+     if (cache[y]) return Promise.resolve(cache[y]);
+-    return fetch(base + y + ".json").then(function (r) { return r.json(); }).then(function (rows) {
++    return CWLoad.json(base + y + ".json").then(function (rows) {
+       var sales = {}, order = [];
+       rows.forEach(function (r) {
+         var s = sales[r[0]] || (sales[r[0]] = { sale: r[0], date: r[1], p: {} });
 @@ -44,11 +45,23 @@
      sel.innerHTML = items.map(function (i) { return '<option value="' + i[0] + '"' + (String(i[0]) === String(value) ? " selected" : "") + ">" + esc(i[1]) + "</option>"; }).join("");
    }
@@ -1130,10 +1253,19 @@ index 4c63338..7f3a784 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..814d5e6 100644
+index 0742692..b3ad4ce 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -590,3 +590,118 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -573,7 +573,7 @@ a { color:inherit; }
+ }
+ .more-rows { margin-top:10px; padding:8px 14px; border:1px solid var(--line-strong, #bbb); background:transparent; font:600 13px var(--sans); color:var(--accent); cursor:pointer; }
+ @media (max-width:559px) {
+-  .detail-bar { position:static; box-shadow:none; flex-direction:column; gap:10px; }
++  .detail-bar { position:relative; box-shadow:none; flex-direction:column; gap:10px; }
+   .detail-bar .chips { gap:4px; }
+   .detail-bar .chip { height:34px; padding:0 8px; font-size:12px; white-space:nowrap; flex:none; }
+   .detail-table.build { font-size:12px; }
+@@ -590,3 +590,133 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
@@ -1156,6 +1288,21 @@ index 0742692..814d5e6 100644
 +.report-main { min-width:0; }
 +.report-main .detail-bar { margin-top:0; }
 +.report-main .detail-sec.is-off { display:none; }
++/* loading panel and bar on the detailed report */
++.report-main.is-loading .detail-sec, .report-main.is-loading .rn-pager { display:none !important; }
++.report-loading { margin:26px 0 40px; padding:26px 26px 22px; background:var(--box); border:1px solid var(--hair); border-top:3px solid #173E32; transition:opacity .35s; }
++.report-loading.rl-out { opacity:0; }
++.rl-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 0 12px; font:600 17px var(--sans); color:#173E32; }
++.rl-head b { font:700 22px var(--sans); font-variant-numeric:tabular-nums; color:#B98B4B; }
++.rl-track { height:12px; background:#fffdf8; border:1px solid var(--hair); border-radius:999px; overflow:hidden; }
++.rl-fill { height:100%; width:2%; background:linear-gradient(90deg, #173E32, #2f6b55); border-radius:inherit; transition:width .25s ease-out; }
++.rl-sub { margin:12px 0 0; font:14px var(--sans); color:var(--muted); }
++.rl-strip { position:absolute; left:0; right:0; bottom:-1px; height:3px; background:transparent; }
++.rl-strip .rl-fill { background:#B98B4B; border-radius:0; }
++.rl-wait { animation:rl-pulse 1.2s ease-in-out infinite; }
++@keyframes rl-pulse { 50% { opacity:.45; } }
++@media (prefers-reduced-motion: reduce) { .rl-fill, .report-loading { transition:none; } .rl-wait { animation:none; } }
++@media print { .report-loading, .rl-strip { display:none !important; } }
 +.report-main:not(.show-all) .detail-sec { margin-top:22px; }
 +.report-main:not(.show-all) .detail-sec > h2.label { font:400 30px/1.15 var(--display); letter-spacing:0; text-transform:none; color:var(--accent); border-top:0; padding-top:0; }
 +.detail-sec.rn-in { animation:rn-in .22s ease-out; }
@@ -1253,7 +1400,7 @@ index 0742692..814d5e6 100644
 +  body > div[style*="B98B4B"] { display:none !important; }
 +}
 diff --git a/auctions-detailed.html b/auctions-detailed.html
-index 78ffaca..ef62231 100644
+index 78ffaca..e3c4bfd 100644
 --- a/auctions-detailed.html
 +++ b/auctions-detailed.html
 @@ -1,7 +1,7 @@
@@ -1265,7 +1412,7 @@ index 78ffaca..ef62231 100644
  permalink: /auctions/detailed/
  rail: false
  ---
-@@ -9,28 +9,57 @@ rail: false
+@@ -9,28 +9,63 @@ rail: false
    <p class="kicker">Markets · Detailed auction report</p>
    <h1 class="headline">Every grade, every origin, every sale</h1>
    <p class="deck">Kilos offered and sold, absorption and average prices at every Mombasa sale since 2009, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, down to each CTC grade.</p>
@@ -1288,6 +1435,12 @@ index 78ffaca..ef62231 100644
 +    <div class="dash-field"><span>Prices</span><div class="chips"><button type="button" class="chip" data-unit="usd" title="US dollars per kg">US$</button><button type="button" class="chip" data-unit="usc" title="US cents per kg">US¢</button></div></div>
 +    <div class="dash-field bar-pdf"><span>Report</span><button type="button" class="chip pdf-btn" id="report-pdf" title="Download the report as a PDF">PDF ↓</button></div>
 +    <p class="period-now"></p>
++    <div class="rl-strip" id="report-loading-more" role="progressbar" aria-label="Loading more figures" aria-valuemin="0" aria-valuemax="100" hidden><div class="rl-fill"></div></div>
++  </div>
++  <div class="report-loading" id="report-loading" role="progressbar" aria-label="Loading auction figures" aria-valuemin="0" aria-valuemax="100" aria-valuenow="2">
++    <p class="rl-head"><span>Loading auction figures…</span><b class="rl-pct">2%</b></p>
++    <div class="rl-track"><div class="rl-fill"></div></div>
++    <p class="rl-sub">Every sale since 2009, by origin, tea and grade. This takes a few seconds the first time.</p>
    </div>
    <div id="detail" data-src="{{ '/assets/data/origin-sales.json' | relative_url }}?v={{ site.time | date: '%s' }}">
 +  <section class="detail-sec" id="market-notes">
@@ -1328,7 +1481,7 @@ index 78ffaca..ef62231 100644
          <label class="dash-field"><span>Origin</span><select name="y-origin"></select></label>
          <label class="dash-field"><span>Figure</span><select name="y-fig"></select></label>
          <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="yoy">CSV</button></div>
-@@ -40,64 +69,60 @@ rail: false
+@@ -40,64 +75,60 @@ rail: false
      </div>
    </section>
    </div>
@@ -1401,7 +1554,15 @@ index 78ffaca..ef62231 100644
        <div class="dash-field"><span>Grades</span><div class="chips"><button type="button" class="chip" data-set="main">Primary</button><button type="button" class="chip" data-set="other">Secondary</button></div></div>
        <div class="dash-field"><span>Show</span><div class="chips"><button type="button" class="chip" data-show="price">Price</button><button type="button" class="chip" data-show="mkt">Against market</button></div></div>
        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="grades">CSV</button></div>
-@@ -119,45 +144,48 @@ rail: false
+@@ -109,6 +140,7 @@ rail: false
+       <div class="chart dash-chart grade-chart"></div>
+     </figure>
+   </div>
++  <script defer src="{{ '/assets/detailed-load.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   <script defer src="{{ '/assets/grades.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   {% endcapture %}
+   <section class="detail-sec" id="detailed">
+@@ -119,45 +151,48 @@ rail: false
      <h2 class="label rule">Lowest and highest prices</h2>
      <div class="dash">
        <div class="dash-controls">
