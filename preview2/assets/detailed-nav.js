@@ -7,23 +7,28 @@
     ["Prices", ["price-bands", "detailed", "price-range", "shilling"]], ["Who buys", ["buyers"]]];
   var NAMES = { "market-notes": "Market notes", "by-origin": "Sale by origin", "price-moves": "Price moves", "year-on-year": "This year vs last", "year-to-date": "Year to date",
     "primary-secondary": "Primary and secondary", absorption: "Absorption", "price-bands": "Price bands", detailed: "Grade prices", "price-range": "Lowest and highest", shilling: "Shilling", buyers: "Buyers" };
+  var I = function (d) { return '<svg class="rn-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  var ICONS = { "market-notes": "M4 4h12M4 8h12M4 12h8M4 16h10", "by-origin": "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M3 10h14M10 3c-3 4-3 10 0 14M10 3c3 4 3 10 0 14",
+    "price-moves": "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z", "year-on-year": "M3 16l4-5 4 3 6-8M3 3v14h14", "year-to-date": "M3 5h14v12H3zM3 9h14M7 3v4M13 3v4",
+    "primary-secondary": "M10 3l7 4-7 4-7-4zM3 11l7 4 7-4", absorption: "M4 15a7 7 0 1 1 12 0M10 15l3-5", "price-bands": "M4 17V9M8 17V5M12 17v-6M16 17V7",
+    detailed: "M3 4h14v12H3zM3 8h14M3 12h14M8 4v12", "price-range": "M3 10h14M6 7v6M14 7v6", shilling: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M8 7h4M8 10h4M10 7v6",
+    buyers: "M7 9a3 3 0 1 0 0-6a3 3 0 1 0 0 6M2 17c0-3 2-5 5-5s5 2 5 5M13 9a2.5 2.5 0 1 0 0-5M14 12c2 0 4 2 4 5", all: "M3 4h14M3 8h14M3 12h14M3 16h14" };
   var secs = {}; document.querySelectorAll(".detail-sec").forEach(function (s) { secs[s.id] = s; });
   var order = [], current = null, all = false;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   function avail(id) { return secs[id] && !secs[id].hidden; }
   function build() {
     order = [];
-    var h = '<button type="button" class="rn-toggle" aria-expanded="false"><span class="rn-burger" aria-hidden="true"></span><span class="rn-now"></span></button><div class="rn-list">';
+    var h = '<div class="rn-list">';
     GROUPS.forEach(function (g) {
       var items = g[1].filter(avail);
       if (!items.length) return;
       h += '<p class="rn-group">' + esc(g[0]) + "</p><ul>";
-      items.forEach(function (id) { order.push(id); h += '<li><a href="#' + id + '" data-sec="' + id + '">' + esc(NAMES[id] || id) + "</a></li>"; });
+      items.forEach(function (id) { order.push(id); h += '<li><a href="#' + id + '" data-sec="' + id + '">' + I(ICONS[id]) + "<span>" + esc(NAMES[id] || id) + "</span></a></li>"; });
       h += "</ul>";
     });
-    h += '<p class="rn-group">View</p><ul><li><a href="#all" data-sec="all">All sections on one page</a></li></ul></div>';
+    h += '<ul class="rn-foot"><li><a href="#all" data-sec="all">' + I(ICONS.all) + "<span>Show all sections</span></a></li></ul></div>";
     nav.innerHTML = h;
-    nav.querySelector(".rn-toggle").addEventListener("click", function () { var o = nav.classList.toggle("open"); this.setAttribute("aria-expanded", o); });
     nav.querySelectorAll("[data-sec]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); show(a.dataset.sec, true); }); });
   }
   function show(id, user) {
@@ -33,8 +38,9 @@
     Object.keys(secs).forEach(function (k) { secs[k].classList.toggle("is-off", !all && k !== current); });
     main.classList.toggle("show-all", all);
     nav.querySelectorAll("[data-sec]").forEach(function (a) { a.classList.toggle("on", a.dataset.sec === (all ? "all" : current)); a.setAttribute("aria-current", a.classList.contains("on") ? "page" : "false"); });
-    nav.querySelector(".rn-now").textContent = all ? "All sections" : NAMES[current];
-    nav.classList.remove("open"); nav.querySelector(".rn-toggle").setAttribute("aria-expanded", "false");
+    var on = nav.querySelector("a.on");
+    if (on && nav.scrollWidth > nav.clientWidth) { var l = nav.querySelector(".rn-list"); l.scrollLeft = on.offsetLeft - 16; }
+    if (!all) { secs[current].classList.remove("rn-in"); void secs[current].offsetWidth; secs[current].classList.add("rn-in"); }
     document.querySelectorAll(".rn-pager").forEach(function (p) { p.remove(); });
     if (!all) {
       var i = order.indexOf(current), prev = order[i - 1], next = order[i + 1], pg = document.createElement("div");

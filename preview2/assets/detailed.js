@@ -127,7 +127,7 @@
     return out;
   }
   function periodControls() {
-    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === PS.mode); });
+    $("[name=p-mode]").value = PS.mode;
     document.querySelectorAll("#detail-period [data-for]").forEach(function (f) { f.hidden = f.dataset.for.split(" ").indexOf(PS.mode) < 0; });
     var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, "Sale " + x.sale + " · " + day(x.date)]; });
     fill($("[name=p-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), PS.y);
@@ -262,12 +262,12 @@
   window.CWDdownload = function (key, c) { csv[key] = c; download(key); };
 
   function bar() {
-    document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
+    $("[name=tea]").value = S.tea;
     document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.unit === S.unit); });
   }
   function all() { bar(); byOrigin(); yoy(); }
 
-  document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.addEventListener("click", function () { S.tea = b.dataset.tea; all(); document.dispatchEvent(new Event("cwd:change")); }); });
+  $("[name=tea]").addEventListener("change", function (e) { S.tea = e.target.value; all(); document.dispatchEvent(new Event("cwd:change")); });
   document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.addEventListener("click", function () { S.unit = b.dataset.unit; all(); document.dispatchEvent(new Event("cwd:change")); }); });
   document.querySelectorAll("[data-dl]").forEach(function (b) { if (b.dataset.dl !== "grades") b.addEventListener("click", function () { download(b.dataset.dl); }); });
   bar();
@@ -287,14 +287,14 @@
     fill($("[name=y-fig]"), FIGS, st.yFig);
     $("[name=y-origin]").addEventListener("change", function (e) { st.yOrigin = e.target.value; yoy(); });
     $("[name=y-fig]").addEventListener("change", function (e) { st.yFig = e.target.value; yoy(); });
-    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.addEventListener("click", function () {
-      if (PS.mode === b.dataset.mode) return;
-      var P = S.period; PS.mode = b.dataset.mode;
+    $("[name=p-mode]").addEventListener("change", function (e) {
+      if (PS.mode === e.target.value) return;
+      var P = S.period; PS.mode = e.target.value;
       if (PS.mode === "sale") PS.sale = P.last;
       if (PS.mode === "month") { var x = sales[PS.y].find(function (x) { return x.sale === P.last; }); PS.month = x ? x.date.slice(0, 7) : null; }
       if (PS.mode === "range") { PS.to = P.last; PS.from = P.list[0][1] === P.last ? null : P.list[0][1]; }
       setPeriod();
-    }); });
+    });
     var on = function (name, fn) { $("[name=" + name + "]").addEventListener("change", function (e) { fn(e.target.value); setPeriod(); }); };
     on("p-year", function (v) { PS.y = v; PS.sale = PS.month = PS.from = PS.to = null; });
     on("p-sale", function (v) { PS.sale = +v; });
