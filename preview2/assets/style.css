@@ -573,7 +573,7 @@ a { color:inherit; }
 }
 .more-rows { margin-top:10px; padding:8px 14px; border:1px solid var(--line-strong, #bbb); background:transparent; font:600 13px var(--sans); color:var(--accent); cursor:pointer; }
 @media (max-width:559px) {
-  .detail-bar { position:static; box-shadow:none; flex-direction:column; gap:10px; }
+  .detail-bar { position:relative; box-shadow:none; flex-direction:column; gap:10px; }
   .detail-bar .chips { gap:4px; }
   .detail-bar .chip { height:34px; padding:0 8px; font-size:12px; white-space:nowrap; flex:none; }
   .detail-table.build { font-size:12px; }
@@ -609,6 +609,21 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block; 
 .report-main { min-width:0; }
 .report-main .detail-bar { margin-top:0; }
 .report-main .detail-sec.is-off { display:none; }
+/* loading panel and bar on the detailed report */
+.report-main.is-loading .detail-sec, .report-main.is-loading .rn-pager { display:none !important; }
+.report-loading { margin:26px 0 40px; padding:26px 26px 22px; background:var(--box); border:1px solid var(--hair); border-top:3px solid #173E32; transition:opacity .35s; }
+.report-loading.rl-out { opacity:0; }
+.rl-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 0 12px; font:600 17px var(--sans); color:#173E32; }
+.rl-head b { font:700 22px var(--sans); font-variant-numeric:tabular-nums; color:#B98B4B; }
+.rl-track { height:12px; background:#fffdf8; border:1px solid var(--hair); border-radius:999px; overflow:hidden; }
+.rl-fill { height:100%; width:2%; background:linear-gradient(90deg, #173E32, #2f6b55); border-radius:inherit; transition:width .25s ease-out; }
+.rl-sub { margin:12px 0 0; font:14px var(--sans); color:var(--muted); }
+.rl-strip { position:absolute; left:0; right:0; bottom:-1px; height:3px; background:transparent; }
+.rl-strip .rl-fill { background:#B98B4B; border-radius:0; }
+.rl-wait { animation:rl-pulse 1.2s ease-in-out infinite; }
+@keyframes rl-pulse { 50% { opacity:.45; } }
+@media (prefers-reduced-motion: reduce) { .rl-fill, .report-loading { transition:none; } .rl-wait { animation:none; } }
+@media print { .report-loading, .rl-strip { display:none !important; } }
 .report-main:not(.show-all) .detail-sec { margin-top:22px; }
 .report-main:not(.show-all) .detail-sec > h2.label { font:400 30px/1.15 var(--display); letter-spacing:0; text-transform:none; color:var(--accent); border-top:0; padding-top:0; }
 .detail-sec.rn-in { animation:rn-in .22s ease-out; }

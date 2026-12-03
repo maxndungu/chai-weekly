@@ -291,7 +291,7 @@
   document.querySelectorAll("[data-dl]").forEach(function (b) { if (b.dataset.dl !== "grades") b.addEventListener("click", function () { download(b.dataset.dl); }); });
   bar();
 
-  fetch(host.dataset.src).then(function (r) { return r.json(); }).then(function (rows) {
+  CWLoad.json(host.dataset.src).then(function (rows) {
     rows.forEach(function (r) {
       var y = String(r[0]);
       data[y + "|" + r[1] + "|" + r[3] + "|" + r[4]] = [r[5], r[6], r[7] == null ? 0 : r[6] * r[7] / 100];

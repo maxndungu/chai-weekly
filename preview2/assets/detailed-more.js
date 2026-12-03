@@ -24,7 +24,7 @@
   var $ = function (s) { return document.querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
   var day = function (d) { var p = d.split("-"); return +p[2] + " " + MONTHS[+p[1] - 1]; };
-  var data = {}, sales = {}, years = [], bands = {}, gradeCache = {}, fx = [], csv = {};
+  var data = {}, sales = {}, years = [], bands = {}, bandsIn = false, gradeCache = {}, fx = [], csv = {};
   var st = { mOrigin: "KE", bOrigin: "KE", rOrigin: "KE", mAll: false, gSet: "P" };
   var P = function () { return S.period; };
   var cmpLabel = function () { return P().cmp ? P().cmp.label : null; };
@@ -246,6 +246,7 @@
   function bandP(pairs, o, b) { return pairs ? sum(pairs.map(function (p) { return band(p[0], p[1], o, b); })) : null; }
   function priceBands() {
     var per = P(), o = st.bOrigin, cmp = per.cmp, box = $(".pb-table");
+    if (!bandsIn) { box.innerHTML = '<p class="chart-note rl-wait">Loading price bands…</p>'; return; }
     var by = per.series.filter(function (pr) { return BANDS.some(function (b) { return band(pr[0], pr[1], "ALL", b[0]); }); });
     var cells = BANDS.map(function (b) { return bandP(per.list, o, b[0]); }), total = sum(cells);
     if (!total) { box.innerHTML = '<p class="chart-note">No price band figures for ' + esc(per.label) + ".</p>"; $(".pb-chart").innerHTML = ""; $(".pb-pie").innerHTML = ""; $(".pb-note").textContent = ""; return; }
@@ -301,7 +302,7 @@
   /* 5. lowest and highest prices */
   function loadGrades(y) {
     if (gradeCache[y]) return Promise.resolve(gradeCache[y]);
-    return fetch(host.dataset.grades + y + ".json").then(function (r) { return r.json(); }).then(function (rows) {
+    return CWLoad.json(host.dataset.grades + y + ".json").then(function (rows) {
       var by = {}, order = [];
       rows.forEach(function (r) {
         var s = by[r[0]] || (by[r[0]] = { sale: r[0], date: r[1], p: {} });
@@ -369,8 +370,8 @@
     return g === set;
   }
   function loadBuyers(y) {
-    if (buyerCache[y]) return Promise.resolve(buyerCache[y]);
-    return fetch(host.dataset.buyers + y + ".json").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return (buyerCache[y] = d); }).catch(function () { return null; });
+    if (y in buyerCache) return Promise.resolve(buyerCache[y]);
+    return CWLoad.idle().then(function () { return CWLoad.json(host.dataset.buyers + y + ".json", { bg: true }); }).then(function (d) { return (buyerCache[y] = d); }).catch(function () { return (buyerCache[y] = null); });
   }
   function buyerRows(d, pick, o, set) {
     var list = o === "ALL" ? COUNTRY : [o], by = {};
@@ -383,6 +384,7 @@
   }
   function buyers() {
     var per = P(), y = per.y, pick = per.list.filter(function (pr) { return pr[0] === y; }).map(function (pr) { return pr[1]; });
+    if (!(y in buyerCache)) $(".u-table").innerHTML = '<p class="chart-note rl-wait">Loading buyers for ' + y + "…</p>";
     loadBuyers(y).then(function (d) {
       var box = $(".u-table");
       if (!d) { box.innerHTML = '<p class="chart-note">No buyer records for ' + y + ".</p>"; return; }
@@ -515,7 +517,8 @@
     paint();
     var stamp = per.label + "|" + (cmp ? cmp.label : "");
     notes.stamp = stamp;
-    Promise.all([loadMany(per.list.concat(cmp ? cmp.list : [])), loadBuyers(per.y)]).then(function (r) {
+    /* grade lines first; the buyer line follows once the buyers file is in */
+    var write = function (r) {
       if (notes.stamp !== stamp) return;
       var look = r[0], d = r[1], extra = [];
       if (cmp) {
@@ -539,6 +542,10 @@
       }
       var kept = out.slice(0, 2).concat(extra.slice(0, 1), out.slice(2), extra.slice(1));
       el.innerHTML = kept.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("");
+    };
+    loadMany(per.list.concat(cmp ? cmp.list : [])).then(function (look) {
+      write([look, buyerCache[per.y] || null]);
+      if (!(per.y in buyerCache)) loadBuyers(per.y).then(function (d) { if (d) write([look, d]); });
     });
   }
 
@@ -548,9 +555,8 @@
   document.addEventListener("cwd:change", function () { if (years.length) all(); });
 
   Promise.all([
-    fetch(host.dataset.src).then(function (r) { return r.json(); }),
-    fetch(host.dataset.bands).then(function (r) { return r.json(); }).catch(function () { return []; }),
-    fetch(host.dataset.fx).then(function (r) { return r.json(); }).catch(function () { return []; })
+    CWLoad.json(host.dataset.src),
+    CWLoad.json(host.dataset.fx).catch(function () { return []; })
   ]).then(function (res) {
     res[0].forEach(function (r) {
       var y = String(r[0]);
@@ -558,8 +564,7 @@
       var l = sales[y] || (sales[y] = []);
       if (!l.some(function (x) { return x.sale === r[1]; })) l.push({ sale: r[1], date: r[2] });
     });
-    res[1].forEach(function (r) { bands[r[0] + "|" + r[1] + "|" + r[3] + "|" + r[4]] = [r[5], r[6], r[7] == null ? 0 : r[6] * r[7] / 100]; });
-    fx = res[2].filter(function (r) { return r && r[1]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
+    fx = res[1].filter(function (r) { return r && r[1]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
     years = Object.keys(sales).sort();
     years.forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
     fill($("[name=m-origin]"), ORIGINS.filter(function (o) { return o[0] !== "OTHER"; }), st.mOrigin);
@@ -580,5 +585,10 @@
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { cp.textContent = "Copied"; setTimeout(function () { cp.textContent = "Copy text"; }, 1500); });
     });
     all();
+    /* price bands are a big file and only one section uses them, so they load once the report is showing */
+    CWLoad.idle().then(function () { return CWLoad.json(host.dataset.bands, { bg: true }); }).catch(function () { return []; }).then(function (rows) {
+      rows.forEach(function (r) { bands[r[0] + "|" + r[1] + "|" + r[3] + "|" + r[4]] = [r[5], r[6], r[7] == null ? 0 : r[6] * r[7] / 100]; });
+      bandsIn = true; priceBands();
+    });
   });
 })();

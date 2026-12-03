@@ -29,7 +29,7 @@
 
   function load(y) {
     if (cache[y]) return Promise.resolve(cache[y]);
-    return fetch(base + y + ".json").then(function (r) { return r.json(); }).then(function (rows) {
+    return CWLoad.json(base + y + ".json").then(function (rows) {
       var sales = {}, order = [];
       rows.forEach(function (r) {
         var s = sales[r[0]] || (sales[r[0]] = { sale: r[0], date: r[1], p: {} });
