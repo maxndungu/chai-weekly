@@ -1,5 +1,5 @@
 diff --git a/assets/detailed-more.js b/assets/detailed-more.js
-index bbe0b27..01bbdd1 100644
+index bbe0b27..f23bbf4 100644
 --- a/assets/detailed-more.js
 +++ b/assets/detailed-more.js
 @@ -1,10 +1,12 @@
@@ -461,14 +461,14 @@ index bbe0b27..01bbdd1 100644
 +    else if (per.mode === "last") when = "Over the " + per.label.charAt(0).toLowerCase() + per.label.slice(1);
 +    else if (per.mode === "year") when = "In " + per.y + (per.y === years[years.length - 1] ? " so far" : "") + " (sales " + first[1] + " to " + per.last + ")";
 +    else when = "Over sales " + first[1] + " to " + per.last + " of " + per.y;
-+    var vs = cmp ? (per.mode === "month" || per.mode === "last" ? " in " : " on ") + cmp.label : "";
++    var vs = cmp ? (per.mode === "month" || per.mode === "last" ? " in " : " on ") + cmp.label : "", vsP = cmp ? (per.mode === "month" ? " on " : " on ") + cmp.label : "";
 +    var out = [];
 +    var all = aggP(per.list, "ALL", ALLT), allC = cmp ? aggP(cmp.list, "ALL", ALLT) : null;
 +    if (!all) { el.innerHTML = '<p class="chart-note">No figures for this period.</p>'; return; }
 +    var ab = abs(all), abC = abs(allC), dAb = ab != null && abC != null ? Math.round(ab - abC) : null;
 +    out.push(when + ", " + mkg(all.sold) + " of tea sold out of " + mkg(all.off) + " offered, so " + Math.round(ab) + "% of the tea on offer found a buyer" +
 +      (dAb == null ? "" : dAb === 0 ? ", the same share as" + vs : ", " + Math.abs(dAb) + (Math.abs(dAb) === 1 ? " point " : " points ") + (dAb > 0 ? "more than" : "fewer than") + vs) +
-+      ". The average price was " + usd(avg(all)) + (allC ? (move(avg(all), avg(allC)) === "steady" ? ", unchanged" + vs : ", " + move(avg(all), avg(allC)) + vs) : "") + ".");
++      ". The average price was " + usd(avg(all)) + (allC ? (move(avg(all), avg(allC)) === "steady" ? ", unchanged" + vsP : ", " + move(avg(all), avg(allC)) + vsP) : "") + ".");
 +    var ke = aggP(per.list, "KE", ALLT), keC = cmp ? aggP(cmp.list, "KE", ALLT) : null;
 +    var groups = ["KE-E", "KE-W", "KE-ES", "KE-IN"].map(function (o) { var a = aggP(per.list, o, ALLT), b = cmp ? aggP(cmp.list, o, ALLT) : null; return { o: o, p: avg(a), d: avg(a) != null && avg(b) != null ? avg(a) - avg(b) : null, ab: abs(a), off: a ? a.off : 0 }; })
 +      .filter(function (g) { return g.p != null; });
@@ -640,7 +640,7 @@ index 0000000..38860bd
 +  window.addEventListener("afterprint", function () { main.classList.remove("printing"); });
 +})();
 diff --git a/assets/detailed.js b/assets/detailed.js
-index 6bb1484..fd7b97e 100644
+index 6bb1484..8773097 100644
 --- a/assets/detailed.js
 +++ b/assets/detailed.js
 @@ -1,6 +1,9 @@
@@ -757,7 +757,7 @@ index 6bb1484..fd7b97e 100644
 +      b.setAttribute("aria-pressed", on);
 +    });
 +    document.querySelectorAll("#detail-period [data-for]").forEach(function (f) { f.hidden = f.dataset.for.split(" ").indexOf(PS.mode) < 0; });
-+    var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, "Sale " + x.sale + " · " + day(x.date)]; });
++    var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, x.sale + " · " + day(x.date)]; });
 +    fill($("[name=p-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), PS.y);
 +    fill($("[name=p-sale]"), opts, PS.sale);
 +    if (S.period.months) fill($("[name=p-month]"), S.period.months.slice().reverse().map(function (m) { return [m, MONTH_FULL[+m.slice(5) - 1]]; }), PS.month);
@@ -1130,10 +1130,10 @@ index 4c63338..7f3a784 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..13f0334 100644
+index 0742692..814d5e6 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -590,3 +590,117 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -590,3 +590,118 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
@@ -1202,6 +1202,7 @@ index 0742692..13f0334 100644
 +  .detail-bar .dash-field { flex:none; }
 +  .detail-bar .dash-field select { width:100%; max-width:none !important; }
 +  .detail-bar .bar-pdf { margin-left:0; }
++  .detail-bar .quick { grid-column:1 / -1; } .detail-bar .quick .chips { flex-wrap:nowrap; }
 +  .detail-bar .period-now { grid-column:1 / -1; }
 +  .report-main:not(.show-all) .detail-sec > h2.label { font-size:24px; }
 +}
