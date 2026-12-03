@@ -22,7 +22,7 @@ mark's band is its average primary CTC price at that sale (BANDS, US$ per kg); a
 the band of the last sale where it sold (in the same year or earlier), and is left out if it has none yet.
 Also writes _data/mombasa_origin_sales.csv: every lot (all grades) per sale, origin and tea class, where class is
 P (primary CTC: the main catalogues, grades BP1 PF1 PD DUST1), S (secondary CTC: catalogue S1, other CTC grades) or
-O (orthodox: catalogue M5, workbook TeaType Orthodox).
+O (orthodox: catalogue M5, workbook TeaType Orthodox; before 2020 these count as S, as Maxwell asked).
 With BUYERS_DIR set, also writes <BUYERS_DIR>/<year>.json: kilos and value bought by each buyer at each sale, by origin
 (and Kenyan group) and grade ("X" other CTC grades, "O" orthodox), for the detailed report's buyers section. Buyer
 names are matched across spellings by buyer_key().
@@ -52,6 +52,7 @@ COLS_BANDS = ["year", "sale", "date", "origin", "band", "offered_kg", "sold_kg",
 BANDS = [("A", 3.0), ("B", 2.5), ("C", 2.0), ("D", 1.5), ("E", 0.0)]  # A: $3.00 and over ... E: under $1.50
 COLS_TOT = ["year", "sale", "date", "origin", "tea", "offered_kg", "sold_kg", "avg_usc"]
 TEAS = ["P", "S", "O"]
+ORTHODOX_FROM = 2020  # Maxwell 2026-12-03: orthodox lots before 2020 count as secondary CTC (S, buyer grade "X")
 
 
 def num(v):
@@ -120,14 +121,15 @@ def read_workbook(path, agg, dates, marks, tot, mk=None, bu=None):
             origin = [COUNTRIES.get(country, "OTHER")]
         sold = num(get("Weight Sold"))
         value = num(get("Sale Value")) if sold > 0 else 0
-        tea = "O" if not ctc else "P" if grade in PRIMARY else "S"
+        orth = not ctc and int(year) >= ORTHODOX_FROM
+        tea = "O" if orth else "P" if ctc and grade in PRIMARY else "S"
         add(tot, year, sale, origin, tea, num(get("Weight Kgs")), sold, value)
         if ctc and grade in GRADES:
             add(agg, year, sale, origin, grade, num(get("Weight Kgs")), sold, value)
         if tea == "P" and mk is not None:
             add_mark(mk, year, sale, country, get("Mark"), origin, num(get("Weight Kgs")), sold, value)
         if bu is not None:
-            add_buyer(bu, year, sale, origin, "O" if not ctc else grade if grade in GRADES else "X", get("Buyer"), sold, value)
+            add_buyer(bu, year, sale, origin, "O" if orth else grade if ctc and grade in GRADES else "X", get("Buyer"), sold, value)
 
 
 def when(v):
