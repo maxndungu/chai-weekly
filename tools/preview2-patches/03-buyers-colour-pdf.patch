@@ -1102,7 +1102,7 @@ index 4c63338..7f3a784 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..edba38e 100644
+index 0742692..985675f 100644
 --- a/assets/style.css
 +++ b/assets/style.css
 @@ -590,3 +590,101 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
@@ -1142,8 +1142,8 @@ index 0742692..edba38e 100644
 +.detail-bar .bar-pdf { margin-left:auto; }
 +.detail-bar .period-now { font-size:13px; margin-top:2px; }
 +@media (max-width: 899px) {
-+  .report-shell { grid-template-columns:1fr; gap:10px; }
-+  .report-nav { position:sticky; top:0; z-index:6; border-radius:0; margin:0 -16px; padding:0; max-height:none; overflow:visible; }
++  .report-shell { grid-template-columns:minmax(0, 1fr); gap:10px; }
++  .report-nav { min-width:0; position:sticky; top:0; z-index:6; border-radius:0; margin:0 -16px; padding:0; max-height:none; overflow:visible; }
 +  .report-nav .rn-list { display:flex; gap:4px; overflow-x:auto; padding:8px 12px; scrollbar-width:none; }
 +  .report-nav .rn-list::-webkit-scrollbar { display:none; }
 +  .report-nav .rn-group { display:none; }
