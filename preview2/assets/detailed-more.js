@@ -216,8 +216,8 @@
     var labels = ser.map(function (pr) { return { short: String(pr[1]), long: "Sale " + pr[1] + ", " + day(dateOfPair(pr)) }; });
     lineChart($(".ab-chart"), labels, GROUP_LINES.map(function (g) {
       return { name: NAME[g[0]].replace("KTDA, ", "KTDA ").replace(" of the Rift", "").replace("Independent factories", "Independents"), color: g[1],
-        v: ser.map(function (pr) { return abs(agg(pr[0], pr[1], g[0], ["P", "S"])); }) };
-    }), function (v) { return Math.round(v) + "%"; }, { zero: true, max: 100, label: "Absorption by Kenyan group, sale by sale" });
+        v: ser.map(function (pr) { return abs(agg(pr[0], pr[1], g[0], TEAS[S.tea])); }) };
+    }), function (v) { return Math.round(v) + "%"; }, { zero: true, max: 100, label: "Absorption by Kenyan group, sale by sale, " + TEA_NAME[S.tea] });
     loadMany(per.list.concat(cmp ? cmp.list : [])).then(function (look) {
       function cell(pairs, o, grades) { var a = gAgg(look, pairs, o, grades); return a && a.off ? a.kg / a.off * 100 : null; }
       var cols = PRIMARY.map(function (g) { return [g, [g]]; }).concat([["Secondary", SECONDARY], ["All CTC", PRIMARY.concat(SECONDARY)]]);
@@ -316,13 +316,13 @@
   function range() {
     var per = P(), o = st.rOrigin;
     loadMany(per.list).then(function (look) {
-      var h = '<table class="data-table detail-table range"><caption>' + esc(NAME[o]) + ", " + esc(per.label) + ', CTC grades</caption><thead><tr><th>Grade</th><th class="num">Lowest</th>' +
+      var h = '<table class="data-table detail-table range"><caption>' + esc(NAME[o]) + ", " + esc(per.label) + ', ' + (S.tea === "P" || S.tea === "S" ? TEA_NAME[S.tea] : "CTC") + ' grades</caption><thead><tr><th>Grade</th><th class="num">Lowest</th>' +
         '<th class="num">Average</th><th class="num">Highest</th><th class="num sm-hide">Sold<br>kg</th><th class="range-bar-h"></th></tr></thead><tbody>';
       var rows = [["Grade", "Lowest " + unitWord(), "Average " + unitWord(), "Highest " + unitWord(), "Sold kg"]], any = false, top = 0, bottom = Infinity;
       var cells = {};
-      PRIMARY.concat(SECONDARY).forEach(function (g) { var c = cells[g] = gAgg(look, per.list, o, [g]); if (c && c.hi != null) { top = Math.max(top, c.hi); bottom = Math.min(bottom, c.lo); } });
+      teaGrades().forEach(function (g) { var c = cells[g] = gAgg(look, per.list, o, [g]); if (c && c.hi != null) { top = Math.max(top, c.hi); bottom = Math.min(bottom, c.lo); } });
       bottom = Math.max(0, Math.floor(bottom / 50) * 50 - 25);
-      PRIMARY.concat(SECONDARY).forEach(function (g) {
+      teaGrades().forEach(function (g) {
         var c = cells[g];
         if (!c || !c.kg || c.lo == null) return;
         any = true;
@@ -360,6 +360,8 @@
 
   /* 7. buyers */
   var buyerCache = {};
+  /* CTC grades that go with the Tea drop-down (orthodox has no grade split, so it falls back to all CTC grades) */
+  function teaGrades() { return S.tea === "P" ? PRIMARY : S.tea === "S" ? SECONDARY : PRIMARY.concat(SECONDARY); }
   var GRADE_SETS = [["all", "All teas"], ["ctc", "All CTC"], ["P", "Primary CTC"], ["S", "Secondary CTC"], ["BP1", "BP1"], ["PF1", "PF1"], ["PD", "PD"], ["DUST1", "DUST1"],
     ["BP", "BP"], ["PF", "PF"], ["DUST", "DUST"], ["FNGS1", "FNGS1"], ["FNGS", "FNGS"], ["BMF", "BMF"], ["O", "Orthodox"]];
   function gradeIn(set, g) {
@@ -468,7 +470,7 @@
 
   /* 9. market notes, written from the figures */
   function notes() {
-    var per = P(), cmp = per.cmp, el = $("#market-notes .notes"), ALLT = ["P", "S", "O"];
+    var per = P(), cmp = per.cmp, el = $("#market-notes .notes"), ALLT = TEAS[S.tea], teaWord = S.tea === "all" ? "tea" : TEA_NAME[S.tea] + " tea";
     if (!el) return;
     var cents = function (d) { var c = Math.round(Math.abs(d) * 100); return c >= 100 ? "$" + (c / 100).toFixed(2) : c + (c === 1 ? " cent" : " cents"); };
     var move = function (a, b) { if (a == null || b == null) return ""; var d = a - b; return Math.round(Math.abs(d) * 100) === 0 ? "steady" : (d > 0 ? "up " : "down ") + cents(d); };
@@ -485,7 +487,7 @@
     var all = aggP(per.list, "ALL", ALLT), allC = cmp ? aggP(cmp.list, "ALL", ALLT) : null;
     if (!all) { el.innerHTML = '<p class="chart-note">No figures for this period.</p>'; return; }
     var ab = abs(all), abC = abs(allC), dAb = ab != null && abC != null ? Math.round(ab - abC) : null;
-    out.push(when + ", " + mkg(all.sold) + " of tea sold out of " + mkg(all.off) + " offered, so " + Math.round(ab) + "% of the tea on offer found a buyer" +
+    out.push(when + ", " + mkg(all.sold) + " of " + teaWord + " sold out of " + mkg(all.off) + " offered, so " + Math.round(ab) + "% of the tea on offer found a buyer" +
       (dAb == null ? "" : dAb === 0 ? ", the same share as" + vs : ", " + Math.abs(dAb) + (Math.abs(dAb) === 1 ? " point " : " points ") + (dAb > 0 ? "more than" : "fewer than") + vs) +
       ". The average price was " + usd(avg(all)) + (allC ? (move(avg(all), avg(allC)) === "steady" ? ", unchanged" + vsP : ", " + move(avg(all), avg(allC)) + vsP) : "") + ".");
     var ke = aggP(per.list, "KE", ALLT), keC = cmp ? aggP(cmp.list, "KE", ALLT) : null;
@@ -522,7 +524,7 @@
       if (notes.stamp !== stamp) return;
       var look = r[0], d = r[1], extra = [];
       if (cmp) {
-        var mv = PRIMARY.concat(SECONDARY).map(function (g) {
+        var mv = (S.tea === "O" ? [] : teaGrades()).map(function (g) {
           var a = gAgg(look, per.list, "KE", [g]), b = gAgg(look, cmp.list, "KE", [g]);
           return { g: g, p: gAvg(a), b: gAvg(b), kg: a ? a.kg : 0 };
         }).filter(function (x) { return x.p != null && x.b != null && x.kg > 20000; });
@@ -536,8 +538,8 @@
         }
       }
       if (d) {
-        var pick = per.list.filter(function (pr) { return pr[0] === per.y; }).map(function (pr) { return pr[1]; }), b = buyerRows(d, pick, "ALL", "all"), tot = b.reduce(function (a, x) { return a + x.kg; }, 0);
-        if (b.length && tot) extra.push("The largest buyer was " + d.buyers[b[0].i].replace(/\.$/, "") + ", with " + Math.round(b[0].kg / tot * 100) + "% of the kilos bought" +
+        var pick = per.list.filter(function (pr) { return pr[0] === per.y; }).map(function (pr) { return pr[1]; }), b = buyerRows(d, pick, "ALL", S.tea), tot = b.reduce(function (a, x) { return a + x.kg; }, 0);
+        if (b.length && tot) extra.push("The largest buyer" + (S.tea === "all" ? "" : " of " + TEA_NAME[S.tea]) + " was " + d.buyers[b[0].i].replace(/\.$/, "") + ", with " + Math.round(b[0].kg / tot * 100) + "% of the kilos bought" +
           (b[1] ? ", followed by " + d.buyers[b[1].i].replace(/\.$/, "") + " with " + Math.round(b[1].kg / tot * 100) + "%" : "") + ".");
       }
       var kept = out.slice(0, 2).concat(extra.slice(0, 1), out.slice(2), extra.slice(1));
@@ -552,7 +554,14 @@
   function all() { if (!S.period) return; notes(); moves(); ytd(); mainSec(); absorption(); priceBands(); range(); buyers(); shilling(); }
 
   document.querySelectorAll("[data-dl]").forEach(function (b) { if (["ytd", "ms", "ab", "pb", "range", "buyers", "fx", "moves"].indexOf(b.dataset.dl) >= 0) b.addEventListener("click", function () { download(b.dataset.dl); }); });
-  document.addEventListener("cwd:change", function () { if (years.length) all(); });
+  var lastTea = S.tea;
+  function syncTea() {
+    if (S.tea === lastTea) return;
+    lastTea = S.tea;
+    if (S.tea === "P" || S.tea === "S") st.gSet = S.tea;
+    st.uGrade = S.tea; var ug = $("[name=u-grade]"); if (ug) ug.value = S.tea;
+  }
+  document.addEventListener("cwd:change", function () { syncTea(); if (years.length) all(); });
 
   Promise.all([
     CWLoad.json(host.dataset.src),
