@@ -59,6 +59,7 @@
   show((location.hash || "").slice(1) || "market-notes");
   // the shilling section appears once it has data
   document.addEventListener("cwd:change", function () { setTimeout(function () { var n = Object.keys(secs).filter(avail).length; if (n !== order.length) { build(); show(all ? "all" : current); } }, 0); });
-  window.addEventListener("beforeprint", function () { main.classList.add("printing"); });
+  window.addEventListener("beforeprint", function () { main.classList.add("printing"); document.querySelectorAll("details.how").forEach(function (d) { d.dataset.was = d.open ? "1" : ""; d.open = true; }); });
+  window.addEventListener("afterprint", function () { document.querySelectorAll("details.how").forEach(function (d) { d.open = d.dataset.was === "1"; }); });
   window.addEventListener("afterprint", function () { main.classList.remove("printing"); });
 })();

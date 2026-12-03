@@ -154,7 +154,7 @@
       return { p: pp, s: sp, ratio: pp && sp ? sp / pp * 100 : null, share: all ? (s ? s.sold : 0) / all * 100 : null };
     }
     var tot = line(aggP(per.list, o, ["P"]), aggP(per.list, o, ["S"])), totC = cmp ? line(aggP(cmp.list, o, ["P"]), aggP(cmp.list, o, ["S"])) : {};
-    var totLabel = per.single ? "Sale " + per.last : per.mode === "month" ? per.label.replace(/ \d{4}$/, "") : "Sales " + per.list[0][1] + " to " + per.last;
+    var totLabel = per.single ? "Sale " + per.last : per.mode === "month" ? per.label.replace(/ \d{4}$/, "") : per.mode === "last" ? "Last " + per.n + " sales" : "Sales " + per.list[0][1] + " to " + per.last;
     var h = '<table class="data-table detail-table"><caption>' + esc(NAME[o]) + ", " + esc(per.label) + ': primary and secondary CTC grades</caption><thead><tr><th>Sale</th><th class="num">Primary</th><th class="num">Secondary</th>' +
       '<th class="num">Secondary<br>vs primary</th><th class="num">Secondary<br>share of kg</th></tr></thead><tbody>';
     h += '<tr class="total"><th scope="row">' + totLabel + '</th><td class="num">' + price(tot.p) + change(tot.p, totC.p, "price") + '</td><td class="num">' + price(tot.s) + change(tot.s, totC.s, "price") +
@@ -382,11 +382,11 @@
     return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.kg - a.kg; });
   }
   function buyers() {
-    var per = P(), y = per.y, pick = per.list.map(function (pr) { return pr[1]; });
+    var per = P(), y = per.y, pick = per.list.filter(function (pr) { return pr[0] === y; }).map(function (pr) { return pr[1]; });
     loadBuyers(y).then(function (d) {
       var box = $(".u-table");
       if (!d) { box.innerHTML = '<p class="chart-note">No buyer records for ' + y + ".</p>"; return; }
-      var sales = per.series.map(function (pr) { return pr[1]; }).filter(function (s) { return d.dates[s]; });
+      var sales = per.series.filter(function (pr) { return pr[0] === y; }).map(function (pr) { return pr[1]; }).filter(function (s) { return d.dates[s]; });
       var many = pick.length > 1;
       var list = buyerRows(d, pick, st.uOrigin, st.uGrade), tot = list.reduce(function (a, b) { return { kg: a.kg + b.kg, val: a.val + b.val }; }, { kg: 0, val: 0 });
       var mkt = tot.kg ? tot.val / tot.kg : null, what = per.label + ", " + NAME[st.uOrigin] + ", " + GRADE_SETS.find(function (g) { return g[0] === st.uGrade; })[1];
@@ -475,16 +475,17 @@
     var first = per.list[0], when;
     if (per.single) when = "At sale " + per.last + " on " + day(dateOfPair(first)) + " " + per.y;
     else if (per.mode === "month") when = "In " + per.label + " (sales " + first[1] + " to " + per.last + ")";
+    else if (per.mode === "last") when = "Over the " + per.label.charAt(0).toLowerCase() + per.label.slice(1);
     else if (per.mode === "year") when = "In " + per.y + (per.y === years[years.length - 1] ? " so far" : "") + " (sales " + first[1] + " to " + per.last + ")";
     else when = "Over sales " + first[1] + " to " + per.last + " of " + per.y;
-    var vs = cmp ? (per.mode === "month" ? " in " : " on ") + cmp.label : "";
+    var vs = cmp ? (per.mode === "month" || per.mode === "last" ? " in " : " on ") + cmp.label : "", vsP = cmp ? (per.mode === "month" ? " on " : " on ") + cmp.label : "";
     var out = [];
     var all = aggP(per.list, "ALL", ALLT), allC = cmp ? aggP(cmp.list, "ALL", ALLT) : null;
     if (!all) { el.innerHTML = '<p class="chart-note">No figures for this period.</p>'; return; }
     var ab = abs(all), abC = abs(allC), dAb = ab != null && abC != null ? Math.round(ab - abC) : null;
     out.push(when + ", " + mkg(all.sold) + " of tea sold out of " + mkg(all.off) + " offered, so " + Math.round(ab) + "% of the tea on offer found a buyer" +
       (dAb == null ? "" : dAb === 0 ? ", the same share as" + vs : ", " + Math.abs(dAb) + (Math.abs(dAb) === 1 ? " point " : " points ") + (dAb > 0 ? "more than" : "fewer than") + vs) +
-      ". The average price was " + usd(avg(all)) + (allC ? (move(avg(all), avg(allC)) === "steady" ? ", unchanged" + vs : ", " + move(avg(all), avg(allC)) + vs) : "") + ".");
+      ". The average price was " + usd(avg(all)) + (allC ? (move(avg(all), avg(allC)) === "steady" ? ", unchanged" + vsP : ", " + move(avg(all), avg(allC)) + vsP) : "") + ".");
     var ke = aggP(per.list, "KE", ALLT), keC = cmp ? aggP(cmp.list, "KE", ALLT) : null;
     var groups = ["KE-E", "KE-W", "KE-ES", "KE-IN"].map(function (o) { var a = aggP(per.list, o, ALLT), b = cmp ? aggP(cmp.list, o, ALLT) : null; return { o: o, p: avg(a), d: avg(a) != null && avg(b) != null ? avg(a) - avg(b) : null, ab: abs(a), off: a ? a.off : 0 }; })
       .filter(function (g) { return g.p != null; });
@@ -532,7 +533,7 @@
         }
       }
       if (d) {
-        var pick = per.list.map(function (pr) { return pr[1]; }), b = buyerRows(d, pick, "ALL", "all"), tot = b.reduce(function (a, x) { return a + x.kg; }, 0);
+        var pick = per.list.filter(function (pr) { return pr[0] === per.y; }).map(function (pr) { return pr[1]; }), b = buyerRows(d, pick, "ALL", "all"), tot = b.reduce(function (a, x) { return a + x.kg; }, 0);
         if (b.length && tot) extra.push("The largest buyer was " + d.buyers[b[0].i].replace(/\.$/, "") + ", with " + Math.round(b[0].kg / tot * 100) + "% of the kilos bought" +
           (b[1] ? ", followed by " + d.buyers[b[1].i].replace(/\.$/, "") + " with " + Math.round(b[1].kg / tot * 100) + "%" : "") + ".");
       }
@@ -571,7 +572,7 @@
     st.uOrigin = "ALL"; st.uGrade = "all";
     fill($("[name=u-origin]"), ORIGINS, "ALL"); fill($("[name=u-grade]"), GRADE_SETS, "all");
     on("u-origin", function (v) { st.uOrigin = v; buyers(); }); on("u-grade", function (v) { st.uGrade = v; buyers(); });
-    on("u-buyer", function (v) { st.uBuyer = +v; var per = P(); loadBuyers(per.y).then(function (d) { profile(d, per.y, per.series.map(function (pr) { return pr[1]; }).filter(function (s) { return d.dates[s]; }), per.list.map(function (pr) { return pr[1]; })); }); });
+    on("u-buyer", function (v) { st.uBuyer = +v; var per = P(); loadBuyers(per.y).then(function (d) { profile(d, per.y, per.series.filter(function (pr) { return pr[0] === per.y; }).map(function (pr) { return pr[1]; }).filter(function (s) { return d.dates[s]; }), per.list.filter(function (pr) { return pr[0] === per.y; }).map(function (pr) { return pr[1]; })); }); });
     document.querySelectorAll("#price-moves [data-gset]").forEach(function (b) { b.addEventListener("click", function () { st.gSet = b.dataset.gset; moves(); }); });
     var cp = $("#market-notes .copy-notes");
     if (cp) cp.addEventListener("click", function () {
