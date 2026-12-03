@@ -1,5 +1,5 @@
 diff --git a/assets/detailed-more.js b/assets/detailed-more.js
-index bbe0b27..121b590 100644
+index bbe0b27..01bbdd1 100644
 --- a/assets/detailed-more.js
 +++ b/assets/detailed-more.js
 @@ -1,10 +1,12 @@
@@ -461,7 +461,7 @@ index bbe0b27..121b590 100644
 +    else if (per.mode === "last") when = "Over the " + per.label.charAt(0).toLowerCase() + per.label.slice(1);
 +    else if (per.mode === "year") when = "In " + per.y + (per.y === years[years.length - 1] ? " so far" : "") + " (sales " + first[1] + " to " + per.last + ")";
 +    else when = "Over sales " + first[1] + " to " + per.last + " of " + per.y;
-+    var vs = cmp ? (per.mode === "month" ? " in " : " on ") + cmp.label : "";
++    var vs = cmp ? (per.mode === "month" || per.mode === "last" ? " in " : " on ") + cmp.label : "";
 +    var out = [];
 +    var all = aggP(per.list, "ALL", ALLT), allC = cmp ? aggP(cmp.list, "ALL", ALLT) : null;
 +    if (!all) { el.innerHTML = '<p class="chart-note">No figures for this period.</p>'; return; }
@@ -1130,10 +1130,10 @@ index 4c63338..7f3a784 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..5d8958f 100644
+index 0742692..259cab0 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -590,3 +590,111 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -590,3 +590,116 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
@@ -1177,7 +1177,12 @@ index 0742692..5d8958f 100644
 +.detail-bar select[name=p-sale], .detail-bar select[name=p-from], .detail-bar select[name=p-to] { max-width:150px; }
 +.detail-bar .chip { height:36px; padding:0 11px; font-size:13.5px; }
 +.detail-bar .bar-pdf { margin-left:auto; }
-+.detail-bar .quick .chip { padding:0 9px; }
++.detail-bar .quick .chip { padding:0 8px; }
++.detail-bar { gap:8px 10px; }
++.detail-bar select[name=p-mode] { max-width:128px; } .detail-bar select[name=tea] { max-width:124px; } .detail-bar select[name=p-year] { max-width:86px; }
++.detail-bar select[name=p-sale], .detail-bar select[name=p-from], .detail-bar select[name=p-to] { max-width:132px; }
++.copy-notes { height:32px; padding:0 12px; border:1px solid var(--line-strong); background:var(--paper); font:600 13px var(--sans); color:var(--ink); cursor:pointer; }
++.copy-notes:hover { background:#173E32; color:#F4F0E6; }
 +.detail-bar .period-now { font-size:13px; margin-top:2px; }
 +@media (max-width: 899px) {
 +  .report-shell { grid-template-columns:minmax(0, 1fr); gap:10px; }
@@ -1246,7 +1251,7 @@ index 0742692..5d8958f 100644
 +  body > div[style*="B98B4B"] { display:none !important; }
 +}
 diff --git a/auctions-detailed.html b/auctions-detailed.html
-index 78ffaca..8434b5e 100644
+index 78ffaca..ef62231 100644
 --- a/auctions-detailed.html
 +++ b/auctions-detailed.html
 @@ -1,7 +1,7 @@
@@ -1269,7 +1274,7 @@ index 78ffaca..8434b5e 100644
 -    <div class="dash-field"><span>Tea</span><div class="chips"><button type="button" class="chip" data-tea="all">All teas</button><button type="button" class="chip" data-tea="ctc">CTC</button><button type="button" class="chip" data-tea="P">Primary CTC</button><button type="button" class="chip" data-tea="S">Secondary CTC</button><button type="button" class="chip" data-tea="O">Orthodox</button></div></div>
 -    <div class="dash-field"><span>Prices in</span><div class="chips"><button type="button" class="chip" data-unit="usd">US$ per kg</button><button type="button" class="chip" data-unit="usc">US cents</button></div></div>
 +  <div class="detail-period" id="detail-period">
-+    <div class="dash-field quick"><span>Quick</span><div class="chips"><button type="button" class="chip" data-quick="latest">Latest sale</button><button type="button" class="chip" data-quick="4">Last 4</button><button type="button" class="chip" data-quick="13">Last 13</button></div></div>
++    <div class="dash-field quick"><span>Quick</span><div class="chips"><button type="button" class="chip" data-quick="latest">Latest</button><button type="button" class="chip" data-quick="4">Last 4</button><button type="button" class="chip" data-quick="13">Last 13</button></div></div>
 +    <label class="dash-field"><span>Period</span><select name="p-mode"><option value="sale">Sale (week)</option><option value="month">Month</option><option value="year">Year</option><option value="range">Sale to sale</option><option value="last">Recent sales</option></select></label>
 +    <label class="dash-field" data-for="sale month year range"><span>Year</span><select name="p-year"></select></label>
 +    <label class="dash-field" data-for="sale"><span>Sale</span><select name="p-sale"></select></label>
