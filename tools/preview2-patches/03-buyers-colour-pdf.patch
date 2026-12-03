@@ -569,10 +569,10 @@ index bbe0b27..faa9b7a 100644
  })();
 diff --git a/assets/detailed-nav.js b/assets/detailed-nav.js
 new file mode 100644
-index 0000000..179e7e2
+index 0000000..ad34139
 --- /dev/null
 +++ b/assets/detailed-nav.js
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,64 @@
 +/* Detailed auction report: side menu. One section shows at a time (or all of them); the period bar stays on top.
 +   The menu is built from the page's .detail-sec sections, grouped as below. Hidden sections (no data) are left out. */
 +(function () {
@@ -582,23 +582,28 @@ index 0000000..179e7e2
 +    ["Prices", ["price-bands", "detailed", "price-range", "shilling"]], ["Who buys", ["buyers"]]];
 +  var NAMES = { "market-notes": "Market notes", "by-origin": "Sale by origin", "price-moves": "Price moves", "year-on-year": "This year vs last", "year-to-date": "Year to date",
 +    "primary-secondary": "Primary and secondary", absorption: "Absorption", "price-bands": "Price bands", detailed: "Grade prices", "price-range": "Lowest and highest", shilling: "Shilling", buyers: "Buyers" };
++  var I = function (d) { return '<svg class="rn-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="' + d + '"/></svg>'; };
++  var ICONS = { "market-notes": "M4 4h12M4 8h12M4 12h8M4 16h10", "by-origin": "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M3 10h14M10 3c-3 4-3 10 0 14M10 3c3 4 3 10 0 14",
++    "price-moves": "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z", "year-on-year": "M3 16l4-5 4 3 6-8M3 3v14h14", "year-to-date": "M3 5h14v12H3zM3 9h14M7 3v4M13 3v4",
++    "primary-secondary": "M10 3l7 4-7 4-7-4zM3 11l7 4 7-4", absorption: "M4 15a7 7 0 1 1 12 0M10 15l3-5", "price-bands": "M4 17V9M8 17V5M12 17v-6M16 17V7",
++    detailed: "M3 4h14v12H3zM3 8h14M3 12h14M8 4v12", "price-range": "M3 10h14M6 7v6M14 7v6", shilling: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M8 7h4M8 10h4M10 7v6",
++    buyers: "M7 9a3 3 0 1 0 0-6a3 3 0 1 0 0 6M2 17c0-3 2-5 5-5s5 2 5 5M13 9a2.5 2.5 0 1 0 0-5M14 12c2 0 4 2 4 5", all: "M3 4h14M3 8h14M3 12h14M3 16h14" };
 +  var secs = {}; document.querySelectorAll(".detail-sec").forEach(function (s) { secs[s.id] = s; });
 +  var order = [], current = null, all = false;
 +  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
 +  function avail(id) { return secs[id] && !secs[id].hidden; }
 +  function build() {
 +    order = [];
-+    var h = '<button type="button" class="rn-toggle" aria-expanded="false"><span class="rn-burger" aria-hidden="true"></span><span class="rn-now"></span></button><div class="rn-list">';
++    var h = '<div class="rn-list">';
 +    GROUPS.forEach(function (g) {
 +      var items = g[1].filter(avail);
 +      if (!items.length) return;
 +      h += '<p class="rn-group">' + esc(g[0]) + "</p><ul>";
-+      items.forEach(function (id) { order.push(id); h += '<li><a href="#' + id + '" data-sec="' + id + '">' + esc(NAMES[id] || id) + "</a></li>"; });
++      items.forEach(function (id) { order.push(id); h += '<li><a href="#' + id + '" data-sec="' + id + '">' + I(ICONS[id]) + "<span>" + esc(NAMES[id] || id) + "</span></a></li>"; });
 +      h += "</ul>";
 +    });
-+    h += '<p class="rn-group">View</p><ul><li><a href="#all" data-sec="all">All sections on one page</a></li></ul></div>';
++    h += '<ul class="rn-foot"><li><a href="#all" data-sec="all">' + I(ICONS.all) + "<span>Show all sections</span></a></li></ul></div>";
 +    nav.innerHTML = h;
-+    nav.querySelector(".rn-toggle").addEventListener("click", function () { var o = nav.classList.toggle("open"); this.setAttribute("aria-expanded", o); });
 +    nav.querySelectorAll("[data-sec]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); show(a.dataset.sec, true); }); });
 +  }
 +  function show(id, user) {
@@ -608,8 +613,9 @@ index 0000000..179e7e2
 +    Object.keys(secs).forEach(function (k) { secs[k].classList.toggle("is-off", !all && k !== current); });
 +    main.classList.toggle("show-all", all);
 +    nav.querySelectorAll("[data-sec]").forEach(function (a) { a.classList.toggle("on", a.dataset.sec === (all ? "all" : current)); a.setAttribute("aria-current", a.classList.contains("on") ? "page" : "false"); });
-+    nav.querySelector(".rn-now").textContent = all ? "All sections" : NAMES[current];
-+    nav.classList.remove("open"); nav.querySelector(".rn-toggle").setAttribute("aria-expanded", "false");
++    var on = nav.querySelector("a.on");
++    if (on && nav.scrollWidth > nav.clientWidth) { var l = nav.querySelector(".rn-list"); l.scrollLeft = on.offsetLeft - 16; }
++    if (!all) { secs[current].classList.remove("rn-in"); void secs[current].offsetWidth; secs[current].classList.add("rn-in"); }
 +    document.querySelectorAll(".rn-pager").forEach(function (p) { p.remove(); });
 +    if (!all) {
 +      var i = order.indexOf(current), prev = order[i - 1], next = order[i + 1], pg = document.createElement("div");
@@ -632,7 +638,7 @@ index 0000000..179e7e2
 +  window.addEventListener("afterprint", function () { main.classList.remove("printing"); });
 +})();
 diff --git a/assets/detailed.js b/assets/detailed.js
-index 6bb1484..7566fad 100644
+index 6bb1484..6febf77 100644
 --- a/assets/detailed.js
 +++ b/assets/detailed.js
 @@ -1,6 +1,9 @@
@@ -728,7 +734,7 @@ index 6bb1484..7566fad 100644
 +    return out;
 +  }
 +  function periodControls() {
-+    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === PS.mode); });
++    $("[name=p-mode]").value = PS.mode;
 +    document.querySelectorAll("#detail-period [data-for]").forEach(function (f) { f.hidden = f.dataset.for.split(" ").indexOf(PS.mode) < 0; });
 +    var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, "Sale " + x.sale + " · " + day(x.date)]; });
 +    fill($("[name=p-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), PS.y);
@@ -837,7 +843,7 @@ index 6bb1484..7566fad 100644
        '</span></div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + " against " + ly + ', sale by sale">' + svg + '</svg><div class="dash-tip" hidden></div>';
      var el = fig.querySelector("svg"), tip = fig.querySelector(".dash-tip"), cross = el.querySelector(".dash-cross"), hit = el.querySelector(".hit");
      hit.addEventListener("pointermove", function (e) {
-@@ -164,86 +243,20 @@
+@@ -164,97 +243,31 @@
        var i = Math.max(0, Math.min(pts.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, pts.length - 1))))), p = pts[i];
        cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
        tip.innerHTML = '<div class="dash-tip-h">Sale ' + p.s + "</div>" +
@@ -927,15 +933,20 @@ index 6bb1484..7566fad 100644
      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
    }
    window.CWDdownload = function (key, c) { csv[key] = c; download(key); };
-@@ -252,7 +265,7 @@
-     document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
+ 
+   function bar() {
+-    document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
++    $("[name=tea]").value = S.tea;
      document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.unit === S.unit); });
    }
 -  function all() { bar(); byOrigin(); yoy(); build(); }
 +  function all() { bar(); byOrigin(); yoy(); }
  
-   document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.addEventListener("click", function () { S.tea = b.dataset.tea; all(); document.dispatchEvent(new Event("cwd:change")); }); });
+-  document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.addEventListener("click", function () { S.tea = b.dataset.tea; all(); document.dispatchEvent(new Event("cwd:change")); }); });
++  $("[name=tea]").addEventListener("change", function (e) { S.tea = e.target.value; all(); document.dispatchEvent(new Event("cwd:change")); });
    document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.addEventListener("click", function () { S.unit = b.dataset.unit; all(); document.dispatchEvent(new Event("cwd:change")); }); });
+   document.querySelectorAll("[data-dl]").forEach(function (b) { if (b.dataset.dl !== "grades") b.addEventListener("click", function () { download(b.dataset.dl); }); });
+   bar();
 @@ -269,20 +282,29 @@
      years = Object.keys(sales).sort();
      Object.keys(sales).forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
@@ -954,15 +965,14 @@ index 6bb1484..7566fad 100644
      $("[name=y-fig]").addEventListener("change", function (e) { st.yFig = e.target.value; yoy(); });
 -    ["rows", "from", "to", "cols", "fig", "show"].forEach(function (k) {
 -      $("[name=b-" + k + "]").addEventListener("change", function (e) { st["b" + k[0].toUpperCase() + k.slice(1)] = e.target.value; build(); });
--    });
-+    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.addEventListener("click", function () {
-+      if (PS.mode === b.dataset.mode) return;
-+      var P = S.period; PS.mode = b.dataset.mode;
++    $("[name=p-mode]").addEventListener("change", function (e) {
++      if (PS.mode === e.target.value) return;
++      var P = S.period; PS.mode = e.target.value;
 +      if (PS.mode === "sale") PS.sale = P.last;
 +      if (PS.mode === "month") { var x = sales[PS.y].find(function (x) { return x.sale === P.last; }); PS.month = x ? x.date.slice(0, 7) : null; }
 +      if (PS.mode === "range") { PS.to = P.last; PS.from = P.list[0][1] === P.last ? null : P.list[0][1]; }
 +      setPeriod();
-+    }); });
+     });
 +    var on = function (name, fn) { $("[name=" + name + "]").addEventListener("change", function (e) { fn(e.target.value); setPeriod(); }); };
 +    on("p-year", function (v) { PS.y = v; PS.sale = PS.month = PS.from = PS.to = null; });
 +    on("p-sale", function (v) { PS.sale = +v; });
@@ -1092,10 +1102,10 @@ index 4c63338..7f3a784 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..c383308 100644
+index 0742692..37d45d7 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -590,3 +590,78 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -590,3 +590,112 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
@@ -1104,19 +1114,53 @@ index 0742692..c383308 100644
 +.dash-pies.one { grid-template-columns:1fr; margin:24px 0 8px; }
 +.detail-period { display:contents; }
 +/* detailed report: side menu */
-+.report-shell { display:grid; grid-template-columns:230px minmax(0, 1fr); gap:clamp(20px, 3vw, 36px); align-items:start; margin-top:22px; }
-+.report-nav { position:sticky; top:12px; background:#173E32; color:#F4F0E6; border-radius:14px; padding:18px 12px; font:500 14px/1.3 var(--sans); max-height:calc(100vh - 24px); overflow:auto; }
-+.report-nav .rn-toggle { display:none; }
-+.report-nav .rn-group { margin:14px 10px 6px; font:600 10.5px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#B98B4B; }
-+.report-nav .rn-group:first-child { margin-top:2px; }
++.report-shell { display:grid; grid-template-columns:208px minmax(0, 1fr); gap:clamp(20px, 3vw, 32px); align-items:start; margin-top:22px; }
++.report-nav { position:sticky; top:12px; background:#173E32; color:#F4F0E6; border-radius:12px; padding:10px 8px 8px; font:500 14px/1.25 var(--sans); max-height:calc(100vh - 24px); overflow:auto; }
++.report-nav .rn-group { margin:12px 10px 4px; font:600 10px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:#B98B4B; }
++.report-nav .rn-group:first-child { margin-top:6px; }
 +.report-nav ul { list-style:none; margin:0; padding:0; }
-+.report-nav a { display:block; padding:9px 12px; border-radius:9px; color:#F4F0E6; text-decoration:none; }
-+.report-nav a:hover { background:rgba(244,240,230,.1); }
-+.report-nav a.on { background:#B98B4B; color:#173E32; font-weight:700; }
++.report-nav a { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; color:rgba(244,240,230,.86); text-decoration:none; transition:background .15s, color .15s; }
++.report-nav a:hover { background:rgba(244,240,230,.08); color:#fff; }
++.report-nav a.on { background:#F4F0E6; color:#173E32; font-weight:700; }
++.report-nav a.on .rn-ic { stroke:#B98B4B; }
++.rn-ic { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
++.report-nav .rn-foot { margin-top:10px; padding-top:8px; border-top:1px solid rgba(244,240,230,.15); }
 +.report-main { min-width:0; }
 +.report-main .detail-bar { margin-top:0; }
 +.report-main .detail-sec.is-off { display:none; }
-+.report-main:not(.show-all) .detail-sec { margin-top:18px; }
++.report-main:not(.show-all) .detail-sec { margin-top:22px; }
++.report-main:not(.show-all) .detail-sec > h2.label { font:400 30px/1.15 var(--display); letter-spacing:0; text-transform:none; color:var(--accent); border-top:0; padding-top:0; }
++.detail-sec.rn-in { animation:rn-in .22s ease-out; }
++@keyframes rn-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
++@media (prefers-reduced-motion: reduce) { .detail-sec.rn-in { animation:none; } }
++/* top bar on one row */
++.detail-bar { flex-wrap:wrap; gap:8px 12px; align-items:flex-end; padding:10px 14px; }
++.detail-bar .dash-field { gap:4px; }
++.detail-bar .dash-field select { height:36px; min-width:0; padding:0 26px 0 10px; font-size:14px; background-position:right 9px center; }
++.detail-bar select[name=p-sale], .detail-bar select[name=p-from], .detail-bar select[name=p-to] { max-width:150px; }
++.detail-bar .chip { height:36px; padding:0 11px; font-size:13.5px; }
++.detail-bar .bar-pdf { margin-left:auto; }
++.detail-bar .period-now { font-size:13px; margin-top:2px; }
++@media (max-width: 899px) {
++  .report-shell { grid-template-columns:1fr; gap:10px; }
++  .report-nav { position:sticky; top:0; z-index:6; border-radius:0; margin:0 -16px; padding:0; max-height:none; overflow:visible; }
++  .report-nav .rn-list { display:flex; gap:4px; overflow-x:auto; padding:8px 12px; scrollbar-width:none; }
++  .report-nav .rn-list::-webkit-scrollbar { display:none; }
++  .report-nav .rn-group { display:none; }
++  .report-nav ul { display:contents; }
++  .report-nav .rn-foot { margin:0; padding:0; border:0; }
++  .report-nav a { white-space:nowrap; padding:7px 12px; border-radius:999px; font-size:13.5px; }
++  .report-main .detail-bar { position:static; }
++}
++@media (max-width: 699px) {
++  .detail-bar { display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; padding:10px 12px; }
++  .detail-bar .detail-period { display:contents; }
++  .detail-bar .dash-field { flex:none; }
++  .detail-bar .dash-field select { width:100%; max-width:none !important; }
++  .detail-bar .bar-pdf { margin-left:0; }
++  .detail-bar .period-now { grid-column:1 / -1; }
++  .report-main:not(.show-all) .detail-sec > h2.label { font-size:24px; }
++}
 +.rn-pager { display:flex; justify-content:space-between; gap:12px; margin-top:28px; padding-top:14px; border-top:1px solid var(--hair); font:600 14px var(--sans); }
 +.rn-pager a { color:var(--accent); text-decoration:none; }
 +.rn-pager a:hover { text-decoration:underline; }
@@ -1175,7 +1219,7 @@ index 0742692..c383308 100644
 +  body > div[style*="B98B4B"] { display:none !important; }
 +}
 diff --git a/auctions-detailed.html b/auctions-detailed.html
-index 78ffaca..79fc1c3 100644
+index 78ffaca..ed73b28 100644
 --- a/auctions-detailed.html
 +++ b/auctions-detailed.html
 @@ -1,7 +1,7 @@
@@ -1195,17 +1239,19 @@ index 78ffaca..79fc1c3 100644
 +  <nav class="report-nav" id="report-nav" aria-label="Report sections"></nav>
 +  <div class="report-main">
    <div class="dash detail-bar" id="detail-bar">
+-    <div class="dash-field"><span>Tea</span><div class="chips"><button type="button" class="chip" data-tea="all">All teas</button><button type="button" class="chip" data-tea="ctc">CTC</button><button type="button" class="chip" data-tea="P">Primary CTC</button><button type="button" class="chip" data-tea="S">Secondary CTC</button><button type="button" class="chip" data-tea="O">Orthodox</button></div></div>
+-    <div class="dash-field"><span>Prices in</span><div class="chips"><button type="button" class="chip" data-unit="usd">US$ per kg</button><button type="button" class="chip" data-unit="usc">US cents</button></div></div>
 +  <div class="detail-period" id="detail-period">
-+    <div class="dash-field"><span>Period</span><div class="chips"><button type="button" class="chip" data-mode="sale">Sale (week)</button><button type="button" class="chip" data-mode="month">Month</button><button type="button" class="chip" data-mode="year">Year</button><button type="button" class="chip" data-mode="range">From sale to sale</button></div></div>
++    <label class="dash-field"><span>Period</span><select name="p-mode"><option value="sale">Sale (week)</option><option value="month">Month</option><option value="year">Year</option><option value="range">Sale to sale</option></select></label>
 +    <label class="dash-field"><span>Year</span><select name="p-year"></select></label>
 +    <label class="dash-field" data-for="sale"><span>Sale</span><select name="p-sale"></select></label>
 +    <label class="dash-field" data-for="month" hidden><span>Month</span><select name="p-month"></select></label>
 +    <label class="dash-field" data-for="range" hidden><span>From</span><select name="p-from"></select></label>
 +    <label class="dash-field" data-for="range" hidden><span>To</span><select name="p-to"></select></label>
 +  </div>
-     <div class="dash-field"><span>Tea</span><div class="chips"><button type="button" class="chip" data-tea="all">All teas</button><button type="button" class="chip" data-tea="ctc">CTC</button><button type="button" class="chip" data-tea="P">Primary CTC</button><button type="button" class="chip" data-tea="S">Secondary CTC</button><button type="button" class="chip" data-tea="O">Orthodox</button></div></div>
-     <div class="dash-field"><span>Prices in</span><div class="chips"><button type="button" class="chip" data-unit="usd">US$ per kg</button><button type="button" class="chip" data-unit="usc">US cents</button></div></div>
-+    <div class="dash-field"><span>Report</span><div class="chips"><button type="button" class="chip pdf-btn" id="report-pdf">Download as PDF</button></div></div>
++    <label class="dash-field"><span>Tea</span><select name="tea"><option value="all">All teas</option><option value="ctc">CTC</option><option value="P">Primary CTC</option><option value="S">Secondary CTC</option><option value="O">Orthodox</option></select></label>
++    <div class="dash-field"><span>Prices</span><div class="chips"><button type="button" class="chip" data-unit="usd" title="US dollars per kg">US$</button><button type="button" class="chip" data-unit="usc" title="US cents per kg">US¢</button></div></div>
++    <div class="dash-field bar-pdf"><span>Report</span><button type="button" class="chip pdf-btn" id="report-pdf" title="Download the report as a PDF">PDF ↓</button></div>
 +    <p class="period-now"></p>
    </div>
    <div id="detail" data-src="{{ '/assets/data/origin-sales.json' | relative_url }}?v={{ site.time | date: '%s' }}">
