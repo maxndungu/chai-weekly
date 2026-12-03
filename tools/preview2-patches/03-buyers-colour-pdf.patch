@@ -1,5 +1,5 @@
 diff --git a/assets/detailed-more.js b/assets/detailed-more.js
-index bbe0b27..faa9b7a 100644
+index bbe0b27..f23bbf4 100644
 --- a/assets/detailed-more.js
 +++ b/assets/detailed-more.js
 @@ -1,10 +1,12 @@
@@ -90,7 +90,7 @@ index bbe0b27..faa9b7a 100644
 -    var tot = line(ys, yss), totLy = line(sum(prev.map(function (x) { return agg(ly, x.sale, o, ["P"]); })), sum(prev.map(function (x) { return agg(ly, x.sale, o, ["S"]); })));
 -    var h = '<table class="data-table detail-table"><caption>' + esc(NAME[o]) + ", " + y + ': primary and secondary CTC grades</caption><thead><tr><th>Sale</th><th class="num">Primary</th><th class="num">Secondary</th>' +
 +    var tot = line(aggP(per.list, o, ["P"]), aggP(per.list, o, ["S"])), totC = cmp ? line(aggP(cmp.list, o, ["P"]), aggP(cmp.list, o, ["S"])) : {};
-+    var totLabel = per.single ? "Sale " + per.last : per.mode === "month" ? per.label.replace(/ \d{4}$/, "") : "Sales " + per.list[0][1] + " to " + per.last;
++    var totLabel = per.single ? "Sale " + per.last : per.mode === "month" ? per.label.replace(/ \d{4}$/, "") : per.mode === "last" ? "Last " + per.n + " sales" : "Sales " + per.list[0][1] + " to " + per.last;
 +    var h = '<table class="data-table detail-table"><caption>' + esc(NAME[o]) + ", " + esc(per.label) + ': primary and secondary CTC grades</caption><thead><tr><th>Sale</th><th class="num">Primary</th><th class="num">Secondary</th>' +
        '<th class="num">Secondary<br>vs primary</th><th class="num">Secondary<br>share of kg</th></tr></thead><tbody>';
 -    h += '<tr class="total"><th scope="row">Sales 1 to ' + n + '</th><td class="num">' + price(tot.p) + change(tot.p, totLy.p, "price") + '</td><td class="num">' + price(tot.s) + change(tot.s, totLy.s, "price") +
@@ -329,7 +329,7 @@ index bbe0b27..faa9b7a 100644
      var cur = byYear[y] || [], ly = byYear[String(+y - 1)] || [];
      var at = function (list, d) { var md = d.slice(5); var best = null; list.forEach(function (r) { if (r[0].slice(5) <= md) best = r; }); return best; };
      var last = fx[fx.length - 1], ago = at(ly.length ? ly : [], last[0]);
-@@ -314,14 +352,198 @@
+@@ -314,14 +352,199 @@
        (ago ? '; a year earlier KES ' + ago[1].toFixed(2) + "." : ".") + "</p>";
      var labels = cur.map(function (r) { return { short: day(r[0]).replace(/^\d+ /, ""), long: day(r[0]) + " " + y }; });
      var prevV = cur.map(function (r) { var p = at(ly, r[0]); return p ? p[1] : null; });
@@ -365,11 +365,11 @@ index bbe0b27..faa9b7a 100644
 +    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.kg - a.kg; });
 +  }
 +  function buyers() {
-+    var per = P(), y = per.y, pick = per.list.map(function (pr) { return pr[1]; });
++    var per = P(), y = per.y, pick = per.list.filter(function (pr) { return pr[0] === y; }).map(function (pr) { return pr[1]; });
 +    loadBuyers(y).then(function (d) {
 +      var box = $(".u-table");
 +      if (!d) { box.innerHTML = '<p class="chart-note">No buyer records for ' + y + ".</p>"; return; }
-+      var sales = per.series.map(function (pr) { return pr[1]; }).filter(function (s) { return d.dates[s]; });
++      var sales = per.series.filter(function (pr) { return pr[0] === y; }).map(function (pr) { return pr[1]; }).filter(function (s) { return d.dates[s]; });
 +      var many = pick.length > 1;
 +      var list = buyerRows(d, pick, st.uOrigin, st.uGrade), tot = list.reduce(function (a, b) { return { kg: a.kg + b.kg, val: a.val + b.val }; }, { kg: 0, val: 0 });
 +      var mkt = tot.kg ? tot.val / tot.kg : null, what = per.label + ", " + NAME[st.uOrigin] + ", " + GRADE_SETS.find(function (g) { return g[0] === st.uGrade; })[1];
@@ -458,16 +458,17 @@ index bbe0b27..faa9b7a 100644
 +    var first = per.list[0], when;
 +    if (per.single) when = "At sale " + per.last + " on " + day(dateOfPair(first)) + " " + per.y;
 +    else if (per.mode === "month") when = "In " + per.label + " (sales " + first[1] + " to " + per.last + ")";
++    else if (per.mode === "last") when = "Over the " + per.label.charAt(0).toLowerCase() + per.label.slice(1);
 +    else if (per.mode === "year") when = "In " + per.y + (per.y === years[years.length - 1] ? " so far" : "") + " (sales " + first[1] + " to " + per.last + ")";
 +    else when = "Over sales " + first[1] + " to " + per.last + " of " + per.y;
-+    var vs = cmp ? (per.mode === "month" ? " in " : " on ") + cmp.label : "";
++    var vs = cmp ? (per.mode === "month" || per.mode === "last" ? " in " : " on ") + cmp.label : "", vsP = cmp ? (per.mode === "month" ? " on " : " on ") + cmp.label : "";
 +    var out = [];
 +    var all = aggP(per.list, "ALL", ALLT), allC = cmp ? aggP(cmp.list, "ALL", ALLT) : null;
 +    if (!all) { el.innerHTML = '<p class="chart-note">No figures for this period.</p>'; return; }
 +    var ab = abs(all), abC = abs(allC), dAb = ab != null && abC != null ? Math.round(ab - abC) : null;
 +    out.push(when + ", " + mkg(all.sold) + " of tea sold out of " + mkg(all.off) + " offered, so " + Math.round(ab) + "% of the tea on offer found a buyer" +
 +      (dAb == null ? "" : dAb === 0 ? ", the same share as" + vs : ", " + Math.abs(dAb) + (Math.abs(dAb) === 1 ? " point " : " points ") + (dAb > 0 ? "more than" : "fewer than") + vs) +
-+      ". The average price was " + usd(avg(all)) + (allC ? (move(avg(all), avg(allC)) === "steady" ? ", unchanged" + vs : ", " + move(avg(all), avg(allC)) + vs) : "") + ".");
++      ". The average price was " + usd(avg(all)) + (allC ? (move(avg(all), avg(allC)) === "steady" ? ", unchanged" + vsP : ", " + move(avg(all), avg(allC)) + vsP) : "") + ".");
 +    var ke = aggP(per.list, "KE", ALLT), keC = cmp ? aggP(cmp.list, "KE", ALLT) : null;
 +    var groups = ["KE-E", "KE-W", "KE-ES", "KE-IN"].map(function (o) { var a = aggP(per.list, o, ALLT), b = cmp ? aggP(cmp.list, o, ALLT) : null; return { o: o, p: avg(a), d: avg(a) != null && avg(b) != null ? avg(a) - avg(b) : null, ab: abs(a), off: a ? a.off : 0 }; })
 +      .filter(function (g) { return g.p != null; });
@@ -515,7 +516,7 @@ index bbe0b27..faa9b7a 100644
 +        }
 +      }
 +      if (d) {
-+        var pick = per.list.map(function (pr) { return pr[1]; }), b = buyerRows(d, pick, "ALL", "all"), tot = b.reduce(function (a, x) { return a + x.kg; }, 0);
++        var pick = per.list.filter(function (pr) { return pr[0] === per.y; }).map(function (pr) { return pr[1]; }), b = buyerRows(d, pick, "ALL", "all"), tot = b.reduce(function (a, x) { return a + x.kg; }, 0);
 +        if (b.length && tot) extra.push("The largest buyer was " + d.buyers[b[0].i].replace(/\.$/, "") + ", with " + Math.round(b[0].kg / tot * 100) + "% of the kilos bought" +
 +          (b[1] ? ", followed by " + d.buyers[b[1].i].replace(/\.$/, "") + " with " + Math.round(b[1].kg / tot * 100) + "%" : "") + ".");
 +      }
@@ -531,7 +532,7 @@ index bbe0b27..faa9b7a 100644
    document.addEventListener("cwd:change", function () { if (years.length) all(); });
  
    Promise.all([
-@@ -339,22 +561,23 @@
+@@ -339,22 +562,23 @@
      fx = res[2].filter(function (r) { return r && r[1]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; });
      years = Object.keys(sales).sort();
      years.forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
@@ -557,7 +558,7 @@ index bbe0b27..faa9b7a 100644
 +    st.uOrigin = "ALL"; st.uGrade = "all";
 +    fill($("[name=u-origin]"), ORIGINS, "ALL"); fill($("[name=u-grade]"), GRADE_SETS, "all");
 +    on("u-origin", function (v) { st.uOrigin = v; buyers(); }); on("u-grade", function (v) { st.uGrade = v; buyers(); });
-+    on("u-buyer", function (v) { st.uBuyer = +v; var per = P(); loadBuyers(per.y).then(function (d) { profile(d, per.y, per.series.map(function (pr) { return pr[1]; }).filter(function (s) { return d.dates[s]; }), per.list.map(function (pr) { return pr[1]; })); }); });
++    on("u-buyer", function (v) { st.uBuyer = +v; var per = P(); loadBuyers(per.y).then(function (d) { profile(d, per.y, per.series.filter(function (pr) { return pr[0] === per.y; }).map(function (pr) { return pr[1]; }).filter(function (s) { return d.dates[s]; }), per.list.filter(function (pr) { return pr[0] === per.y; }).map(function (pr) { return pr[1]; })); }); });
 +    document.querySelectorAll("#price-moves [data-gset]").forEach(function (b) { b.addEventListener("click", function () { st.gSet = b.dataset.gset; moves(); }); });
 +    var cp = $("#market-notes .copy-notes");
 +    if (cp) cp.addEventListener("click", function () {
@@ -569,10 +570,10 @@ index bbe0b27..faa9b7a 100644
  })();
 diff --git a/assets/detailed-nav.js b/assets/detailed-nav.js
 new file mode 100644
-index 0000000..179e7e2
+index 0000000..38860bd
 --- /dev/null
 +++ b/assets/detailed-nav.js
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,65 @@
 +/* Detailed auction report: side menu. One section shows at a time (or all of them); the period bar stays on top.
 +   The menu is built from the page's .detail-sec sections, grouped as below. Hidden sections (no data) are left out. */
 +(function () {
@@ -582,23 +583,28 @@ index 0000000..179e7e2
 +    ["Prices", ["price-bands", "detailed", "price-range", "shilling"]], ["Who buys", ["buyers"]]];
 +  var NAMES = { "market-notes": "Market notes", "by-origin": "Sale by origin", "price-moves": "Price moves", "year-on-year": "This year vs last", "year-to-date": "Year to date",
 +    "primary-secondary": "Primary and secondary", absorption: "Absorption", "price-bands": "Price bands", detailed: "Grade prices", "price-range": "Lowest and highest", shilling: "Shilling", buyers: "Buyers" };
++  var I = function (d) { return '<svg class="rn-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="' + d + '"/></svg>'; };
++  var ICONS = { "market-notes": "M4 4h12M4 8h12M4 12h8M4 16h10", "by-origin": "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M3 10h14M10 3c-3 4-3 10 0 14M10 3c3 4 3 10 0 14",
++    "price-moves": "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z", "year-on-year": "M3 16l4-5 4 3 6-8M3 3v14h14", "year-to-date": "M3 5h14v12H3zM3 9h14M7 3v4M13 3v4",
++    "primary-secondary": "M10 3l7 4-7 4-7-4zM3 11l7 4 7-4", absorption: "M4 15a7 7 0 1 1 12 0M10 15l3-5", "price-bands": "M4 17V9M8 17V5M12 17v-6M16 17V7",
++    detailed: "M3 4h14v12H3zM3 8h14M3 12h14M8 4v12", "price-range": "M3 10h14M6 7v6M14 7v6", shilling: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M8 7h4M8 10h4M10 7v6",
++    buyers: "M7 9a3 3 0 1 0 0-6a3 3 0 1 0 0 6M2 17c0-3 2-5 5-5s5 2 5 5M13 9a2.5 2.5 0 1 0 0-5M14 12c2 0 4 2 4 5", all: "M3 4h14M3 8h14M3 12h14M3 16h14" };
 +  var secs = {}; document.querySelectorAll(".detail-sec").forEach(function (s) { secs[s.id] = s; });
 +  var order = [], current = null, all = false;
 +  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
 +  function avail(id) { return secs[id] && !secs[id].hidden; }
 +  function build() {
 +    order = [];
-+    var h = '<button type="button" class="rn-toggle" aria-expanded="false"><span class="rn-burger" aria-hidden="true"></span><span class="rn-now"></span></button><div class="rn-list">';
++    var h = '<div class="rn-list">';
 +    GROUPS.forEach(function (g) {
 +      var items = g[1].filter(avail);
 +      if (!items.length) return;
 +      h += '<p class="rn-group">' + esc(g[0]) + "</p><ul>";
-+      items.forEach(function (id) { order.push(id); h += '<li><a href="#' + id + '" data-sec="' + id + '">' + esc(NAMES[id] || id) + "</a></li>"; });
++      items.forEach(function (id) { order.push(id); h += '<li><a href="#' + id + '" data-sec="' + id + '">' + I(ICONS[id]) + "<span>" + esc(NAMES[id] || id) + "</span></a></li>"; });
 +      h += "</ul>";
 +    });
-+    h += '<p class="rn-group">View</p><ul><li><a href="#all" data-sec="all">All sections on one page</a></li></ul></div>';
++    h += '<ul class="rn-foot"><li><a href="#all" data-sec="all">' + I(ICONS.all) + "<span>Show all sections</span></a></li></ul></div>";
 +    nav.innerHTML = h;
-+    nav.querySelector(".rn-toggle").addEventListener("click", function () { var o = nav.classList.toggle("open"); this.setAttribute("aria-expanded", o); });
 +    nav.querySelectorAll("[data-sec]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); show(a.dataset.sec, true); }); });
 +  }
 +  function show(id, user) {
@@ -608,8 +614,9 @@ index 0000000..179e7e2
 +    Object.keys(secs).forEach(function (k) { secs[k].classList.toggle("is-off", !all && k !== current); });
 +    main.classList.toggle("show-all", all);
 +    nav.querySelectorAll("[data-sec]").forEach(function (a) { a.classList.toggle("on", a.dataset.sec === (all ? "all" : current)); a.setAttribute("aria-current", a.classList.contains("on") ? "page" : "false"); });
-+    nav.querySelector(".rn-now").textContent = all ? "All sections" : NAMES[current];
-+    nav.classList.remove("open"); nav.querySelector(".rn-toggle").setAttribute("aria-expanded", "false");
++    var on = nav.querySelector("a.on");
++    if (on && nav.scrollWidth > nav.clientWidth) { var l = nav.querySelector(".rn-list"); l.scrollLeft = on.offsetLeft - 16; }
++    if (!all) { secs[current].classList.remove("rn-in"); void secs[current].offsetWidth; secs[current].classList.add("rn-in"); }
 +    document.querySelectorAll(".rn-pager").forEach(function (p) { p.remove(); });
 +    if (!all) {
 +      var i = order.indexOf(current), prev = order[i - 1], next = order[i + 1], pg = document.createElement("div");
@@ -628,11 +635,12 @@ index 0000000..179e7e2
 +  show((location.hash || "").slice(1) || "market-notes");
 +  // the shilling section appears once it has data
 +  document.addEventListener("cwd:change", function () { setTimeout(function () { var n = Object.keys(secs).filter(avail).length; if (n !== order.length) { build(); show(all ? "all" : current); } }, 0); });
-+  window.addEventListener("beforeprint", function () { main.classList.add("printing"); });
++  window.addEventListener("beforeprint", function () { main.classList.add("printing"); document.querySelectorAll("details.how").forEach(function (d) { d.dataset.was = d.open ? "1" : ""; d.open = true; }); });
++  window.addEventListener("afterprint", function () { document.querySelectorAll("details.how").forEach(function (d) { d.open = d.dataset.was === "1"; }); });
 +  window.addEventListener("afterprint", function () { main.classList.remove("printing"); });
 +})();
 diff --git a/assets/detailed.js b/assets/detailed.js
-index 6bb1484..7566fad 100644
+index 6bb1484..8773097 100644
 --- a/assets/detailed.js
 +++ b/assets/detailed.js
 @@ -1,6 +1,9 @@
@@ -676,7 +684,7 @@ index 6bb1484..7566fad 100644
    function fig(a, f, all) {
      if (!a) return null;
      if (f === "price") return a.sold ? a.val / a.sold : null;
-@@ -75,18 +79,79 @@
+@@ -75,18 +79,98 @@
      return sales[py] ? [py, sales[py][sales[py].length - 1].sale] : null;
    }
  
@@ -688,6 +696,21 @@ index 6bb1484..7566fad 100644
 +    return l.length ? l : null;
 +  }
 +  function buildPeriod() {
++    if (PS.mode === "last") {
++      var every = [];
++      years.forEach(function (yy) { sales[yy].forEach(function (x) { every.push([yy, x.sale, x.date]); }); });
++      var n = PS.n, end = every.length, take = every.slice(Math.max(0, end - n), end), before = every.slice(Math.max(0, end - 2 * n), Math.max(0, end - n));
++      var o = { mode: "last", y: take[take.length - 1][0], n: n };
++      o.list = o.series = take.map(function (r) { return [r[0], r[1]]; });
++      var a = take[0], b = take[take.length - 1];
++      o.label = "Last " + n + " sales (" + (a[0] === b[0] ? a[1] + " to " + b[1] + ", " + b[0] : a[1] + " of " + a[0] + " to " + b[1] + " of " + b[0]) + ")";
++      o.cmp = before.length ? { list: before.map(function (r) { return [r[0], r[1]]; }), label: "the " + n + " sales before" } : null;
++      var ago = o.list.map(function (p) { var yy = String(+p[0] - 1); return sales[yy] && sales[yy].some(function (x) { return x.sale === p[1]; }) ? [yy, p[1]] : null; }).filter(Boolean);
++      o.ago = ago.length ? { list: ago, label: "the same sales a year earlier" } : null;
++      o.single = false; o.last = b[1];
++      PS.y = o.y;
++      return o;
++    }
 +    var y = PS.y, l = sales[y], out = { mode: PS.mode, y: y }, ly = String(+y - 1);
 +    if (PS.mode === "sale") {
 +      if (!l.some(function (x) { return x.sale === PS.sale; })) PS.sale = l[l.length - 1].sale;
@@ -728,9 +751,13 @@ index 6bb1484..7566fad 100644
 +    return out;
 +  }
 +  function periodControls() {
-+    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === PS.mode); });
++    $("[name=p-mode]").value = PS.mode === "last" ? "last" : PS.mode;
++    document.querySelectorAll("#detail-bar [data-quick]").forEach(function (b) {
++      var q = b.dataset.quick, on = q === "latest" ? PS.mode === "sale" && PS.y === years[years.length - 1] && PS.sale === sales[PS.y][sales[PS.y].length - 1].sale : PS.mode === "last" && String(PS.n) === q;
++      b.setAttribute("aria-pressed", on);
++    });
 +    document.querySelectorAll("#detail-period [data-for]").forEach(function (f) { f.hidden = f.dataset.for.split(" ").indexOf(PS.mode) < 0; });
-+    var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, "Sale " + x.sale + " · " + day(x.date)]; });
++    var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, x.sale + " · " + day(x.date)]; });
 +    fill($("[name=p-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), PS.y);
 +    fill($("[name=p-sale]"), opts, PS.sale);
 +    if (S.period.months) fill($("[name=p-month]"), S.period.months.slice().reverse().map(function (m) { return [m, MONTH_FULL[+m.slice(5) - 1]]; }), PS.month);
@@ -764,7 +791,7 @@ index 6bb1484..7566fad 100644
        var pr = fig(a, "price"), ab = fig(a, "abs"), cp = fig(c, "price");
        if (a) any = true;
        var cls = o[0] === "ALL" ? "grand" : o[0] === "KE" ? "total" : o[0].indexOf("KE-") === 0 ? "sub" : "";
-@@ -95,32 +160,46 @@
+@@ -95,32 +179,46 @@
          '</td><td class="num">' + price(cp) + change(pr, cp, "price", "small") + "</td></tr>";
        rows.push([o[1], a ? Math.round(a.off) : "", a ? Math.round(a.sold) : "", raw(ab, "abs"), raw(pr, "price"), rawChange(pr, fig(b, "price"), "price"), raw(cp, "price"), rawChange(pr, cp, "price")]);
      });
@@ -793,12 +820,12 @@ index 6bb1484..7566fad 100644
 -    var y = st.yYear, ly = String(+y - 1), o = st.yOrigin, f = st.yFig;
 -    var n = Math.max(sales[y].length ? sales[y][sales[y].length - 1].sale : 0, sales[ly] ? sales[ly][sales[ly].length - 1].sale : 0);
 +    var P = S.period, y = P.y, ly = String(+y - 1), o = st.yOrigin, f = st.yFig;
-+    var nums = P.series.map(function (p) { return p[1]; }), first = nums[0], n = nums[nums.length - 1];
++    var nums = P.series.filter(function (p) { return p[0] === y; }).map(function (p) { return p[1]; }), first = nums[0], n = nums[nums.length - 1];
 +    if (P.mode === "year" && sales[ly]) n = Math.max(n, sales[ly][sales[ly].length - 1].sale);
      var pts = [], rows = [["Sale", "Date " + y, y + " " + unitWord(f), ly + " " + unitWord(f), "Change"]];
 -    var lastThis = sales[y][sales[y].length - 1].sale;
 -    for (var s = 1; s <= n; s++) {
-+    var inP = P.list.map(function (p) { return p[1]; }), lastThis = P.last;
++    var inP = P.list.filter(function (p) { return p[0] === y; }).map(function (p) { return p[1]; }), lastThis = P.last;
 +    for (var s = first; s <= n; s++) {
 +      if (s <= nums[nums.length - 1] && nums.indexOf(s) < 0 && !(P.mode === "year")) continue;
        var a = sales[y].find(function (x) { return x.sale === s; }), b = sales[ly] && sales[ly].find(function (x) { return x.sale === s; });
@@ -825,7 +852,7 @@ index 6bb1484..7566fad 100644
      var shown = 0;
      pts.slice().reverse().forEach(function (p) {
        if (p.a == null && p.b == null) return;
-@@ -154,9 +233,9 @@
+@@ -154,9 +252,9 @@
        pts.forEach(function (p, i) { var v = p[key]; if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + " " + yy(v).toFixed(1); pen = true; });
        return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="2"' + (dash ? ' stroke-dasharray="5 4"' : "") + ' stroke-linejoin="round" stroke-linecap="round"/>';
      }
@@ -837,7 +864,7 @@ index 6bb1484..7566fad 100644
        '</span></div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + " against " + ly + ', sale by sale">' + svg + '</svg><div class="dash-tip" hidden></div>';
      var el = fig.querySelector("svg"), tip = fig.querySelector(".dash-tip"), cross = el.querySelector(".dash-cross"), hit = el.querySelector(".hit");
      hit.addEventListener("pointermove", function (e) {
-@@ -164,86 +243,20 @@
+@@ -164,97 +262,31 @@
        var i = Math.max(0, Math.min(pts.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, pts.length - 1))))), p = pts[i];
        cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
        tip.innerHTML = '<div class="dash-tip-h">Sale ' + p.s + "</div>" +
@@ -927,16 +954,21 @@ index 6bb1484..7566fad 100644
      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 0);
    }
    window.CWDdownload = function (key, c) { csv[key] = c; download(key); };
-@@ -252,7 +265,7 @@
-     document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
+ 
+   function bar() {
+-    document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
++    $("[name=tea]").value = S.tea;
      document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.unit === S.unit); });
    }
 -  function all() { bar(); byOrigin(); yoy(); build(); }
 +  function all() { bar(); byOrigin(); yoy(); }
  
-   document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.addEventListener("click", function () { S.tea = b.dataset.tea; all(); document.dispatchEvent(new Event("cwd:change")); }); });
+-  document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.addEventListener("click", function () { S.tea = b.dataset.tea; all(); document.dispatchEvent(new Event("cwd:change")); }); });
++  $("[name=tea]").addEventListener("change", function (e) { S.tea = e.target.value; all(); document.dispatchEvent(new Event("cwd:change")); });
    document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.addEventListener("click", function () { S.unit = b.dataset.unit; all(); document.dispatchEvent(new Event("cwd:change")); }); });
-@@ -269,20 +282,29 @@
+   document.querySelectorAll("[data-dl]").forEach(function (b) { if (b.dataset.dl !== "grades") b.addEventListener("click", function () { download(b.dataset.dl); }); });
+   bar();
+@@ -269,20 +301,36 @@
      years = Object.keys(sales).sort();
      Object.keys(sales).forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
      var last = years[years.length - 1];
@@ -954,15 +986,21 @@ index 6bb1484..7566fad 100644
      $("[name=y-fig]").addEventListener("change", function (e) { st.yFig = e.target.value; yoy(); });
 -    ["rows", "from", "to", "cols", "fig", "show"].forEach(function (k) {
 -      $("[name=b-" + k + "]").addEventListener("change", function (e) { st["b" + k[0].toUpperCase() + k.slice(1)] = e.target.value; build(); });
--    });
-+    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.addEventListener("click", function () {
-+      if (PS.mode === b.dataset.mode) return;
-+      var P = S.period; PS.mode = b.dataset.mode;
++    document.querySelectorAll("#detail-bar [data-quick]").forEach(function (b) { b.addEventListener("click", function () {
++      var q = b.dataset.quick;
++      if (q === "latest") { PS.mode = "sale"; PS.y = years[years.length - 1]; PS.sale = null; }
++      else { PS.mode = "last"; PS.n = +q; }
++      setPeriod();
++    }); });
++    $("[name=p-mode]").addEventListener("change", function (e) {
++      if (PS.mode === e.target.value) return;
++      if (e.target.value === "last") { PS.mode = "last"; PS.n = PS.n || 4; setPeriod(); return; }
++      var P = S.period; PS.mode = e.target.value;
 +      if (PS.mode === "sale") PS.sale = P.last;
 +      if (PS.mode === "month") { var x = sales[PS.y].find(function (x) { return x.sale === P.last; }); PS.month = x ? x.date.slice(0, 7) : null; }
 +      if (PS.mode === "range") { PS.to = P.last; PS.from = P.list[0][1] === P.last ? null : P.list[0][1]; }
 +      setPeriod();
-+    }); });
+     });
 +    var on = function (name, fn) { $("[name=" + name + "]").addEventListener("change", function (e) { fn(e.target.value); setPeriod(); }); };
 +    on("p-year", function (v) { PS.y = v; PS.sale = PS.month = PS.from = PS.to = null; });
 +    on("p-sale", function (v) { PS.sale = +v; });
@@ -1092,10 +1130,10 @@ index 4c63338..7f3a784 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..c383308 100644
+index 0742692..814d5e6 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -590,3 +590,78 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -590,3 +590,118 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
@@ -1104,33 +1142,73 @@ index 0742692..c383308 100644
 +.dash-pies.one { grid-template-columns:1fr; margin:24px 0 8px; }
 +.detail-period { display:contents; }
 +/* detailed report: side menu */
-+.report-shell { display:grid; grid-template-columns:230px minmax(0, 1fr); gap:clamp(20px, 3vw, 36px); align-items:start; margin-top:22px; }
-+.report-nav { position:sticky; top:12px; background:#173E32; color:#F4F0E6; border-radius:14px; padding:18px 12px; font:500 14px/1.3 var(--sans); max-height:calc(100vh - 24px); overflow:auto; }
-+.report-nav .rn-toggle { display:none; }
-+.report-nav .rn-group { margin:14px 10px 6px; font:600 10.5px/1 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#B98B4B; }
-+.report-nav .rn-group:first-child { margin-top:2px; }
++.report-shell { display:grid; grid-template-columns:208px minmax(0, 1fr); gap:clamp(20px, 3vw, 32px); align-items:start; margin-top:22px; }
++.report-nav { position:sticky; top:12px; background:#173E32; color:#F4F0E6; border-radius:12px; padding:10px 8px 8px; font:500 14px/1.25 var(--sans); max-height:calc(100vh - 24px); overflow:auto; }
++.report-nav .rn-group { margin:12px 10px 4px; font:600 10px/1 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:#B98B4B; }
++.report-nav .rn-group:first-child { margin-top:6px; }
 +.report-nav ul { list-style:none; margin:0; padding:0; }
-+.report-nav a { display:block; padding:9px 12px; border-radius:9px; color:#F4F0E6; text-decoration:none; }
-+.report-nav a:hover { background:rgba(244,240,230,.1); }
-+.report-nav a.on { background:#B98B4B; color:#173E32; font-weight:700; }
++.report-nav a { display:flex; align-items:center; gap:10px; padding:7px 10px; border-radius:8px; color:rgba(244,240,230,.86); text-decoration:none; transition:background .15s, color .15s; }
++.report-nav a:hover { background:rgba(244,240,230,.08); color:#fff; }
++.report-nav a.on { background:#F4F0E6; color:#173E32; font-weight:700; }
++.report-nav a.on .rn-ic { stroke:#B98B4B; }
++.rn-ic { width:17px; height:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
++.report-nav .rn-foot { margin-top:10px; padding-top:8px; border-top:1px solid rgba(244,240,230,.15); }
 +.report-main { min-width:0; }
 +.report-main .detail-bar { margin-top:0; }
 +.report-main .detail-sec.is-off { display:none; }
-+.report-main:not(.show-all) .detail-sec { margin-top:18px; }
++.report-main:not(.show-all) .detail-sec { margin-top:22px; }
++.report-main:not(.show-all) .detail-sec > h2.label { font:400 30px/1.15 var(--display); letter-spacing:0; text-transform:none; color:var(--accent); border-top:0; padding-top:0; }
++.detail-sec.rn-in { animation:rn-in .22s ease-out; }
++@keyframes rn-in { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
++@media (prefers-reduced-motion: reduce) { .detail-sec.rn-in { animation:none; } }
++/* "How this is worked out" panels */
++details.how { margin:14px 0 0; border-top:1px solid var(--hair); font:400 13.5px/1.5 var(--sans); color:var(--muted); }
++details.how summary { cursor:pointer; list-style:none; padding:9px 0 0; font:600 12.5px var(--sans); color:var(--accent); }
++details.how summary::-webkit-details-marker { display:none; }
++details.how summary::before { content:"ⓘ"; margin-right:6px; }
++details.how summary::after { content:" ▾"; font-size:11px; }
++details.how[open] summary::after { content:" ▴"; }
++details.how p { margin:6px 0 0; max-width:60em; }
++.notes-tools { margin:6px 0 0; }
++/* top bar on one row */
++.detail-bar { flex-wrap:wrap; gap:8px 12px; align-items:flex-end; padding:10px 14px; }
++.detail-bar .dash-field { gap:4px; }
++.detail-bar .dash-field select { height:36px; min-width:0; padding:0 26px 0 10px; font-size:14px; background-position:right 9px center; }
++.detail-bar select[name=p-sale], .detail-bar select[name=p-from], .detail-bar select[name=p-to] { max-width:150px; }
++.detail-bar .chip { height:36px; padding:0 11px; font-size:13.5px; }
++.detail-bar .bar-pdf { margin-left:auto; }
++.detail-bar .quick .chip { padding:0 8px; }
++.detail-bar { gap:8px 10px; padding:10px 12px; }
++.detail-bar [data-unit] { padding:0 9px; }
++.detail-bar select[name=p-mode] { max-width:128px; } .detail-bar select[name=tea] { max-width:124px; } .detail-bar select[name=p-year] { max-width:86px; }
++.detail-bar select[name=p-sale], .detail-bar select[name=p-from], .detail-bar select[name=p-to] { max-width:132px; }
++.copy-notes { height:32px; padding:0 12px; border:1px solid var(--line-strong); background:var(--paper); font:600 13px var(--sans); color:var(--ink); cursor:pointer; }
++.copy-notes:hover { background:#173E32; color:#F4F0E6; }
++.detail-bar .period-now { font-size:13px; margin-top:2px; }
++@media (max-width: 899px) {
++  .report-shell { grid-template-columns:minmax(0, 1fr); gap:10px; }
++  .report-nav { min-width:0; position:sticky; top:0; z-index:6; border-radius:0; margin:0 -16px; padding:0; max-height:none; overflow:visible; }
++  .report-nav .rn-list { display:flex; gap:4px; overflow-x:auto; padding:8px 12px; scrollbar-width:none; }
++  .report-nav .rn-list::-webkit-scrollbar { display:none; }
++  .report-nav .rn-group { display:none; }
++  .report-nav ul { display:contents; }
++  .report-nav .rn-foot { margin:0; padding:0; border:0; }
++  .report-nav a { white-space:nowrap; padding:7px 12px; border-radius:999px; font-size:13.5px; }
++  .report-main .detail-bar { position:static; }
++}
++@media (max-width: 699px) {
++  .detail-bar { display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; padding:10px 12px; }
++  .detail-bar .detail-period { display:contents; }
++  .detail-bar .dash-field { flex:none; }
++  .detail-bar .dash-field select { width:100%; max-width:none !important; }
++  .detail-bar .bar-pdf { margin-left:0; }
++  .detail-bar .quick { grid-column:1 / -1; } .detail-bar .quick .chips { flex-wrap:nowrap; }
++  .detail-bar .period-now { grid-column:1 / -1; }
++  .report-main:not(.show-all) .detail-sec > h2.label { font-size:24px; }
++}
 +.rn-pager { display:flex; justify-content:space-between; gap:12px; margin-top:28px; padding-top:14px; border-top:1px solid var(--hair); font:600 14px var(--sans); }
 +.rn-pager a { color:var(--accent); text-decoration:none; }
 +.rn-pager a:hover { text-decoration:underline; }
-+@media (max-width: 899px) {
-+  .report-shell { grid-template-columns:1fr; gap:12px; }
-+  .report-nav { position:sticky; top:0; z-index:6; border-radius:10px; padding:0; max-height:none; overflow:visible; }
-+  .report-nav .rn-toggle { display:flex; align-items:center; gap:12px; width:100%; padding:12px 16px; background:none; border:0; color:#F4F0E6; font:600 15px var(--sans); text-align:left; cursor:pointer; }
-+  .rn-burger, .rn-burger::before, .rn-burger::after { display:block; width:18px; height:2px; background:#F4F0E6; position:relative; content:""; }
-+  .rn-burger::before { position:absolute; top:-6px; } .rn-burger::after { position:absolute; top:6px; }
-+  .rn-toggle::after { content:"Sections ▾"; margin-left:auto; font:600 11px var(--sans); letter-spacing:.1em; text-transform:uppercase; color:#B98B4B; }
-+  .report-nav .rn-list { display:none; padding:0 12px 14px; max-height:70vh; overflow:auto; }
-+  .report-nav.open .rn-list { display:block; }
-+  .report-main .detail-bar { position:static; }
-+}
 +.detail-bar [hidden] { display:none !important; }
 +.period-now { flex-basis:100%; margin:0; font:400 14px/1.4 var(--sans); color:var(--muted); }
 +.period-now b { color:var(--ink); font-weight:700; }
@@ -1175,7 +1253,7 @@ index 0742692..c383308 100644
 +  body > div[style*="B98B4B"] { display:none !important; }
 +}
 diff --git a/auctions-detailed.html b/auctions-detailed.html
-index 78ffaca..79fc1c3 100644
+index 78ffaca..ef62231 100644
 --- a/auctions-detailed.html
 +++ b/auctions-detailed.html
 @@ -1,7 +1,7 @@
@@ -1187,7 +1265,7 @@ index 78ffaca..79fc1c3 100644
  permalink: /auctions/detailed/
  rail: false
  ---
-@@ -9,28 +9,55 @@ rail: false
+@@ -9,28 +9,57 @@ rail: false
    <p class="kicker">Markets · Detailed auction report</p>
    <h1 class="headline">Every grade, every origin, every sale</h1>
    <p class="deck">Kilos offered and sold, absorption and average prices at every Mombasa sale since 2009, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, down to each CTC grade.</p>
@@ -1195,24 +1273,28 @@ index 78ffaca..79fc1c3 100644
 +  <nav class="report-nav" id="report-nav" aria-label="Report sections"></nav>
 +  <div class="report-main">
    <div class="dash detail-bar" id="detail-bar">
+-    <div class="dash-field"><span>Tea</span><div class="chips"><button type="button" class="chip" data-tea="all">All teas</button><button type="button" class="chip" data-tea="ctc">CTC</button><button type="button" class="chip" data-tea="P">Primary CTC</button><button type="button" class="chip" data-tea="S">Secondary CTC</button><button type="button" class="chip" data-tea="O">Orthodox</button></div></div>
+-    <div class="dash-field"><span>Prices in</span><div class="chips"><button type="button" class="chip" data-unit="usd">US$ per kg</button><button type="button" class="chip" data-unit="usc">US cents</button></div></div>
 +  <div class="detail-period" id="detail-period">
-+    <div class="dash-field"><span>Period</span><div class="chips"><button type="button" class="chip" data-mode="sale">Sale (week)</button><button type="button" class="chip" data-mode="month">Month</button><button type="button" class="chip" data-mode="year">Year</button><button type="button" class="chip" data-mode="range">From sale to sale</button></div></div>
-+    <label class="dash-field"><span>Year</span><select name="p-year"></select></label>
++    <div class="dash-field quick"><span>Quick</span><div class="chips"><button type="button" class="chip" data-quick="latest">Latest</button><button type="button" class="chip" data-quick="4">Last 4</button><button type="button" class="chip" data-quick="13">Last 13</button></div></div>
++    <label class="dash-field"><span>Period</span><select name="p-mode"><option value="sale">Sale (week)</option><option value="month">Month</option><option value="year">Year</option><option value="range">Sale to sale</option><option value="last">Recent sales</option></select></label>
++    <label class="dash-field" data-for="sale month year range"><span>Year</span><select name="p-year"></select></label>
 +    <label class="dash-field" data-for="sale"><span>Sale</span><select name="p-sale"></select></label>
 +    <label class="dash-field" data-for="month" hidden><span>Month</span><select name="p-month"></select></label>
 +    <label class="dash-field" data-for="range" hidden><span>From</span><select name="p-from"></select></label>
 +    <label class="dash-field" data-for="range" hidden><span>To</span><select name="p-to"></select></label>
 +  </div>
-     <div class="dash-field"><span>Tea</span><div class="chips"><button type="button" class="chip" data-tea="all">All teas</button><button type="button" class="chip" data-tea="ctc">CTC</button><button type="button" class="chip" data-tea="P">Primary CTC</button><button type="button" class="chip" data-tea="S">Secondary CTC</button><button type="button" class="chip" data-tea="O">Orthodox</button></div></div>
-     <div class="dash-field"><span>Prices in</span><div class="chips"><button type="button" class="chip" data-unit="usd">US$ per kg</button><button type="button" class="chip" data-unit="usc">US cents</button></div></div>
-+    <div class="dash-field"><span>Report</span><div class="chips"><button type="button" class="chip pdf-btn" id="report-pdf">Download as PDF</button></div></div>
++    <label class="dash-field"><span>Tea</span><select name="tea"><option value="all">All teas</option><option value="ctc">CTC</option><option value="P">Primary CTC</option><option value="S">Secondary CTC</option><option value="O">Orthodox</option></select></label>
++    <div class="dash-field"><span>Prices</span><div class="chips"><button type="button" class="chip" data-unit="usd" title="US dollars per kg">US$</button><button type="button" class="chip" data-unit="usc" title="US cents per kg">US¢</button></div></div>
++    <div class="dash-field bar-pdf"><span>Report</span><button type="button" class="chip pdf-btn" id="report-pdf" title="Download the report as a PDF">PDF ↓</button></div>
 +    <p class="period-now"></p>
    </div>
    <div id="detail" data-src="{{ '/assets/data/origin-sales.json' | relative_url }}?v={{ site.time | date: '%s' }}">
 +  <section class="detail-sec" id="market-notes">
 +    <h2 class="label rule">Market notes</h2>
 +    <div class="notes"></div>
-+    <p class="fine">Written from the sale figures in this report for the period chosen above, all teas. <button type="button" class="chip copy-notes">Copy text</button></p>
++    <p class="notes-tools"><button type="button" class="chip copy-notes">Copy text</button></p>
++    <details class="how"><summary>How this is worked out</summary><p>Written from the sale figures in this report for the period chosen above, all teas. Changes compare with the period shown in the bar at the top.</p></details>
 +  </section>
    <section class="detail-sec" id="by-origin">
      <h2 class="label rule">Sale by origin</h2>
@@ -1246,7 +1328,7 @@ index 78ffaca..79fc1c3 100644
          <label class="dash-field"><span>Origin</span><select name="y-origin"></select></label>
          <label class="dash-field"><span>Figure</span><select name="y-fig"></select></label>
          <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="yoy">CSV</button></div>
-@@ -40,28 +67,28 @@ rail: false
+@@ -40,64 +69,60 @@ rail: false
      </div>
    </section>
    </div>
@@ -1262,7 +1344,7 @@ index 78ffaca..79fc1c3 100644
        <div class="detail-table-wrap ytd-table"></div>
 -      <p class="fine">Each year counts the same sale numbers as the latest sale of the chosen year, so the two years cover the same weeks. Small figures show the change on a year earlier.</p>
 +      <div class="dash-pies two ytd-pies"></div>
-+      <p class="fine">From the first sale of the year to the end of the chosen period, against the same sale numbers a year earlier, so the two years cover the same weeks. Small figures show the change on a year earlier.</p>
++      <details class="how"><summary>How this is worked out</summary><p>From the first sale of the year to the end of the chosen period, against the same sale numbers a year earlier, so the two years cover the same weeks. Small figures show the change on a year earlier.</p></details>
      </div>
    </section>
    <section class="detail-sec" id="primary-secondary">
@@ -1275,11 +1357,12 @@ index 78ffaca..79fc1c3 100644
        </div>
        <figure class="dash-panel"><figcaption><span class="dash-panel-h">Average price, sale by sale</span></figcaption><div class="chart dash-chart ms-chart"></div></figure>
        <div class="detail-table-wrap ms-table"></div>
+-      <p class="fine">Primary CTC: the main grades BP1, PF1, PD and DUST1. Secondary CTC: every other CTC grade. "Secondary vs primary" is the secondary average price as a share of the primary one; "secondary share of kg" is the secondary part of all CTC kilos sold.</p>
 +      <p class="fine ms-note"></p>
-       <p class="fine">Primary CTC: the main grades BP1, PF1, PD and DUST1. Secondary CTC: every other CTC grade. "Secondary vs primary" is the secondary average price as a share of the primary one; "secondary share of kg" is the secondary part of all CTC kilos sold.</p>
++      <details class="how"><summary>How this is worked out</summary><p>Primary CTC: the main grades BP1, PF1, PD and DUST1. Secondary CTC: every other CTC grade. "Secondary vs primary" is the secondary average price as a share of the primary one; "secondary share of kg" is the secondary part of all CTC kilos sold.</p></details>
      </div>
    </section>
-@@ -69,35 +96,31 @@ rail: false
+   <section class="detail-sec" id="absorption">
      <h2 class="label rule">Absorption by group and grade</h2>
      <div class="dash">
        <div class="dash-controls">
@@ -1289,7 +1372,7 @@ index 78ffaca..79fc1c3 100644
        <figure class="dash-panel"><figcaption><span class="dash-panel-h">Kenyan factory groups, CTC absorption sale by sale</span></figcaption><div class="chart dash-chart ab-chart"></div></figure>
        <div class="detail-table-wrap ab-table"></div>
 -      <p class="fine">Absorption is the share of kilos offered that sold. Small figures show the change in percentage points on the same sales a year earlier. Lots that go unsold are often offered again at a later sale, and count as offered each time.</p>
-+      <p class="fine">Absorption is the share of kilos offered that sold. Small figures show the change in percentage points on the period before. Lots that go unsold are often offered again at a later sale, and count as offered each time.</p>
++      <details class="how"><summary>How this is worked out</summary><p>Absorption is the share of kilos offered that sold. Small figures show the change in percentage points on the period before. Lots that go unsold are often offered again at a later sale, and count as offered each time.</p></details>
      </div>
    </section>
    <section class="detail-sec" id="price-bands">
@@ -1306,7 +1389,7 @@ index 78ffaca..79fc1c3 100644
 +      <div class="dash-pies one"><div class="pie-slot pb-pie"></div></div>
        <figure class="dash-panel"><figcaption><span class="dash-panel-h">Share of kilos sold in each band, sale by sale</span></figcaption><div class="chart dash-chart pb-chart"></div></figure>
 -      <p class="fine">Primary CTC teas, grouped by how the factory's teas sold: each selling mark goes in the band of its average primary CTC price at that sale, in US dollars per kg. A mark that sold nothing at a sale stays in the band of its last sale. Bands are fixed in dollars, so over the years they also move with the general price level. Click a bar to see that sale.</p>
-+      <p class="fine">Primary CTC teas, grouped by how the factory's teas sold: each selling mark goes in the band of its average primary CTC price at that sale, in US dollars per kg. A mark that sold nothing at a sale stays in the band of its last sale. Bands are fixed in dollars, so over the years they also move with the general price level. Click a bar to show that sale across the report.</p>
++      <details class="how"><summary>How this is worked out</summary><p>Primary CTC teas, grouped by how the factory's teas sold: each selling mark goes in the band of its average primary CTC price at that sale, in US dollars per kg. A mark that sold nothing at a sale stays in the band of its last sale. Bands are fixed in dollars, so over the years they also move with the general price level. Click a bar to show that sale across the report.</p></details>
      </div>
    </section>
    {% capture grade_detail %}
@@ -1318,7 +1401,7 @@ index 78ffaca..79fc1c3 100644
        <div class="dash-field"><span>Grades</span><div class="chips"><button type="button" class="chip" data-set="main">Primary</button><button type="button" class="chip" data-set="other">Secondary</button></div></div>
        <div class="dash-field"><span>Show</span><div class="chips"><button type="button" class="chip" data-show="price">Price</button><button type="button" class="chip" data-show="mkt">Against market</button></div></div>
        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="grades">CSV</button></div>
-@@ -119,36 +142,34 @@ rail: false
+@@ -119,45 +144,48 @@ rail: false
      <h2 class="label rule">Lowest and highest prices</h2>
      <div class="dash">
        <div class="dash-controls">
@@ -1328,8 +1411,9 @@ index 78ffaca..79fc1c3 100644
          <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="range">CSV</button></div>
        </div>
        <div class="detail-table-wrap r-table"></div>
+-      <p class="fine">The lowest and highest price paid for a single lot of each grade, with the average for all lots. The bar runs from the lowest to the highest price; the mark is the average.</p>
 +      <div class="dash-pies one"><div class="pie-slot r-pie"></div></div>
-       <p class="fine">The lowest and highest price paid for a single lot of each grade, with the average for all lots. The bar runs from the lowest to the highest price; the mark is the average.</p>
++      <details class="how"><summary>How this is worked out</summary><p>The lowest and highest price paid for a single lot of each grade, with the average for all lots. The bar runs from the lowest to the highest price; the mark is the average.</p></details>
      </div>
    </section>
 -  <section class="detail-sec" id="build">
@@ -1357,7 +1441,7 @@ index 78ffaca..79fc1c3 100644
 +      <div class="dash-controls"><label class="dash-field u-buyer-pick"><span>Buyer</span><select name="u-buyer"></select></label></div>
 +      <div class="dash-pies two"><div class="pie-slot u-pie-o"></div><div class="pie-slot u-pie-g"></div></div>
 +      <figure class="dash-panel"><figcaption><span class="dash-panel-h">Average price paid at each sale, against all buyers</span></figcaption><div class="chart dash-chart u-chart"></div></figure>
-+      <p class="fine">Kilos each buyer bought at the auction or straight after it, with the value paid, from the sale records. "Against average" compares a buyer's average price with all buyers for the same choice. Buyer names are as the records spell them; different spellings of one company are joined.</p>
++      <details class="how"><summary>How this is worked out</summary><p>Kilos each buyer bought at the auction or straight after it, with the value paid, from the sale records. "Against average" compares a buyer's average price with all buyers for the same choice. Buyer names are as the records spell them; different spellings of one company are joined.</p></details>
      </div>
    </section>
    <section class="detail-sec" id="shilling" hidden>
@@ -1368,12 +1452,13 @@ index 78ffaca..79fc1c3 100644
          <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="fx">CSV</button></div>
        </div>
        <div class="f-tiles"></div>
-@@ -156,8 +177,13 @@ rail: false
-       <p class="fine">Central Bank of Kenya mean rate. Auction prices on this site stay in US dollars; the rate is shown because it decides what growers are paid in shillings.</p>
+       <figure class="dash-panel"><figcaption><span class="dash-panel-h">Kenya shillings to one US dollar</span></figcaption><div class="chart dash-chart f-chart"></div></figure>
+-      <p class="fine">Central Bank of Kenya mean rate. Auction prices on this site stay in US dollars; the rate is shown because it decides what growers are paid in shillings.</p>
++      <details class="how"><summary>How this is worked out</summary><p>Central Bank of Kenya mean rate. Auction prices on this site stay in US dollars; the rate is shown because it decides what growers are paid in shillings.</p></details>
      </div>
    </section>
 -  <p class="fine detail-notes">Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. A year ago means the sale with the same number a year earlier. Where a figure is missing, the records for that sale do not support one.</p>
-+  <p class="fine detail-notes">Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. The period above applies to every section. For one sale, changes compare with the sale before; for a month, with the month before; for a year or a run of sales, with the same sales a year earlier. A year ago means the same sale numbers, or the same month, a year earlier. Where a figure is missing, the records for that sale do not support one.</p>
++  <details class="how detail-notes"><summary>How the figures are worked out</summary><p>Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. The period above applies to every section. For one sale, changes compare with the sale before; for a month, with the month before; for a year or a run of sales, with the same sales a year earlier. A year ago means the same sale numbers, or the same month, a year earlier. Where a figure is missing, the records for that sale do not support one.</p></details>
 +  </div>
 +  </div>
 +  <script defer src="{{ '/assets/pie.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

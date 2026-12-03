@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612021824">
+  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612030711">
   
 
 <script>
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script>
 // When the site's figures were last updated (the build time), and a short Nairobi-time label for it,
 // shown next to an "in progress" sale: e.g. "Updated Mon 23 Nov, 2:13 pm".
-window.CHAI_UPDATED = 1796235897000;
+window.CHAI_UPDATED = 1796281885000;
 window.chaiUpdated = function () {
   try {
     var d = new Date(window.CHAI_UPDATED);
@@ -128,23 +128,25 @@ window.chaiUpdated = function () {
   <div class="report-main">
   <div class="dash detail-bar" id="detail-bar">
   <div class="detail-period" id="detail-period">
-    <div class="dash-field"><span>Period</span><div class="chips"><button type="button" class="chip" data-mode="sale">Sale (week)</button><button type="button" class="chip" data-mode="month">Month</button><button type="button" class="chip" data-mode="year">Year</button><button type="button" class="chip" data-mode="range">From sale to sale</button></div></div>
-    <label class="dash-field"><span>Year</span><select name="p-year"></select></label>
+    <div class="dash-field quick"><span>Quick</span><div class="chips"><button type="button" class="chip" data-quick="latest">Latest</button><button type="button" class="chip" data-quick="4">Last 4</button><button type="button" class="chip" data-quick="13">Last 13</button></div></div>
+    <label class="dash-field"><span>Period</span><select name="p-mode"><option value="sale">Sale (week)</option><option value="month">Month</option><option value="year">Year</option><option value="range">Sale to sale</option><option value="last">Recent sales</option></select></label>
+    <label class="dash-field" data-for="sale month year range"><span>Year</span><select name="p-year"></select></label>
     <label class="dash-field" data-for="sale"><span>Sale</span><select name="p-sale"></select></label>
     <label class="dash-field" data-for="month" hidden><span>Month</span><select name="p-month"></select></label>
     <label class="dash-field" data-for="range" hidden><span>From</span><select name="p-from"></select></label>
     <label class="dash-field" data-for="range" hidden><span>To</span><select name="p-to"></select></label>
   </div>
-    <div class="dash-field"><span>Tea</span><div class="chips"><button type="button" class="chip" data-tea="all">All teas</button><button type="button" class="chip" data-tea="ctc">CTC</button><button type="button" class="chip" data-tea="P">Primary CTC</button><button type="button" class="chip" data-tea="S">Secondary CTC</button><button type="button" class="chip" data-tea="O">Orthodox</button></div></div>
-    <div class="dash-field"><span>Prices in</span><div class="chips"><button type="button" class="chip" data-unit="usd">US$ per kg</button><button type="button" class="chip" data-unit="usc">US cents</button></div></div>
-    <div class="dash-field"><span>Report</span><div class="chips"><button type="button" class="chip pdf-btn" id="report-pdf">Download as PDF</button></div></div>
+    <label class="dash-field"><span>Tea</span><select name="tea"><option value="all">All teas</option><option value="ctc">CTC</option><option value="P">Primary CTC</option><option value="S">Secondary CTC</option><option value="O">Orthodox</option></select></label>
+    <div class="dash-field"><span>Prices</span><div class="chips"><button type="button" class="chip" data-unit="usd" title="US dollars per kg">US$</button><button type="button" class="chip" data-unit="usc" title="US cents per kg">US¢</button></div></div>
+    <div class="dash-field bar-pdf"><span>Report</span><button type="button" class="chip pdf-btn" id="report-pdf" title="Download the report as a PDF">PDF ↓</button></div>
     <p class="period-now"></p>
   </div>
-  <div id="detail" data-src="/preview2/assets/data/origin-sales.json?v=1796235897">
+  <div id="detail" data-src="/preview2/assets/data/origin-sales.json?v=1796281885">
   <section class="detail-sec" id="market-notes">
     <h2 class="label rule">Market notes</h2>
     <div class="notes"></div>
-    <p class="fine">Written from the sale figures in this report for the period chosen above, all teas. <button type="button" class="chip copy-notes">Copy text</button></p>
+    <p class="notes-tools"><button type="button" class="chip copy-notes">Copy text</button></p>
+    <details class="how"><summary>How this is worked out</summary><p>Written from the sale figures in this report for the period chosen above, all teas. Changes compare with the period shown in the bar at the top.</p></details>
   </section>
   <section class="detail-sec" id="by-origin">
     <h2 class="label rule">Sale by origin</h2>
@@ -181,7 +183,7 @@ window.chaiUpdated = function () {
     </div>
   </section>
   </div>
-  <div id="detail-more" hidden data-src="/preview2/assets/data/origin-sales.json?v=1796235897" data-bands="/preview2/assets/data/price-bands.json?v=1796235897" data-fx="/preview2/assets/data/kes-usd.json?v=1796235897" data-grades="/preview2/assets/data/grades/" data-buyers="/preview2/assets/data/buyers/"></div>
+  <div id="detail-more" hidden data-src="/preview2/assets/data/origin-sales.json?v=1796281885" data-bands="/preview2/assets/data/price-bands.json?v=1796281885" data-fx="/preview2/assets/data/kes-usd.json?v=1796281885" data-grades="/preview2/assets/data/grades/" data-buyers="/preview2/assets/data/buyers/"></div>
   <section class="detail-sec" id="year-to-date">
     <h2 class="label rule">Year to date</h2>
     <div class="dash">
@@ -190,7 +192,7 @@ window.chaiUpdated = function () {
       </div>
       <div class="detail-table-wrap ytd-table"></div>
       <div class="dash-pies two ytd-pies"></div>
-      <p class="fine">From the first sale of the year to the end of the chosen period, against the same sale numbers a year earlier, so the two years cover the same weeks. Small figures show the change on a year earlier.</p>
+      <details class="how"><summary>How this is worked out</summary><p>From the first sale of the year to the end of the chosen period, against the same sale numbers a year earlier, so the two years cover the same weeks. Small figures show the change on a year earlier.</p></details>
     </div>
   </section>
   <section class="detail-sec" id="primary-secondary">
@@ -203,7 +205,7 @@ window.chaiUpdated = function () {
       <figure class="dash-panel"><figcaption><span class="dash-panel-h">Average price, sale by sale</span></figcaption><div class="chart dash-chart ms-chart"></div></figure>
       <div class="detail-table-wrap ms-table"></div>
       <p class="fine ms-note"></p>
-      <p class="fine">Primary CTC: the main grades BP1, PF1, PD and DUST1. Secondary CTC: every other CTC grade. "Secondary vs primary" is the secondary average price as a share of the primary one; "secondary share of kg" is the secondary part of all CTC kilos sold.</p>
+      <details class="how"><summary>How this is worked out</summary><p>Primary CTC: the main grades BP1, PF1, PD and DUST1. Secondary CTC: every other CTC grade. "Secondary vs primary" is the secondary average price as a share of the primary one; "secondary share of kg" is the secondary part of all CTC kilos sold.</p></details>
     </div>
   </section>
   <section class="detail-sec" id="absorption">
@@ -214,7 +216,7 @@ window.chaiUpdated = function () {
       </div>
       <figure class="dash-panel"><figcaption><span class="dash-panel-h">Kenyan factory groups, CTC absorption sale by sale</span></figcaption><div class="chart dash-chart ab-chart"></div></figure>
       <div class="detail-table-wrap ab-table"></div>
-      <p class="fine">Absorption is the share of kilos offered that sold. Small figures show the change in percentage points on the period before. Lots that go unsold are often offered again at a later sale, and count as offered each time.</p>
+      <details class="how"><summary>How this is worked out</summary><p>Absorption is the share of kilos offered that sold. Small figures show the change in percentage points on the period before. Lots that go unsold are often offered again at a later sale, and count as offered each time.</p></details>
     </div>
   </section>
   <section class="detail-sec" id="price-bands">
@@ -228,7 +230,7 @@ window.chaiUpdated = function () {
       <p class="fine pb-note"></p>
       <div class="dash-pies one"><div class="pie-slot pb-pie"></div></div>
       <figure class="dash-panel"><figcaption><span class="dash-panel-h">Share of kilos sold in each band, sale by sale</span></figcaption><div class="chart dash-chart pb-chart"></div></figure>
-      <p class="fine">Primary CTC teas, grouped by how the factory's teas sold: each selling mark goes in the band of its average primary CTC price at that sale, in US dollars per kg. A mark that sold nothing at a sale stays in the band of its last sale. Bands are fixed in dollars, so over the years they also move with the general price level. Click a bar to show that sale across the report.</p>
+      <details class="how"><summary>How this is worked out</summary><p>Primary CTC teas, grouped by how the factory's teas sold: each selling mark goes in the band of its average primary CTC price at that sale, in US dollars per kg. A mark that sold nothing at a sale stays in the band of its last sale. Bands are fixed in dollars, so over the years they also move with the general price level. Click a bar to show that sale across the report.</p></details>
     </div>
   </section>
   
@@ -249,7 +251,7 @@ window.chaiUpdated = function () {
       <div class="chart dash-chart grade-chart"></div>
     </figure>
   </div>
-  <script defer src="/preview2/assets/grades.js?v=1796235897"></script>
+  <script defer src="/preview2/assets/grades.js?v=1796281885"></script>
   
   </section>
   <section class="detail-sec" id="price-range">
@@ -261,7 +263,7 @@ window.chaiUpdated = function () {
       </div>
       <div class="detail-table-wrap r-table"></div>
       <div class="dash-pies one"><div class="pie-slot r-pie"></div></div>
-      <p class="fine">The lowest and highest price paid for a single lot of each grade, with the average for all lots. The bar runs from the lowest to the highest price; the mark is the average.</p>
+      <details class="how"><summary>How this is worked out</summary><p>The lowest and highest price paid for a single lot of each grade, with the average for all lots. The bar runs from the lowest to the highest price; the mark is the average.</p></details>
     </div>
   </section>
   <section class="detail-sec" id="buyers">
@@ -277,7 +279,7 @@ window.chaiUpdated = function () {
       <div class="dash-controls"><label class="dash-field u-buyer-pick"><span>Buyer</span><select name="u-buyer"></select></label></div>
       <div class="dash-pies two"><div class="pie-slot u-pie-o"></div><div class="pie-slot u-pie-g"></div></div>
       <figure class="dash-panel"><figcaption><span class="dash-panel-h">Average price paid at each sale, against all buyers</span></figcaption><div class="chart dash-chart u-chart"></div></figure>
-      <p class="fine">Kilos each buyer bought at the auction or straight after it, with the value paid, from the sale records. "Against average" compares a buyer's average price with all buyers for the same choice. Buyer names are as the records spell them; different spellings of one company are joined.</p>
+      <details class="how"><summary>How this is worked out</summary><p>Kilos each buyer bought at the auction or straight after it, with the value paid, from the sale records. "Against average" compares a buyer's average price with all buyers for the same choice. Buyer names are as the records spell them; different spellings of one company are joined.</p></details>
     </div>
   </section>
   <section class="detail-sec" id="shilling" hidden>
@@ -288,17 +290,17 @@ window.chaiUpdated = function () {
       </div>
       <div class="f-tiles"></div>
       <figure class="dash-panel"><figcaption><span class="dash-panel-h">Kenya shillings to one US dollar</span></figcaption><div class="chart dash-chart f-chart"></div></figure>
-      <p class="fine">Central Bank of Kenya mean rate. Auction prices on this site stay in US dollars; the rate is shown because it decides what growers are paid in shillings.</p>
+      <details class="how"><summary>How this is worked out</summary><p>Central Bank of Kenya mean rate. Auction prices on this site stay in US dollars; the rate is shown because it decides what growers are paid in shillings.</p></details>
     </div>
   </section>
-  <p class="fine detail-notes">Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. The period above applies to every section. For one sale, changes compare with the sale before; for a month, with the month before; for a year or a run of sales, with the same sales a year earlier. A year ago means the same sale numbers, or the same month, a year earlier. Where a figure is missing, the records for that sale do not support one.</p>
+  <details class="how detail-notes"><summary>How the figures are worked out</summary><p>Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. The period above applies to every section. For one sale, changes compare with the sale before; for a month, with the month before; for a year or a run of sales, with the same sales a year earlier. A year ago means the same sale numbers, or the same month, a year earlier. Where a figure is missing, the records for that sale do not support one.</p></details>
   </div>
   </div>
-  <script defer src="/preview2/assets/pie.js?v=1796235897"></script>
+  <script defer src="/preview2/assets/pie.js?v=1796281885"></script>
   <script>document.getElementById("report-pdf").addEventListener("click", function () { window.print(); });</script>
-  <script defer src="/preview2/assets/detailed.js?v=1796235897"></script>
-  <script defer src="/preview2/assets/detailed-more.js?v=1796235897"></script>
-  <script defer src="/preview2/assets/detailed-nav.js?v=1796235897"></script>
+  <script defer src="/preview2/assets/detailed.js?v=1796281885"></script>
+  <script defer src="/preview2/assets/detailed-more.js?v=1796281885"></script>
+  <script defer src="/preview2/assets/detailed-nav.js?v=1796281885"></script>
   <p class="fine"><a href="/preview2/auctions/">← Back to the Mombasa auction, sale by sale</a></p>
 </article>
 </main>

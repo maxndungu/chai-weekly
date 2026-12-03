@@ -87,6 +87,21 @@
     return l.length ? l : null;
   }
   function buildPeriod() {
+    if (PS.mode === "last") {
+      var every = [];
+      years.forEach(function (yy) { sales[yy].forEach(function (x) { every.push([yy, x.sale, x.date]); }); });
+      var n = PS.n, end = every.length, take = every.slice(Math.max(0, end - n), end), before = every.slice(Math.max(0, end - 2 * n), Math.max(0, end - n));
+      var o = { mode: "last", y: take[take.length - 1][0], n: n };
+      o.list = o.series = take.map(function (r) { return [r[0], r[1]]; });
+      var a = take[0], b = take[take.length - 1];
+      o.label = "Last " + n + " sales (" + (a[0] === b[0] ? a[1] + " to " + b[1] + ", " + b[0] : a[1] + " of " + a[0] + " to " + b[1] + " of " + b[0]) + ")";
+      o.cmp = before.length ? { list: before.map(function (r) { return [r[0], r[1]]; }), label: "the " + n + " sales before" } : null;
+      var ago = o.list.map(function (p) { var yy = String(+p[0] - 1); return sales[yy] && sales[yy].some(function (x) { return x.sale === p[1]; }) ? [yy, p[1]] : null; }).filter(Boolean);
+      o.ago = ago.length ? { list: ago, label: "the same sales a year earlier" } : null;
+      o.single = false; o.last = b[1];
+      PS.y = o.y;
+      return o;
+    }
     var y = PS.y, l = sales[y], out = { mode: PS.mode, y: y }, ly = String(+y - 1);
     if (PS.mode === "sale") {
       if (!l.some(function (x) { return x.sale === PS.sale; })) PS.sale = l[l.length - 1].sale;
@@ -127,9 +142,13 @@
     return out;
   }
   function periodControls() {
-    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === PS.mode); });
+    $("[name=p-mode]").value = PS.mode === "last" ? "last" : PS.mode;
+    document.querySelectorAll("#detail-bar [data-quick]").forEach(function (b) {
+      var q = b.dataset.quick, on = q === "latest" ? PS.mode === "sale" && PS.y === years[years.length - 1] && PS.sale === sales[PS.y][sales[PS.y].length - 1].sale : PS.mode === "last" && String(PS.n) === q;
+      b.setAttribute("aria-pressed", on);
+    });
     document.querySelectorAll("#detail-period [data-for]").forEach(function (f) { f.hidden = f.dataset.for.split(" ").indexOf(PS.mode) < 0; });
-    var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, "Sale " + x.sale + " · " + day(x.date)]; });
+    var l = sales[PS.y], opts = l.slice().reverse().map(function (x) { return [x.sale, x.sale + " · " + day(x.date)]; });
     fill($("[name=p-year]"), years.slice().reverse().map(function (y) { return [y, y]; }), PS.y);
     fill($("[name=p-sale]"), opts, PS.sale);
     if (S.period.months) fill($("[name=p-month]"), S.period.months.slice().reverse().map(function (m) { return [m, MONTH_FULL[+m.slice(5) - 1]]; }), PS.month);
@@ -179,10 +198,10 @@
   /* 2. this year against last year */
   function yoy() {
     var P = S.period, y = P.y, ly = String(+y - 1), o = st.yOrigin, f = st.yFig;
-    var nums = P.series.map(function (p) { return p[1]; }), first = nums[0], n = nums[nums.length - 1];
+    var nums = P.series.filter(function (p) { return p[0] === y; }).map(function (p) { return p[1]; }), first = nums[0], n = nums[nums.length - 1];
     if (P.mode === "year" && sales[ly]) n = Math.max(n, sales[ly][sales[ly].length - 1].sale);
     var pts = [], rows = [["Sale", "Date " + y, y + " " + unitWord(f), ly + " " + unitWord(f), "Change"]];
-    var inP = P.list.map(function (p) { return p[1]; }), lastThis = P.last;
+    var inP = P.list.filter(function (p) { return p[0] === y; }).map(function (p) { return p[1]; }), lastThis = P.last;
     for (var s = first; s <= n; s++) {
       if (s <= nums[nums.length - 1] && nums.indexOf(s) < 0 && !(P.mode === "year")) continue;
       var a = sales[y].find(function (x) { return x.sale === s; }), b = sales[ly] && sales[ly].find(function (x) { return x.sale === s; });
@@ -262,12 +281,12 @@
   window.CWDdownload = function (key, c) { csv[key] = c; download(key); };
 
   function bar() {
-    document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
+    $("[name=tea]").value = S.tea;
     document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.unit === S.unit); });
   }
   function all() { bar(); byOrigin(); yoy(); }
 
-  document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.addEventListener("click", function () { S.tea = b.dataset.tea; all(); document.dispatchEvent(new Event("cwd:change")); }); });
+  $("[name=tea]").addEventListener("change", function (e) { S.tea = e.target.value; all(); document.dispatchEvent(new Event("cwd:change")); });
   document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.addEventListener("click", function () { S.unit = b.dataset.unit; all(); document.dispatchEvent(new Event("cwd:change")); }); });
   document.querySelectorAll("[data-dl]").forEach(function (b) { if (b.dataset.dl !== "grades") b.addEventListener("click", function () { download(b.dataset.dl); }); });
   bar();
@@ -287,14 +306,21 @@
     fill($("[name=y-fig]"), FIGS, st.yFig);
     $("[name=y-origin]").addEventListener("change", function (e) { st.yOrigin = e.target.value; yoy(); });
     $("[name=y-fig]").addEventListener("change", function (e) { st.yFig = e.target.value; yoy(); });
-    document.querySelectorAll("#detail-period [data-mode]").forEach(function (b) { b.addEventListener("click", function () {
-      if (PS.mode === b.dataset.mode) return;
-      var P = S.period; PS.mode = b.dataset.mode;
+    document.querySelectorAll("#detail-bar [data-quick]").forEach(function (b) { b.addEventListener("click", function () {
+      var q = b.dataset.quick;
+      if (q === "latest") { PS.mode = "sale"; PS.y = years[years.length - 1]; PS.sale = null; }
+      else { PS.mode = "last"; PS.n = +q; }
+      setPeriod();
+    }); });
+    $("[name=p-mode]").addEventListener("change", function (e) {
+      if (PS.mode === e.target.value) return;
+      if (e.target.value === "last") { PS.mode = "last"; PS.n = PS.n || 4; setPeriod(); return; }
+      var P = S.period; PS.mode = e.target.value;
       if (PS.mode === "sale") PS.sale = P.last;
       if (PS.mode === "month") { var x = sales[PS.y].find(function (x) { return x.sale === P.last; }); PS.month = x ? x.date.slice(0, 7) : null; }
       if (PS.mode === "range") { PS.to = P.last; PS.from = P.list[0][1] === P.last ? null : P.list[0][1]; }
       setPeriod();
-    }); });
+    });
     var on = function (name, fn) { $("[name=" + name + "]").addEventListener("change", function (e) { fn(e.target.value); setPeriod(); }); };
     on("p-year", function (v) { PS.y = v; PS.sale = PS.month = PS.from = PS.to = null; });
     on("p-sale", function (v) { PS.sale = +v; });
