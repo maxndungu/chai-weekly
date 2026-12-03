@@ -280,7 +280,19 @@
   }
   window.CWDdownload = function (key, c) { csv[key] = c; download(key); };
 
+  /* Orthodox is only offered in the Tea drop-down when the chosen period had orthodox tea on offer */
+  function orthodoxIn(list) {
+    return list.some(function (pr) { return COUNTRY.some(function (o) { var r = data[pr[0] + "|" + pr[1] + "|" + o + "|O"]; return r && r[0] > 0; }); });
+  }
   function bar() {
+    var opt = $("[name=tea] option[value=O]");
+    if (opt && S.period) {
+      var has = orthodoxIn(S.period.list);
+      opt.disabled = !has;
+      opt.textContent = has ? "Orthodox" : "Orthodox (none in this period)";
+      if (!has && S.tea === "O") S.tea = "all";
+    }
+    document.documentElement.setAttribute("data-tea", S.tea);
     $("[name=tea]").value = S.tea;
     document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.unit === S.unit); });
   }
