@@ -224,6 +224,14 @@ ad_html = style_html(markdown.markdown(_ad, output_format="html")) if _ad else "
 if ad_html:
     ad_html = f'<div style="border-top:1px solid {HAIR}; margin-top:24px; padding-top:16px; font-family:{SANS}; font-size:14px;">{ad_html}</div>'
 
+# "Follow us" links from _data/social.yml (empty urls are skipped), so new social pages appear without code changes.
+_social = [s for s in (yaml.safe_load((ROOT / "_data" / "social.yml").read_text()) or []) if (s or {}).get("url")]
+social_html = ("<br>" + f'<span style="font-size:13px; color:{MUTED};">Follow Chai Weekly on ' + " · ".join(
+    f'<a href="{esc(s["url"])}" style="color:{ACCENT}; font-weight:600; text-decoration:none;">{esc(s["name"])}</a>' for s in _social)
+    + "</span>") if _social else ""
+plain_social = ("\nFollow Chai Weekly: " + " · ".join(f'{s["name"]} {s["url"]}' for s in _social) + "\n") if _social else ""
+plain += plain_social
+
 content = f"""{masthead}
 {ticker}
 <div style="padding-top:28px;">
@@ -243,7 +251,7 @@ content = f"""{masthead}
     Got a story from your factory, shamba or tea cup?
     <a href="{esc(utm(site + '/submit/'))}" style="color:{ACCENT}; font-weight:700; text-decoration:none;">Send it to Chai Weekly →</a><br>
     <span style="font-size:13px; color:{MUTED};">Know someone in tea who would like this? Forward it, or send them to
-    <a href="{esc(utm(site + '/'))}" style="color:{ACCENT};">chaiweekly.co.ke</a> to subscribe free.</span>
+    <a href="{esc(utm(site + '/'))}" style="color:{ACCENT};">chaiweekly.co.ke</a> to subscribe free.</span>{social_html}
   </td></tr>
 </table>"""
 
