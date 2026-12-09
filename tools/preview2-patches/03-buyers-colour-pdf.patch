@@ -760,7 +760,7 @@ index 0000000..38860bd
 +  window.addEventListener("afterprint", function () { main.classList.remove("printing"); });
 +})();
 diff --git a/assets/detailed.js b/assets/detailed.js
-index 6bb1484..2671957 100644
+index 6bb1484..2c89d3a 100644
 --- a/assets/detailed.js
 +++ b/assets/detailed.js
 @@ -1,6 +1,9 @@
@@ -984,7 +984,7 @@ index 6bb1484..2671957 100644
        '</span></div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + y + " against " + ly + ', sale by sale">' + svg + '</svg><div class="dash-tip" hidden></div>';
      var el = fig.querySelector("svg"), tip = fig.querySelector(".dash-tip"), cross = el.querySelector(".dash-cross"), hit = el.querySelector(".hit");
      hit.addEventListener("pointermove", function (e) {
-@@ -164,102 +262,36 @@
+@@ -164,102 +262,48 @@
        var i = Math.max(0, Math.min(pts.length - 1, Math.round((px - L) / ((W - L - R) / Math.max(1, pts.length - 1))))), p = pts[i];
        cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
        tip.innerHTML = '<div class="dash-tip-h">Sale ' + p.s + "</div>" +
@@ -1075,8 +1075,20 @@ index 6bb1484..2671957 100644
    }
    window.CWDdownload = function (key, c) { csv[key] = c; download(key); };
  
++  /* Orthodox is only offered in the Tea drop-down when the chosen period had orthodox tea on offer */
++  function orthodoxIn(list) {
++    return list.some(function (pr) { return COUNTRY.some(function (o) { var r = data[pr[0] + "|" + pr[1] + "|" + o + "|O"]; return r && r[0] > 0; }); });
++  }
    function bar() {
 -    document.querySelectorAll("#detail-bar [data-tea]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tea === S.tea); });
++    var opt = $("[name=tea] option[value=O]");
++    if (opt && S.period) {
++      var has = orthodoxIn(S.period.list);
++      opt.disabled = !has;
++      opt.textContent = has ? "Orthodox" : "Orthodox (none in this period)";
++      if (!has && S.tea === "O") S.tea = "all";
++    }
++    document.documentElement.setAttribute("data-tea", S.tea);
 +    $("[name=tea]").value = S.tea;
      document.querySelectorAll("#detail-bar [data-unit]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.unit === S.unit); });
    }
@@ -1094,7 +1106,7 @@ index 6bb1484..2671957 100644
      rows.forEach(function (r) {
        var y = String(r[0]);
        data[y + "|" + r[1] + "|" + r[3] + "|" + r[4]] = [r[5], r[6], r[7] == null ? 0 : r[6] * r[7] / 100];
-@@ -269,20 +301,36 @@
+@@ -269,20 +313,36 @@
      years = Object.keys(sales).sort();
      Object.keys(sales).forEach(function (y) { sales[y].sort(function (a, b) { return a.sale - b.sale; }); });
      var last = years[years.length - 1];
@@ -1265,7 +1277,7 @@ index 4c63338..e2d142c 100644
    root.querySelectorAll("[data-set]").forEach(function (b) { b.addEventListener("click", function () { state.set = b.dataset.set; draw(); }); });
    root.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { state.show = b.dataset.show; draw(); }); });
 diff --git a/assets/style.css b/assets/style.css
-index 0742692..b3ad4ce 100644
+index 0742692..b2280b7 100644
 --- a/assets/style.css
 +++ b/assets/style.css
 @@ -573,7 +573,7 @@ a { color:inherit; }
@@ -1277,7 +1289,7 @@ index 0742692..b3ad4ce 100644
    .detail-bar .chips { gap:4px; }
    .detail-bar .chip { height:34px; padding:0 8px; font-size:12px; white-space:nowrap; flex:none; }
    .detail-table.build { font-size:12px; }
-@@ -590,3 +590,133 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
+@@ -590,3 +590,137 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block;
  .detail-table td.range-bar b { position:absolute; top:50%; width:3px; height:14px; margin:-7px 0 0 -1px; background:#173E32; }
  .f-now { font:400 16px/1.5 var(--sans); margin:14px 0 0; }
  @media (max-width: 599px) { .detail-table .range-bar-h, .detail-table td.range-bar { display:none; } }
@@ -1300,6 +1312,10 @@ index 0742692..b3ad4ce 100644
 +.report-main { min-width:0; }
 +.report-main .detail-bar { margin-top:0; }
 +.report-main .detail-sec.is-off { display:none; }
++/* sections that only exist for CTC grades step aside when Orthodox is chosen */
++.ctc-note { display:none; margin:10px 0 0; padding:14px 16px; background:var(--box); border-left:3px solid #B98B4B; font:15px var(--sans); color:var(--muted); }
++html[data-tea="O"] .detail-sec.ctc-only > :not(h2):not(.ctc-note):not(.rn-pager) { display:none !important; }
++html[data-tea="O"] .detail-sec.ctc-only > .ctc-note { display:block; }
 +/* loading panel and bar on the detailed report */
 +.report-main.is-loading .detail-sec, .report-main.is-loading .rn-pager { display:none !important; }
 +.report-loading { margin:26px 0 40px; padding:26px 26px 22px; background:var(--box); border:1px solid var(--hair); border-top:3px solid #173E32; transition:opacity .35s; }
@@ -1412,7 +1428,7 @@ index 0742692..b3ad4ce 100644
 +  body > div[style*="B98B4B"] { display:none !important; }
 +}
 diff --git a/auctions-detailed.html b/auctions-detailed.html
-index 78ffaca..e3c4bfd 100644
+index 78ffaca..6add876 100644
 --- a/auctions-detailed.html
 +++ b/auctions-detailed.html
 @@ -1,7 +1,7 @@
@@ -1424,7 +1440,7 @@ index 78ffaca..e3c4bfd 100644
  permalink: /auctions/detailed/
  rail: false
  ---
-@@ -9,28 +9,63 @@ rail: false
+@@ -9,28 +9,64 @@ rail: false
    <p class="kicker">Markets · Detailed auction report</p>
    <h1 class="headline">Every grade, every origin, every sale</h1>
    <p class="deck">Kilos offered and sold, absorption and average prices at every Mombasa sale since 2009, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, down to each CTC grade.</p>
@@ -1474,8 +1490,9 @@ index 78ffaca..e3c4bfd 100644
 +      <div class="dash-pies two origin-pies"></div>
 +    </div>
 +  </section>
-+  <section class="detail-sec" id="price-moves">
++  <section class="detail-sec ctc-only" id="price-moves">
 +    <h2 class="label rule">Price moves by grade</h2>
++    <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
 +    <div class="dash">
 +      <div class="dash-controls">
 +        <div class="dash-field"><span>Grades</span><div class="chips"><button type="button" class="chip" data-gset="P">Primary</button><button type="button" class="chip" data-gset="S">Secondary</button></div></div>
@@ -1493,7 +1510,7 @@ index 78ffaca..e3c4bfd 100644
          <label class="dash-field"><span>Origin</span><select name="y-origin"></select></label>
          <label class="dash-field"><span>Figure</span><select name="y-fig"></select></label>
          <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="yoy">CSV</button></div>
-@@ -40,64 +75,60 @@ rail: false
+@@ -40,64 +76,63 @@ rail: false
      </div>
    </section>
    </div>
@@ -1512,8 +1529,10 @@ index 78ffaca..e3c4bfd 100644
 +      <details class="how"><summary>How this is worked out</summary><p>From the first sale of the year to the end of the chosen period, against the same sale numbers a year earlier, so the two years cover the same weeks. Small figures show the change on a year earlier.</p></details>
      </div>
    </section>
-   <section class="detail-sec" id="primary-secondary">
+-  <section class="detail-sec" id="primary-secondary">
++  <section class="detail-sec ctc-only" id="primary-secondary">
      <h2 class="label rule">Primary and secondary grades</h2>
++    <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
      <div class="dash">
        <div class="dash-controls">
 -        <label class="dash-field"><span>Year</span><select name="m-year"></select></label>
@@ -1527,8 +1546,10 @@ index 78ffaca..e3c4bfd 100644
 +      <details class="how"><summary>How this is worked out</summary><p>Primary CTC: the main grades BP1, PF1, PD and DUST1. Secondary CTC: every other CTC grade. "Secondary vs primary" is the secondary average price as a share of the primary one; "secondary share of kg" is the secondary part of all CTC kilos sold.</p></details>
      </div>
    </section>
-   <section class="detail-sec" id="absorption">
+-  <section class="detail-sec" id="absorption">
++  <section class="detail-sec ctc-only" id="absorption">
      <h2 class="label rule">Absorption by group and grade</h2>
++    <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
      <div class="dash">
        <div class="dash-controls">
 -        <label class="dash-field"><span>Year</span><select name="a-year"></select></label>
@@ -1540,8 +1561,10 @@ index 78ffaca..e3c4bfd 100644
 +      <details class="how"><summary>How this is worked out</summary><p>Absorption is the share of kilos offered that sold. Small figures show the change in percentage points on the period before. Lots that go unsold are often offered again at a later sale, and count as offered each time.</p></details>
      </div>
    </section>
-   <section class="detail-sec" id="price-bands">
+-  <section class="detail-sec" id="price-bands">
++  <section class="detail-sec ctc-only" id="price-bands">
      <h2 class="label rule">Price bands</h2>
++    <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
      <div class="dash">
        <div class="dash-controls">
 -        <label class="dash-field"><span>Year</span><select name="pb-year"></select></label>
@@ -1566,16 +1589,23 @@ index 78ffaca..e3c4bfd 100644
        <div class="dash-field"><span>Grades</span><div class="chips"><button type="button" class="chip" data-set="main">Primary</button><button type="button" class="chip" data-set="other">Secondary</button></div></div>
        <div class="dash-field"><span>Show</span><div class="chips"><button type="button" class="chip" data-show="price">Price</button><button type="button" class="chip" data-show="mkt">Against market</button></div></div>
        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="grades">CSV</button></div>
-@@ -109,6 +140,7 @@ rail: false
+@@ -109,55 +144,61 @@ rail: false
        <div class="chart dash-chart grade-chart"></div>
      </figure>
    </div>
 +  <script defer src="{{ '/assets/detailed-load.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
    <script defer src="{{ '/assets/grades.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
    {% endcapture %}
-   <section class="detail-sec" id="detailed">
-@@ -119,45 +151,48 @@ rail: false
+-  <section class="detail-sec" id="detailed">
++  <section class="detail-sec ctc-only" id="detailed">
+     <h2 class="label rule">Grade prices by origin</h2>
++    <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
+     {{ grade_detail }}
+   </section>
+-  <section class="detail-sec" id="price-range">
++  <section class="detail-sec ctc-only" id="price-range">
      <h2 class="label rule">Lowest and highest prices</h2>
++    <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
      <div class="dash">
        <div class="dash-controls">
 -        <label class="dash-field"><span>Year</span><select name="r-year"></select></label>
