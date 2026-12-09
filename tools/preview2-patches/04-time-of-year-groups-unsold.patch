@@ -216,10 +216,10 @@ index 38860bd..9fb688a 100644
      buyers: "M7 9a3 3 0 1 0 0-6a3 3 0 1 0 0 6M2 17c0-3 2-5 5-5s5 2 5 5M13 9a2.5 2.5 0 1 0 0-5M14 12c2 0 4 2 4 5", all: "M3 4h14M3 8h14M3 12h14M3 16h14" };
    var secs = {}; document.querySelectorAll(".detail-sec").forEach(function (s) { secs[s.id] = s; });
 diff --git a/assets/style.css b/assets/style.css
-index b3ad4ce..70ededa 100644
+index b2280b7..21a8e6a 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -720,3 +720,10 @@ details.how p { margin:6px 0 0; max-width:60em; }
+@@ -724,3 +724,10 @@ details.how p { margin:6px 0 0; max-width:60em; }
    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
    body > div[style*="B98B4B"] { display:none !important; }
  }
@@ -231,15 +231,16 @@ index b3ad4ce..70ededa 100644
 +.detail-table.season td small, .detail-table.kgroups td small { display:block; }
 +.season-table + .dash-panel, .kg-table + .dash-panel { margin-top:26px; }
 diff --git a/auctions-detailed.html b/auctions-detailed.html
-index e3c4bfd..b618301 100644
+index 6add876..cfe64dc 100644
 --- a/auctions-detailed.html
 +++ b/auctions-detailed.html
-@@ -87,6 +87,31 @@ rail: false
+@@ -88,6 +88,32 @@ rail: false
        <details class="how"><summary>How this is worked out</summary><p>From the first sale of the year to the end of the chosen period, against the same sale numbers a year earlier, so the two years cover the same weeks. Small figures show the change on a year earlier.</p></details>
      </div>
    </section>
-+  <section class="detail-sec" id="seasonal">
++  <section class="detail-sec ctc-only" id="seasonal">
 +    <h2 class="label rule">Prices for the time of year</h2>
++    <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
 +    <div class="dash">
 +      <div class="dash-controls">
 +        <label class="dash-field"><span>Origin</span><select name="s-origin"></select></label>
@@ -263,15 +264,16 @@ index e3c4bfd..b618301 100644
 +      <details class="how"><summary>How this is worked out</summary><p>KTDA factories east and west of the Rift Valley are run for smallholder growers; estates are plantation companies; independents are privately owned factories that buy leaf from growers, with Nyayo Tea Zones. "Against Kenya average" is the group's average price less the average for all Kenyan teas sold in the same period. Small figures show the change on the period before.</p></details>
 +    </div>
 +  </section>
-   <section class="detail-sec" id="primary-secondary">
+   <section class="detail-sec ctc-only" id="primary-secondary">
      <h2 class="label rule">Primary and secondary grades</h2>
-     <div class="dash">
-@@ -111,6 +136,19 @@ rail: false
+     <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
+@@ -114,6 +140,20 @@ rail: false
        <details class="how"><summary>How this is worked out</summary><p>Absorption is the share of kilos offered that sold. Small figures show the change in percentage points on the period before. Lots that go unsold are often offered again at a later sale, and count as offered each time.</p></details>
      </div>
    </section>
-+  <section class="detail-sec" id="unsold">
++  <section class="detail-sec ctc-only" id="unsold">
 +    <h2 class="label rule">Unsold teas by grade and origin</h2>
++    <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
 +    <div class="dash">
 +      <div class="dash-controls">
 +        <label class="dash-field"><span>Origin</span><select name="uo-origin"></select></label>
@@ -283,6 +285,6 @@ index e3c4bfd..b618301 100644
 +      <details class="how"><summary>How this is worked out</summary><p>Kilos offered that did not sell at the auction or straight after it. Withdrawn lots are not marked separately in the sale records, so every lot offered and not sold counts here. Unsold lots are often offered again at a later sale and count as offered each time. In the grid, the darker the cell, the larger the share left unsold; hover for kilos. Small figures show the change in percentage points on the period before, where red means more tea went unsold.</p></details>
 +    </div>
 +  </section>
-   <section class="detail-sec" id="price-bands">
+   <section class="detail-sec ctc-only" id="price-bands">
      <h2 class="label rule">Price bands</h2>
-     <div class="dash">
+     <p class="ctc-note">Orthodox tea is not sold by these grades, so this section covers CTC tea only. Choose All teas or a CTC type under Tea to see it.</p>
