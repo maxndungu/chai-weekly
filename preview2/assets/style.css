@@ -724,3 +724,10 @@ details.how p { margin:6px 0 0; max-width:60em; }
   * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
   body > div[style*="B98B4B"] { display:none !important; }
 }
+/* detailed report: unsold grid and seasonal table */
+.un-grid td.un-cell { color:var(--ink); }
+.un-grid td.un-cell.hot { color:#fff; font-weight:600; }
+.un-grid th.num, .un-grid td.num { min-width:44px; }
+.un-top { margin-top:10px; }
+.detail-table.season td small, .detail-table.kgroups td small { display:block; }
+.season-table + .dash-panel, .kg-table + .dash-panel { margin-top:26px; }
