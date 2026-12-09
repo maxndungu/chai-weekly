@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612090409">
+  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612090416">
   
 
 <script>
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script>
 // When the site's figures were last updated (the build time), and a short Nairobi-time label for it,
 // shown next to an "in progress" sale: e.g. "Updated Mon 23 Nov, 2:13 pm".
-window.CHAI_UPDATED = 1796789372000;
+window.CHAI_UPDATED = 1796789763000;
 window.chaiUpdated = function () {
   try {
     var d = new Date(window.CHAI_UPDATED);
@@ -147,7 +147,7 @@ window.chaiUpdated = function () {
     <div class="rl-track"><div class="rl-fill"></div></div>
     <p class="rl-sub">Every sale since 2009, by origin, tea and grade. This takes a few seconds the first time.</p>
   </div>
-  <div id="detail" data-src="/preview2/assets/data/origin-sales.json?v=1796789372">
+  <div id="detail" data-src="/preview2/assets/data/origin-sales.json?v=1796789763">
   <section class="detail-sec" id="market-notes">
     <h2 class="label rule">Market notes</h2>
     <div class="notes"></div>
@@ -189,7 +189,7 @@ window.chaiUpdated = function () {
     </div>
   </section>
   </div>
-  <div id="detail-more" hidden data-src="/preview2/assets/data/origin-sales.json?v=1796789372" data-bands="/preview2/assets/data/price-bands.json?v=1796789372" data-fx="/preview2/assets/data/kes-usd.json?v=1796789372" data-grades="/preview2/assets/data/grades/" data-buyers="/preview2/assets/data/buyers/"></div>
+  <div id="detail-more" hidden data-src="/preview2/assets/data/origin-sales.json?v=1796789763" data-bands="/preview2/assets/data/price-bands.json?v=1796789763" data-fx="/preview2/assets/data/kes-usd.json?v=1796789763" data-grades="/preview2/assets/data/grades/" data-buyers="/preview2/assets/data/buyers/"></div>
   <section class="detail-sec" id="year-to-date">
     <h2 class="label rule">Year to date</h2>
     <div class="dash">
@@ -199,6 +199,31 @@ window.chaiUpdated = function () {
       <div class="detail-table-wrap ytd-table"></div>
       <div class="dash-pies two ytd-pies"></div>
       <details class="how"><summary>How this is worked out</summary><p>From the first sale of the year to the end of the chosen period, against the same sale numbers a year earlier, so the two years cover the same weeks. Small figures show the change on a year earlier.</p></details>
+    </div>
+  </section>
+  <section class="detail-sec" id="seasonal">
+    <h2 class="label rule">Prices for the time of year</h2>
+    <div class="dash">
+      <div class="dash-controls">
+        <label class="dash-field"><span>Origin</span><select name="s-origin"></select></label>
+        <label class="dash-field"><span>Chart</span><select name="s-grade"></select></label>
+        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="season">CSV</button></div>
+      </div>
+      <div class="detail-table-wrap season-table"></div>
+      <figure class="dash-panel"><figcaption><span class="dash-panel-h season-h"></span></figcaption><div class="chart dash-chart season-chart"></div></figure>
+      <details class="how"><summary>How this is worked out</summary><p>Each grade's average price in the chosen period against its average for the same weeks of the five years before: the same sale numbers, plus the sale either side, so a week's shift in the calendar does not matter. The five-year average is weighted by kilos sold. Lowest and highest year are the averages of the weakest and strongest of those years. Tea seasons move prices every year, so this shows whether a price is high or low for the time of year, not just against last week. Before 2014 fewer earlier years are available.</p></details>
+    </div>
+  </section>
+  <section class="detail-sec" id="ke-groups">
+    <h2 class="label rule">Kenyan factory groups side by side</h2>
+    <div class="dash">
+      <div class="dash-controls">
+        <label class="dash-field"><span>Figure</span><select name="k-fig"></select></label>
+        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="kgroups">CSV</button></div>
+      </div>
+      <div class="detail-table-wrap kg-table"></div>
+      <figure class="dash-panel"><figcaption><span class="dash-panel-h kg-h"></span></figcaption><div class="chart dash-chart kg-chart"></div></figure>
+      <details class="how"><summary>How this is worked out</summary><p>KTDA factories east and west of the Rift Valley are run for smallholder growers; estates are plantation companies; independents are privately owned factories that buy leaf from growers, with Nyayo Tea Zones. "Against Kenya average" is the group's average price less the average for all Kenyan teas sold in the same period. Small figures show the change on the period before.</p></details>
     </div>
   </section>
   <section class="detail-sec" id="primary-secondary">
@@ -223,6 +248,19 @@ window.chaiUpdated = function () {
       <figure class="dash-panel"><figcaption><span class="dash-panel-h">Kenyan factory groups, CTC absorption sale by sale</span></figcaption><div class="chart dash-chart ab-chart"></div></figure>
       <div class="detail-table-wrap ab-table"></div>
       <details class="how"><summary>How this is worked out</summary><p>Absorption is the share of kilos offered that sold. Small figures show the change in percentage points on the period before. Lots that go unsold are often offered again at a later sale, and count as offered each time.</p></details>
+    </div>
+  </section>
+  <section class="detail-sec" id="unsold">
+    <h2 class="label rule">Unsold teas by grade and origin</h2>
+    <div class="dash">
+      <div class="dash-controls">
+        <label class="dash-field"><span>Origin</span><select name="uo-origin"></select></label>
+        <div class="dash-field dl-field"><span>Download</span><button type="button" class="chip dl" data-dl="unsold">CSV</button></div>
+      </div>
+      <div class="detail-table-wrap un-table"></div>
+      <div class="detail-table-wrap un-grid-wrap"></div>
+      <p class="fine un-top"></p>
+      <details class="how"><summary>How this is worked out</summary><p>Kilos offered that did not sell at the auction or straight after it. Withdrawn lots are not marked separately in the sale records, so every lot offered and not sold counts here. Unsold lots are often offered again at a later sale and count as offered each time. In the grid, the darker the cell, the larger the share left unsold; hover for kilos. Small figures show the change in percentage points on the period before, where red means more tea went unsold.</p></details>
     </div>
   </section>
   <section class="detail-sec" id="price-bands">
@@ -257,8 +295,8 @@ window.chaiUpdated = function () {
       <div class="chart dash-chart grade-chart"></div>
     </figure>
   </div>
-  <script defer src="/preview2/assets/detailed-load.js?v=1796789372"></script>
-  <script defer src="/preview2/assets/grades.js?v=1796789372"></script>
+  <script defer src="/preview2/assets/detailed-load.js?v=1796789763"></script>
+  <script defer src="/preview2/assets/grades.js?v=1796789763"></script>
   
   </section>
   <section class="detail-sec" id="price-range">
@@ -303,11 +341,11 @@ window.chaiUpdated = function () {
   <details class="how detail-notes"><summary>How the figures are worked out</summary><p>Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. The period above applies to every section. For one sale, changes compare with the sale before; for a month, with the month before; for a year or a run of sales, with the same sales a year earlier. A year ago means the same sale numbers, or the same month, a year earlier. Where a figure is missing, the records for that sale do not support one.</p></details>
   </div>
   </div>
-  <script defer src="/preview2/assets/pie.js?v=1796789372"></script>
+  <script defer src="/preview2/assets/pie.js?v=1796789763"></script>
   <script>document.getElementById("report-pdf").addEventListener("click", function () { window.print(); });</script>
-  <script defer src="/preview2/assets/detailed.js?v=1796789372"></script>
-  <script defer src="/preview2/assets/detailed-more.js?v=1796789372"></script>
-  <script defer src="/preview2/assets/detailed-nav.js?v=1796789372"></script>
+  <script defer src="/preview2/assets/detailed.js?v=1796789763"></script>
+  <script defer src="/preview2/assets/detailed-more.js?v=1796789763"></script>
+  <script defer src="/preview2/assets/detailed-nav.js?v=1796789763"></script>
   <p class="fine"><a href="/preview2/auctions/">← Back to the Mombasa auction, sale by sale</a></p>
 </article>
 </main>
