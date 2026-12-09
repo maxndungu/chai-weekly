@@ -609,6 +609,10 @@ i.pb-key, .dash-legend i.pb-key, .dash-tip-row i.pb-key { display:inline-block; 
 .report-main { min-width:0; }
 .report-main .detail-bar { margin-top:0; }
 .report-main .detail-sec.is-off { display:none; }
+/* sections that only exist for CTC grades step aside when Orthodox is chosen */
+.ctc-note { display:none; margin:10px 0 0; padding:14px 16px; background:var(--box); border-left:3px solid #B98B4B; font:15px var(--sans); color:var(--muted); }
+html[data-tea="O"] .detail-sec.ctc-only > :not(h2):not(.ctc-note):not(.rn-pager) { display:none !important; }
+html[data-tea="O"] .detail-sec.ctc-only > .ctc-note { display:block; }
 /* loading panel and bar on the detailed report */
 .report-main.is-loading .detail-sec, .report-main.is-loading .rn-pager { display:none !important; }
 .report-loading { margin:26px 0 40px; padding:26px 26px 22px; background:var(--box); border:1px solid var(--hair); border-top:3px solid #173E32; transition:opacity .35s; }
