@@ -1,0 +1,324 @@
+diff --git a/assets/detailed-nav.js b/assets/detailed-nav.js
+index 9fb688a..b90aebb 100644
+--- a/assets/detailed-nav.js
++++ b/assets/detailed-nav.js
+@@ -3,12 +3,12 @@
+ (function () {
+   var nav = document.getElementById("report-nav"), main = document.querySelector(".report-main");
+   if (!nav || !main) return;
+-  var GROUPS = [["This week", ["market-notes", "by-origin", "price-moves"]], ["Trends", ["year-on-year", "year-to-date", "seasonal", "ke-groups", "primary-secondary", "absorption", "unsold"]],
++  var GROUPS = [["At a glance", ["overview"]], ["This week", ["market-notes", "by-origin", "price-moves"]], ["Trends", ["year-on-year", "year-to-date", "seasonal", "ke-groups", "primary-secondary", "absorption", "unsold"]],
+     ["Prices", ["price-bands", "detailed", "price-range", "shilling"]], ["Who buys", ["buyers"]]];
+-  var NAMES = { "market-notes": "Market notes", "by-origin": "Sale by origin", "price-moves": "Price moves", "year-on-year": "This year vs last", "year-to-date": "Year to date",
++  var NAMES = { overview: "Overview", "market-notes": "Market notes", "by-origin": "Sale by origin", "price-moves": "Price moves", "year-on-year": "This year vs last", "year-to-date": "Year to date",
+     "primary-secondary": "Primary and secondary", seasonal: "Time of year", "ke-groups": "Kenyan groups", unsold: "Unsold teas", absorption: "Absorption", "price-bands": "Price bands", detailed: "Grade prices", "price-range": "Lowest and highest", shilling: "Shilling", buyers: "Buyers" };
+   var I = function (d) { return '<svg class="rn-ic" viewBox="0 0 20 20" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+-  var ICONS = { "market-notes": "M4 4h12M4 8h12M4 12h8M4 16h10", "by-origin": "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M3 10h14M10 3c-3 4-3 10 0 14M10 3c3 4 3 10 0 14",
++  var ICONS = { overview: "M3 3h6v8H3zM11 3h6v5h-6zM11 10h6v7h-6zM3 13h6v4H3z", "market-notes": "M4 4h12M4 8h12M4 12h8M4 16h10", "by-origin": "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M3 10h14M10 3c-3 4-3 10 0 14M10 3c3 4 3 10 0 14",
+     "price-moves": "M3 3h6v6H3zM11 3h6v6h-6zM3 11h6v6H3zM11 11h6v6h-6z", "year-on-year": "M3 16l4-5 4 3 6-8M3 3v14h14", "year-to-date": "M3 5h14v12H3zM3 9h14M7 3v4M13 3v4",
+     "primary-secondary": "M10 3l7 4-7 4-7-4zM3 11l7 4 7-4", absorption: "M4 15a7 7 0 1 1 12 0M10 15l3-5", seasonal: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 6v4l3 2", "ke-groups": "M3 17V8M7 17V4M11 17V10M15 17V6", unsold: "M4 6h12l-1 11H5zM8 6V3h4v3M8 10l4 4M12 10l-4 4", "price-bands": "M4 17V9M8 17V5M12 17v-6M16 17V7",
+     detailed: "M3 4h14v12H3zM3 8h14M3 12h14M8 4v12", "price-range": "M3 10h14M6 7v6M14 7v6", shilling: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M8 7h4M8 10h4M10 7v6",
+@@ -56,7 +56,7 @@
+     }
+   }
+   build();
+-  show((location.hash || "").slice(1) || "market-notes");
++  show((location.hash || "").slice(1) || "overview");
+   // the shilling section appears once it has data
+   document.addEventListener("cwd:change", function () { setTimeout(function () { var n = Object.keys(secs).filter(avail).length; if (n !== order.length) { build(); show(all ? "all" : current); } }, 0); });
+   window.addEventListener("beforeprint", function () { main.classList.add("printing"); document.querySelectorAll("details.how").forEach(function (d) { d.dataset.was = d.open ? "1" : ""; d.open = true; }); });
+diff --git a/assets/detailed-overview.js b/assets/detailed-overview.js
+new file mode 100644
+index 0000000..50b9ae1
+--- /dev/null
++++ b/assets/detailed-overview.js
+@@ -0,0 +1,137 @@
++/* Detailed auction report: the Overview section. A headline for the chosen period, a row of figure tiles,
++   offered and sold sale by sale, average price by origin, a table of origins with status badges, absorption
++   for the Kenyan factory groups, and a short pointer to the section worth reading next.
++   Uses the figures and formatting from detailed.js (window.CWD.api) and redraws on "cwd:change". */
++(function () {
++  var sec = document.getElementById("overview"), box = sec && sec.querySelector(".ov");
++  if (!box) return;
++  var S = window.CWD = window.CWD || {};
++  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
++  var COL = { KE: "#2a6fdb", UG: "#f28e2b", RW: "#2ca25f", TZ: "#e15759", BI: "#8e6bd1", OTHER: "#8a8f87", "KE-E": "#2a6fdb", "KE-W": "#f28e2b", "KE-ES": "#2ca25f", "KE-IN": "#d4a514" };
++  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
++
++  function go(id) { var a = document.querySelector('#report-nav [data-sec="' + id + '"]'); if (a) a.click(); }
++  function where(P) {
++    if (P.mode === "sale") return "sale " + P.last;
++    if (P.mode === "month") return P.label;
++    if (P.mode === "year") return P.y;
++    if (P.mode === "last") return "the last " + P.n + " sales";
++    return P.label.replace(/^Sales/, "sales").replace(/, \d{4}$/, "");
++  }
++  function words(v) { return v >= 1e6 ? (v / 1e6).toFixed(2) + " million kg" : Math.round(v / 1e3).toLocaleString("en") + " thousand kg"; }
++  function centsMove(d) {
++    var c = Math.round(Math.abs(d) * 100);
++    return S.unit === "usd" && c >= 100 ? "$" + Math.abs(d).toFixed(2) : c + (c === 1 ? " cent" : " cents");
++  }
++  function spark(vals) {
++    var v = vals.filter(function (x) { return x != null; });
++    if (v.length < 2) return "";
++    var lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), W = 120, H = 30, n = vals.length, d = "", pen = false, lx = 0, ly = 0;
++    vals.forEach(function (x, i) {
++      if (x == null) { pen = false; return; }
++      lx = (i * W / Math.max(1, n - 1)); ly = 3 + (hi - x) * (H - 6) / ((hi - lo) || 1);
++      d += (pen ? "L" : "M") + lx.toFixed(1) + " " + ly.toFixed(1); pen = true;
++    });
++    return '<svg class="ov-spark" viewBox="-3 0 ' + (W + 6) + " " + H + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '"/><circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="2.6"/></svg>';
++  }
++  function badge(kind, text) { return '<span class="ov-badge ' + kind + '">' + esc(text) + "</span>"; }
++
++  function render() {
++    var A = S.api, P = S.period;
++    if (!A || !P) return;
++    var cmp = P.cmp && P.cmp.list, cmpLabel = P.cmp ? P.cmp.label : null;
++    var a = A.aggP(P.list, "ALL"), b = A.aggP(cmp, "ALL");
++    var tea = A.TEA_NAME[S.tea];
++    var h = '<header class="ov-head"><p class="ov-eyebrow">' + esc(P.label) + " · " + esc(tea) + "</p><h3 class=\"ov-title\">Where " + esc(where(P)) + " stands</h3>";
++    if (!a) { box.innerHTML = h + '<p class="ov-sub">No ' + esc(tea) + " figures for this period. Choose another period or tea above.</p></header>"; return; }
++    var pr = A.fig(a, "price"), pb = A.fig(b, "price"), ab = A.fig(a, "abs");
++    var sub = words(a.sold) + " sold out of " + words(a.off) + " offered, so " + Math.round(ab) + "% found a buyer. The average price was " + A.price(pr);
++    if (pb != null && pr != null) { var d = pr - pb; sub += Math.round(d * 100) === 0 ? ", unchanged on " + cmpLabel : ", " + (d > 0 ? "up " : "down ") + centsMove(d) + " on " + cmpLabel; }
++    h += '<p class="ov-sub">' + esc(sub) + ".</p></header>";
++
++    /* tiles */
++    var series = P.series.slice(-13), per = series.map(function (p) { return A.aggP([p], "ALL"); }), perKe = series.map(function (p) { return A.aggP([p], "KE"); });
++    var ke = A.aggP(P.list, "KE"), keb = A.aggP(cmp, "KE");
++    var vs = cmpLabel ? "on " + cmpLabel : "";
++    var tiles = [
++      ["Kilos offered", A.kg(a.off), A.change(a.off, b && b.off, "off"), per.map(function (x) { return A.fig(x, "off"); })],
++      ["Kilos sold", A.kg(a.sold), A.change(a.sold, b && b.sold, "sold"), per.map(function (x) { return A.fig(x, "sold"); })],
++      ["Absorption", A.pct(ab), A.change(ab, A.fig(b, "abs"), "abs"), per.map(function (x) { return A.fig(x, "abs"); })],
++      ["Average price", A.price(pr), A.change(pr, pb, "price"), per.map(function (x) { return A.fig(x, "price"); })],
++      ["Kenya average", A.price(A.fig(ke, "price")), A.change(A.fig(ke, "price"), A.fig(keb, "price"), "price"), perKe.map(function (x) { return A.fig(x, "price"); })]
++    ];
++    h += '<div class="ov-tiles">' + tiles.map(function (t) {
++      return '<div class="ov-tile"><p class="ov-tl">' + esc(t[0]) + '</p><p class="ov-tv">' + t[1] + '</p><p class="ov-tc">' + (cmpLabel && t[2] !== "–" ? t[2] + ' <span class="ov-vs">' + esc(vs) + "</span>" : '<span class="ov-vs">' + (cmpLabel ? "No figure for " + esc(cmpLabel) : "&nbsp;") + "</span>") + "</p>" + spark(t[3]) + "</div>";
++    }).join("") + "</div>";
++
++    /* offered and sold, sale by sale */
++    var bars = P.series.slice(P.mode === "sale" ? -26 : -52), inP = {}, sl = A.sales;
++    P.list.forEach(function (p) { inP[p[0] + "|" + p[1]] = 1; });
++    var bv = bars.map(function (p) { var x = A.aggP([p], "ALL"); var row = (sl[p[0]] || []).find(function (r) { return r.sale === p[1]; }); return { p: p, off: x ? x.off : 0, sold: x ? x.sold : 0, date: row ? row.date : "" }; });
++    var max = Math.max.apply(null, bv.map(function (x) { return x.off; }).concat([1])), narrow = window.innerWidth < 560, W = narrow ? 360 : 640, H = narrow ? 210 : 270, L = narrow ? 34 : 44, B = 24, T = 8, bw = (W - L) / Math.max(bv.length, 1);
++    var mag = Math.pow(10, Math.floor(Math.log10(max))), step = [1, 2, 2.5, 5, 10].map(function (m) { return m * mag / 4; }).find(function (s) { return max / s <= 5; }) || mag;
++    var top = Math.ceil(max / step) * step, yy = function (v) { return T + (top - v) * (H - T - B) / top; }, svg = "";
++    for (var v = 0; v <= top + step / 1e6; v += step) svg += '<line class="grid" x1="' + L + '" x2="' + W + '" y1="' + yy(v) + '" y2="' + yy(v) + '"/><text class="tick" x="' + (L - 6) + '" y="' + (yy(v) + 4) + '" text-anchor="end">' + (v / 1e6).toFixed(v && step < 1e6 ? 1 : 0) + "M</text>";
++    bv.forEach(function (x, i) {
++      var x0 = L + i * bw + bw * 0.18, w = bw * 0.64, on = inP[x.p[0] + "|" + x.p[1]] ? " on" : "";
++      var tip = "Sale " + x.p[1] + (x.p[0] !== P.y ? " of " + x.p[0] : "") + (x.date ? ", " + (+x.date.slice(8)) + " " + MONTHS[+x.date.slice(5, 7) - 1] : "") + ": " + A.kg(x.off) + " kg offered, " + A.kg(x.sold) + " kg sold";
++      svg += '<g class="ov-bar' + on + '"><title>' + esc(tip) + '</title><rect class="off" x="' + x0.toFixed(1) + '" y="' + yy(x.off).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (yy(0) - yy(x.off)).toFixed(1) + '" rx="2"/>' +
++        '<rect class="sold" x="' + x0.toFixed(1) + '" y="' + yy(x.sold).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + (yy(0) - yy(x.sold)).toFixed(1) + '" rx="2"/></g>';
++      var ev = narrow ? 6 : 4; if (i === bv.length - 1 || (!narrow && bv.length <= 13) || (i % ev === 0 && bv.length - 1 - i >= ev / 2)) svg += '<text class="tick" x="' + (x0 + w / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + x.p[1] + "</text>";
++    });
++    var chart = '<section class="ov-card ov-wide"><header class="ov-card-h"><h4>Offered and sold, sale by sale</h4><span class="ov-legend"><i class="k-off"></i>Offered<i class="k-sold"></i>Sold</span></header>' +
++      '<svg class="ov-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Kilos offered and sold at each sale">' + svg + "</svg>" +
++      '<p class="ov-foot">Sale numbers along the bottom. Darker bars are the period chosen above.</p></section>';
++
++    /* average price by origin */
++    var ORIG = ["KE", "UG", "RW", "TZ", "BI", "OTHER"], list = "";
++    ORIG.forEach(function (o) {
++      var x = A.aggP(P.list, o), y = A.aggP(cmp, o); if (!x || !x.sold) return;
++      list += '<li><i style="background:' + COL[o] + '"></i><span class="ov-ln"><b>' + esc(A.NAME[o].replace(", all", "")) + "</b><small>" + A.kg(x.sold) + ' kg sold</small></span><span class="ov-lv"><b>' + A.price(A.fig(x, "price")) + "</b>" + A.change(A.fig(x, "price"), A.fig(y, "price"), "price", "small") + "</span></li>";
++    });
++    var origins = '<section class="ov-card"><header class="ov-card-h"><h4>Average price by origin</h4><span class="ov-unit">' + (S.unit === "usd" ? "US$/kg" : "US¢/kg") + "</span></header>" +
++      '<ul class="ov-list">' + list + '</ul><p class="ov-more"><a href="#by-origin" data-go="by-origin">Sale by origin →</a></p></section>';
++
++    /* status table */
++    var ROWS = ["KE-E", "KE-W", "KE-ES", "KE-IN", "UG", "RW", "TZ", "BI"], tr = "", moves = [];
++    ROWS.forEach(function (o) {
++      var x = A.aggP(P.list, o), y = A.aggP(cmp, o); if (!x || !x.sold) return;
++      var p1 = A.fig(x, "price"), p0 = A.fig(y, "price"), a1 = A.fig(x, "abs"), bs = [];
++      if (p0) { var r = (p1 - p0) / p0; if (r >= 0.03) bs.push(badge("up", "Firmer")); else if (r <= -0.03) bs.push(badge("down", "Easier")); moves.push({ o: o, d: p1 - p0, r: r, p: p1 }); }
++      if (a1 != null && a1 < 80) bs.push(badge("warn", "Slow selling"));
++      if (!bs.length) bs.push(badge("flat", "Steady"));
++      tr += '<tr><th scope="row"><i style="background:' + COL[o] + '"></i>' + esc(A.SHORT[o]) + '</th><td class="num sm-hide">' + A.price(p1) + '</td><td class="num">' + (p0 != null ? A.change(p1, p0, "price") : "–") +
++        '</td><td class="num sm-hide">' + A.pct(a1) + '</td><td class="ov-st">' + bs.join(" ") + "</td></tr>";
++    });
++    var table = '<section class="ov-card ov-wide"><header class="ov-card-h"><h4>Worth a second look</h4><span class="ov-unit">' + (cmpLabel ? "against " + esc(cmpLabel) : "") + "</span></header>" +
++      '<div class="ov-tw"><table class="ov-table"><thead><tr><th>Origin</th><th class="num sm-hide">Average</th><th class="num">Change</th><th class="num sm-hide">Absorption</th><th>Status</th></tr></thead><tbody>' + tr + "</tbody></table></div>" +
++      '<p class="ov-foot">Firmer or easier: the average price moved 3% or more. Slow selling: under 80% of the kilos offered sold.</p></section>';
++
++    /* absorption by Kenyan group */
++    var bars2 = "";
++    ["KE-E", "KE-W", "KE-ES", "KE-IN"].forEach(function (o) {
++      var x = A.aggP(P.list, o); if (!x || !x.off) return;
++      var v = x.sold / x.off * 100;
++      bars2 += '<li><p><b>' + esc(A.SHORT[o]) + "</b><span>" + Math.round(v) + '%</span></p><div class="ov-track"><div style="width:' + Math.min(100, v).toFixed(1) + "%;background:" + COL[o] + '"></div></div><small>' + A.kg(x.sold) + " of " + A.kg(x.off) + " kg sold</small></li>";
++    });
++    var groups = '<section class="ov-card"><header class="ov-card-h"><h4>Absorption by Kenyan group</h4></header><ul class="ov-prog">' + (bars2 || '<li><small>No Kenyan figures for this choice.</small></li>') +
++      '</ul><p class="ov-more"><a href="#ke-groups" data-go="ke-groups">Kenyan groups →</a></p></section>';
++
++    /* worth a look */
++    var tip = "";
++    if (moves.length) {
++      moves.sort(function (m, n) { return Math.abs(n.d) - Math.abs(m.d); });
++      var m = moves[0];
++      if (Math.round(m.d * 100) !== 0) tip = A.NAME[m.o] + " teas averaged " + A.price(m.p) + ", " + (m.d > 0 ? "up " : "down ") + centsMove(m.d) + " on " + cmpLabel + ", the largest price move of the origins above.";
++    }
++    if (!tip) tip = moves.length ? "Prices held close to " + cmpLabel + " across the origins." : "There are no " + tea + " figures for " + (cmpLabel || "the period before") + " to compare with. The sections below show this period on its own.";
++    var gradeOk = S.tea !== "O";
++    var note = '<aside class="ov-call"><div class="ov-call-ic" aria-hidden="true">i</div><div><p class="ov-call-h">Worth a look</p><p>' + esc(tip) + '</p><p class="ov-call-btns">' +
++      (gradeOk ? '<button type="button" class="chip ov-go-main" data-go="price-moves">See price moves by grade</button>' : '<button type="button" class="chip ov-go-main" data-go="year-on-year">This year against last</button>') +
++      '<button type="button" class="chip" data-go="market-notes">Read the market notes</button></p></div></aside>';
++
++    box.innerHTML = h + '<div class="ov-grid">' + chart + origins + table + groups + "</div>" + note;
++    box.querySelectorAll("[data-go]").forEach(function (el) { el.addEventListener("click", function (e) { e.preventDefault(); go(el.dataset.go); }); });
++  }
++  document.addEventListener("cwd:change", function () { setTimeout(render, 0); });
++})();
+diff --git a/assets/detailed.js b/assets/detailed.js
+index 2c89d3a..cec3cd9 100644
+--- a/assets/detailed.js
++++ b/assets/detailed.js
+@@ -342,6 +342,7 @@
+     S.period = buildPeriod();
+     periodControls();
+     window.CWDsales = sales;
++    S.api = { aggP: aggP, fig: fig, price: price, kg: kg, pct: pct, change: change, NAME: NAME, SHORT: SHORT, TEA_NAME: TEA_NAME, sales: sales };
+     all();
+     document.dispatchEvent(new Event("cwd:change"));
+   });
+diff --git a/assets/style.css b/assets/style.css
+index 21a8e6a..22817b4 100644
+--- a/assets/style.css
++++ b/assets/style.css
+@@ -731,3 +731,103 @@ details.how p { margin:6px 0 0; max-width:60em; }
+ .un-top { margin-top:10px; }
+ .detail-table.season td small, .detail-table.kgroups td small { display:block; }
+ .season-table + .dash-panel, .kg-table + .dash-panel { margin-top:26px; }
++
++/* Detailed report, dashboard look: compact title, sections and the period bar as white cards, Overview section */
++.report-app { --card:#FFFDF8; --card-line:#E4DED0; --card-sh:0 1px 2px rgba(23,62,50,.06), 0 6px 18px -12px rgba(23,62,50,.25); }
++.report-app > .headline { font-size:clamp(28px, 3.4vw, 40px); margin-bottom:6px; }
++.report-app > .deck { font-size:clamp(15px, 1.5vw, 18px); max-width:62em; color:var(--muted); margin-bottom:0; }
++.report-app .report-shell { background:#F4F0E6; border-radius:16px; padding:14px; gap:16px; }
++.report-app .report-main .detail-bar { background:var(--card); border:1px solid var(--card-line); border-radius:12px; box-shadow:var(--card-sh); top:8px; }
++.report-app .report-main .detail-sec { background:var(--card); border:1px solid var(--card-line); border-radius:12px; box-shadow:var(--card-sh); padding:clamp(14px, 2.4vw, 26px); margin-top:14px; }
++.report-app .report-main .detail-sec#overview { background:transparent; border:0; box-shadow:none; padding:0; }
++.report-app .report-main:not(.show-all) #overview > h2.label { display:none; }
++.report-app .report-main .detail-notes { margin-top:14px; }
++.report-app .rn-pager { border-bottom:0; }
++.ov-head { background:var(--card); border:1px solid var(--card-line); border-radius:12px; box-shadow:var(--card-sh); padding:18px 22px; border-left:4px solid #173E32; }
++.ov-eyebrow { margin:0 0 4px; font:600 11px/1.3 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#B98B4B; }
++.ov-title { margin:0; font:400 clamp(26px, 3vw, 34px)/1.1 var(--display); color:#173E32; }
++.ov-sub { margin:8px 0 0; font:400 15px/1.5 var(--sans); color:var(--ink-2); max-width:58em; }
++.ov-tiles { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:12px; margin-top:14px; }
++.ov-tile { background:var(--card); border:1px solid var(--card-line); border-radius:12px; box-shadow:var(--card-sh); padding:14px 14px 10px; min-width:0; }
++.ov-tl { margin:0; font:600 11px/1.3 var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
++.ov-tv { margin:6px 0 2px; font:600 clamp(22px, 2.2vw, 28px)/1.1 var(--sans); color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
++.ov-tc { margin:0; font:500 12.5px/1.4 var(--sans); min-height:1.4em; }
++.ov-tc .up { color:var(--accent); } .ov-tc .down { color:#b0402b; } .ov-tc .flat { color:var(--muted); }
++.ov-vs { color:var(--muted); font-weight:400; }
++.ov-spark { display:block; width:100%; height:30px; margin-top:8px; overflow:visible; }
++.ov-spark path { fill:none; stroke:#2a6fdb; stroke-width:1.6; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
++.ov-spark circle { fill:#f28e2b; }
++.ov-grid { display:grid; grid-template-columns:minmax(0, 1.75fr) minmax(0, 1fr); gap:14px; margin-top:14px; }
++.ov-card { background:var(--card); border:1px solid var(--card-line); border-radius:12px; box-shadow:var(--card-sh); padding:16px 18px; min-width:0; display:flex; flex-direction:column; }
++.ov-card-h { display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:10px; }
++.ov-card-h h4 { margin:0; font:600 15px/1.3 var(--sans); color:var(--ink); }
++.ov-unit, .ov-legend { font:500 12px/1.3 var(--sans); color:var(--muted); white-space:nowrap; }
++.ov-legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 5px 0 12px; vertical-align:-1px; }
++.ov-legend i.k-off { background:#bcd4f6; } .ov-legend i.k-sold { background:#2a6fdb; }
++.ov-chart { width:100%; height:auto; display:block; }
++.ov-chart .grid { stroke:var(--card-line); }
++.ov-chart .tick { font:500 11px var(--sans); fill:var(--muted); }
++.ov-bar .off { fill:#dbe7f8; } .ov-bar .sold { fill:#9dbdec; }
++.ov-bar.on .off { fill:#bcd4f6; } .ov-bar.on .sold { fill:#2a6fdb; }
++.ov-bar:hover rect { opacity:.8; }
++.ov-foot { margin:8px 0 0; font:400 12px/1.45 var(--sans); color:var(--muted); }
++.ov-list, .ov-prog { list-style:none; margin:0; padding:0; flex:1; }
++.ov-list li { display:flex; align-items:center; gap:10px; padding:9px 0; border-top:1px solid var(--card-line); }
++.ov-list li:first-child { border-top:0; }
++.ov-list i, .ov-table i { flex:none; display:inline-block; width:9px; height:9px; border-radius:50%; }
++.ov-table i { margin-right:8px; vertical-align:0; }
++.ov-ln { flex:1; min-width:0; display:flex; flex-direction:column; font:400 14px/1.3 var(--sans); }
++.ov-ln small, .ov-prog small { color:var(--muted); font-size:12px; }
++.ov-lv { text-align:right; display:flex; flex-direction:column; font:400 14px/1.3 var(--sans); font-variant-numeric:tabular-nums; }
++.ov-lv small { font-size:11.5px; } .ov-lv .up { color:var(--accent); } .ov-lv .down { color:#b0402b; } .ov-lv .flat { color:var(--muted); }
++.ov-more { margin:10px 0 0; font:600 13px var(--sans); }
++.ov-more a { color:var(--accent); text-decoration:none; }
++.ov-more a:hover { text-decoration:underline; }
++.ov-tw { overflow-x:auto; }
++.ov-table { width:100%; border-collapse:collapse; font:400 14px/1.3 var(--sans); font-variant-numeric:tabular-nums; }
++.ov-table th, .ov-table td { padding:9px 8px; border-top:1px solid var(--card-line); text-align:left; white-space:nowrap; }
++.ov-table thead th { border-top:0; font:600 11px/1.3 var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding-top:0; }
++.ov-table th:first-child, .ov-table td:first-child { padding-left:0; }
++.ov-table tbody th { font-weight:600; }
++.ov-table .num { text-align:right; }
++.ov-table .up { color:var(--accent); } .ov-table .down { color:#b0402b; } .ov-table .flat { color:var(--muted); }
++.ov-st { white-space:normal !important; min-width:90px; }
++.ov-st .ov-badge { white-space:nowrap; margin:1px 0; }
++.ov-grid > .ov-card, .ov-call { margin-top:0; margin-bottom:0; }
++.ov-call { margin-top:14px; }
++.ov-badge { display:inline-block; padding:3px 8px; border-radius:999px; font:700 10.5px/1.2 var(--sans); letter-spacing:.08em; text-transform:uppercase; border:1px solid transparent; }
++.ov-badge.up { background:#E3F1E7; color:#1f5d34; border-color:#C5E0CD; }
++.ov-badge.down { background:#FBE7E3; color:#9b3421; border-color:#F2CBC2; }
++.ov-badge.warn { background:#FBF1DC; color:#7a5418; border-color:#EED9AE; }
++.ov-badge.flat { background:#EFEDE7; color:#5f5b53; border-color:#E0DCD2; }
++.ov-prog li { padding:8px 0; }
++.ov-prog p { display:flex; justify-content:space-between; margin:0 0 5px; font:400 14px/1.3 var(--sans); }
++.ov-prog p span { font-weight:600; font-variant-numeric:tabular-nums; }
++.ov-track { height:8px; background:#EFEDE7; border-radius:999px; overflow:hidden; margin-bottom:4px; }
++.ov-track div { height:100%; border-radius:999px; }
++.ov-call { display:flex; gap:14px; align-items:flex-start; margin-top:14px; padding:16px 18px; border-radius:12px; background:#173E32; color:#F4F0E6; }
++.ov-call-ic { flex:none; width:28px; height:28px; border-radius:50%; background:#B98B4B; color:#173E32; font:700 italic 16px/28px var(--serif); text-align:center; }
++.ov-call p { margin:0; font:400 15px/1.5 var(--sans); }
++.ov-call .ov-call-h { font:600 11px/1.3 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#E2C48E; margin-bottom:4px; }
++.ov-call-btns { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px !important; }
++.ov-call .chip { height:34px; padding:0 12px; font-size:13.5px; border-radius:8px; background:transparent; color:#F4F0E6; border:1px solid rgba(244,240,230,.4); cursor:pointer; }
++.ov-call .chip:hover { background:rgba(244,240,230,.1); }
++.ov-call .chip.ov-go-main { background:#F4F0E6; color:#173E32; border-color:#F4F0E6; font-weight:600; }
++@media (max-width: 1100px) { .ov-tiles { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
++@media (max-width: 860px) {
++  .report-app .report-shell { background:transparent; padding:0; border-radius:0; }
++  .ov-grid { grid-template-columns:minmax(0, 1fr); }
++}
++@media (max-width: 560px) {
++  .ov-tiles { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
++  .ov-tiles .ov-tile:first-child { grid-column:1 / -1; }
++  .ov-head { padding:14px 16px; }
++  .ov-card { padding:14px; }
++  .ov-table th, .ov-table td { padding:8px 5px; font-size:13px; }
++  .ov-table .sm-hide { display:none; }
++  .ov-badge { font-size:9.5px; padding:3px 6px; }
++}
++@media print { .ov-call-btns, .ov-more { display:none; } .ov-tile, .ov-card, .ov-head { box-shadow:none; break-inside:avoid; } }
++.report-app .report-main:not(.show-all) .detail-sec > h2.label { font-size:clamp(22px, 2.4vw, 26px); margin:0 0 14px; }
++.report-app .detail-sec .dash-controls { border-top:0; border-radius:10px; background:#F6F2E8; padding:12px 14px; }
++.report-app .report-main.show-all .detail-sec > h2.label { border-top:0; padding-top:0; }
+diff --git a/auctions-detailed.html b/auctions-detailed.html
+index cfe64dc..f8841b8 100644
+--- a/auctions-detailed.html
++++ b/auctions-detailed.html
+@@ -5,7 +5,7 @@ description: "Mombasa auction figures by origin, tea and grade at every sale sin
+ permalink: /auctions/detailed/
+ rail: false
+ ---
+-<article class="analysis">
++<article class="analysis report-app">
+   <p class="kicker">Markets · Detailed auction report</p>
+   <h1 class="headline">Every grade, every origin, every sale</h1>
+   <p class="deck">Kilos offered and sold, absorption and average prices at every Mombasa sale since 2009, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, down to each CTC grade.</p>
+@@ -34,6 +34,10 @@ rail: false
+     <p class="rl-sub">Every sale since 2009, by origin, tea and grade. This takes a few seconds the first time.</p>
+   </div>
+   <div id="detail" data-src="{{ '/assets/data/origin-sales.json' | relative_url }}?v={{ site.time | date: '%s' }}">
++  <section class="detail-sec" id="overview">
++    <h2 class="label rule">Overview</h2>
++    <div class="ov"></div>
++  </section>
+   <section class="detail-sec" id="market-notes">
+     <h2 class="label rule">Market notes</h2>
+     <div class="notes"></div>
+@@ -239,6 +243,7 @@ rail: false
+   <script>document.getElementById("report-pdf").addEventListener("click", function () { window.print(); });</script>
+   <script defer src="{{ '/assets/detailed.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   <script defer src="{{ '/assets/detailed-more.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
++  <script defer src="{{ '/assets/detailed-overview.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   <script defer src="{{ '/assets/detailed-nav.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   <p class="fine"><a href="{{ '/auctions/' | relative_url }}">← Back to the Mombasa auction, sale by sale</a></p>
+ </article>
