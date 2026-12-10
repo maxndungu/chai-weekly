@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612090422">
+  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612091756">
   
 
 <script>
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script>
 // When the site's figures were last updated (the build time), and a short Nairobi-time label for it,
 // shown next to an "in progress" sale: e.g. "Updated Mon 23 Nov, 2:13 pm".
-window.CHAI_UPDATED = 1796790143000;
+window.CHAI_UPDATED = 1796839005000;
 window.chaiUpdated = function () {
   try {
     var d = new Date(window.CHAI_UPDATED);
@@ -67,13 +67,13 @@ window.chaiUpdated = function () {
 </script>
 <header class="masthead ">
   <div class="strip">
-    <span>Vol. I · No. 5</span>
-    <span class="strip-mid">Wednesday, 2 December 2026</span>
+    <span>Vol. I · No. 6</span>
+    <span class="strip-mid">Wednesday, 9 December 2026</span>
     <span>Free · Weekly</span>
   </div>
   <a class="nameplate" href="/preview2/">Chai Weekly</a>
   <p class="motto">Tea news from East Africa and the world, every week</p><nav class="sections" aria-label="Main">
-    <a href="/preview2/issues/2026/12/02/issue-005/">This week</a>
+    <a href="/preview2/issues/2026/12/09/issue-006/">This week</a>
     <details class="nav-more">
       <summary aria-current="page">Auctions</summary>
       <div class="nav-menu">
@@ -106,7 +106,7 @@ window.chaiUpdated = function () {
   </script>
   
   <div class="ticker" aria-label="Market snapshot"><span><b>Mombasa (Sale 49)</b> $2.35/kg <em>▼ 3¢</em> <i class="ticker-prov" data-sale-date="2026-12-07">provisional</i></span>
-      <span><b>Tea sold</b> 8.91M kg <em>▲ 10%</em></span><span><b>Orthodox (Sale 48)</b> $2.67/kg <em>26,180 kg</em></span><span><b>2026 average</b> $2.21/kg <em>48 sales</em></span><span><b>Colombo average</b> US$3.70/kg <em>week of 17 Nov</em></span>
+      <span><b>Tea sold</b> 9.05M kg <em>▲ 12%</em></span><span><b>Tea offered</b> 10.15M kg <em>88% sold</em></span><span><b>2026 average</b> $2.22/kg <em>49 sales</em></span><span><b>Colombo average</b> US$3.70/kg <em>Sale 46, 23–25 Nov</em></span>
   </div>
   <script>
   // The newest Mombasa sale reads "in progress" while the auction is still running (auction date to Tuesday 17:30 Nairobi).
@@ -119,7 +119,7 @@ window.chaiUpdated = function () {
   
 </header>
 
-    <main><article class="analysis">
+    <main><article class="analysis report-app">
   <p class="kicker">Markets · Detailed auction report</p>
   <h1 class="headline">Every grade, every origin, every sale</h1>
   <p class="deck">Kilos offered and sold, absorption and average prices at every Mombasa sale since 2009, for Kenya's KTDA, estate and independent factories, Uganda, Rwanda, Tanzania and Burundi, down to each CTC grade.</p>
@@ -147,7 +147,11 @@ window.chaiUpdated = function () {
     <div class="rl-track"><div class="rl-fill"></div></div>
     <p class="rl-sub">Every sale since 2009, by origin, tea and grade. This takes a few seconds the first time.</p>
   </div>
-  <div id="detail" data-src="/preview2/assets/data/origin-sales.json?v=1796790143">
+  <div id="detail" data-src="/preview2/assets/data/origin-sales.json?v=1796839005">
+  <section class="detail-sec" id="overview">
+    <h2 class="label rule">Overview</h2>
+    <div class="ov"></div>
+  </section>
   <section class="detail-sec" id="market-notes">
     <h2 class="label rule">Market notes</h2>
     <div class="notes"></div>
@@ -190,7 +194,7 @@ window.chaiUpdated = function () {
     </div>
   </section>
   </div>
-  <div id="detail-more" hidden data-src="/preview2/assets/data/origin-sales.json?v=1796790143" data-bands="/preview2/assets/data/price-bands.json?v=1796790143" data-fx="/preview2/assets/data/kes-usd.json?v=1796790143" data-grades="/preview2/assets/data/grades/" data-buyers="/preview2/assets/data/buyers/"></div>
+  <div id="detail-more" hidden data-src="/preview2/assets/data/origin-sales.json?v=1796839005" data-bands="/preview2/assets/data/price-bands.json?v=1796839005" data-fx="/preview2/assets/data/kes-usd.json?v=1796839005" data-grades="/preview2/assets/data/grades/" data-buyers="/preview2/assets/data/buyers/"></div>
   <section class="detail-sec" id="year-to-date">
     <h2 class="label rule">Year to date</h2>
     <div class="dash">
@@ -302,8 +306,8 @@ window.chaiUpdated = function () {
       <div class="chart dash-chart grade-chart"></div>
     </figure>
   </div>
-  <script defer src="/preview2/assets/detailed-load.js?v=1796790143"></script>
-  <script defer src="/preview2/assets/grades.js?v=1796790143"></script>
+  <script defer src="/preview2/assets/detailed-load.js?v=1796839005"></script>
+  <script defer src="/preview2/assets/grades.js?v=1796839005"></script>
   
   </section>
   <section class="detail-sec ctc-only" id="price-range">
@@ -349,11 +353,12 @@ window.chaiUpdated = function () {
   <details class="how detail-notes"><summary>How the figures are worked out</summary><p>Absorption is the share of kilos offered that sold. Average prices are weighted by kilos sold. Teas sold straight after the auction count as sold. Primary CTC means the main grades (BP1, PF1, PD, DUST1); secondary CTC is every other CTC grade. The period above applies to every section. For one sale, changes compare with the sale before; for a month, with the month before; for a year or a run of sales, with the same sales a year earlier. A year ago means the same sale numbers, or the same month, a year earlier. Where a figure is missing, the records for that sale do not support one.</p></details>
   </div>
   </div>
-  <script defer src="/preview2/assets/pie.js?v=1796790143"></script>
+  <script defer src="/preview2/assets/pie.js?v=1796839005"></script>
   <script>document.getElementById("report-pdf").addEventListener("click", function () { window.print(); });</script>
-  <script defer src="/preview2/assets/detailed.js?v=1796790143"></script>
-  <script defer src="/preview2/assets/detailed-more.js?v=1796790143"></script>
-  <script defer src="/preview2/assets/detailed-nav.js?v=1796790143"></script>
+  <script defer src="/preview2/assets/detailed.js?v=1796839005"></script>
+  <script defer src="/preview2/assets/detailed-more.js?v=1796839005"></script>
+  <script defer src="/preview2/assets/detailed-overview.js?v=1796839005"></script>
+  <script defer src="/preview2/assets/detailed-nav.js?v=1796839005"></script>
   <p class="fine"><a href="/preview2/auctions/">← Back to the Mombasa auction, sale by sale</a></p>
 </article>
 </main>

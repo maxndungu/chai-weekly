@@ -342,6 +342,7 @@
     S.period = buildPeriod();
     periodControls();
     window.CWDsales = sales;
+    S.api = { aggP: aggP, fig: fig, price: price, kg: kg, pct: pct, change: change, NAME: NAME, SHORT: SHORT, TEA_NAME: TEA_NAME, sales: sales };
     all();
     document.dispatchEvent(new Event("cwd:change"));
   });
