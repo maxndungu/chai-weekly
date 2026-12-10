@@ -4,59 +4,82 @@ title: Auction analysis
 description: The Mombasa tea auction from 1992 to today. Prices, volumes and the share of tea sold at every sale since 2009, monthly prices from 1992 to 2008, and year-on-year changes.
 permalink: /auctions/
 rail: false
+css: /assets/report.css
 ---
-<article class="analysis">
+<article class="analysis report-app auctions-app">
   <div class="auctions-head">
     <div>
       <p class="kicker">Markets · Auction analysis</p>
       <h1 class="headline">The Mombasa tea auction, sale by sale</h1>
       <p class="deck">The Mombasa auction from 1992 to today: prices, volumes and the share of tea sold at every sale since 2009, monthly prices from 1992 to 2008, and how each year compares with the last.</p>
-      <div class="stat-row" id="stats" aria-live="polite"></div>
     </div>
-    {% include signup.html id="auctions-side" class="signup-small" %}
   </div>
   {% include ad.html slot="auctions" %}
+  <div class="report-shell">
+  <nav class="report-nav" id="report-nav" aria-label="Report sections"></nav>
+  <div class="report-main">
+  {% include signup.html id="auctions-side" class="signup-bar" %}
+  <section class="detail-sec" id="overview">
+    <h2 class="label rule">Overview</h2>
+    <header class="ov-head"><p class="ov-eyebrow" id="ov-eyebrow"></p><h3 class="ov-title" id="ov-title">The Mombasa auction</h3><p class="ov-sub" id="ov-sub"></p></header>
+    <div class="stat-row ov-stats" id="stats" aria-live="polite"></div>
+    <div class="ov-grid">
+      <section class="ov-card ov-wide"><header class="ov-card-h"><h4>This year, sale by sale</h4><span class="ov-unit">US$ per kg, all teas</span></header>
+        <figure class="chart" id="chart-weekly" role="img" aria-label="Weekly Mombasa auction average price this year"></figure></section>
+      <section class="ov-card"><header class="ov-card-h"><h4>Latest sales</h4><span class="ov-unit">US$/kg</span></header>
+        <ul class="ov-list" id="ov-latest"></ul><p class="ov-more"><a href="#every-sale" data-go="every-sale">Every sale this year →</a></p></section>
+    </div>
+    <aside class="ov-call" id="ov-call" hidden><div class="ov-call-ic" aria-hidden="true">i</div><div><p class="ov-call-h">Worth a look</p><p id="ov-call-t"></p><p class="ov-call-btns">
+      <button type="button" class="chip ov-go-main" data-go="pick">Pick your own sales</button></p></div></aside>
+  </section>
+  <section class="detail-sec" id="pick">
+    <h2 class="label rule">Pick your sales</h2>
   {% include auction-dashboard.html long=false %}
+  </section>
   {% include signup.html id="auctions" class="signup-wide signup-phone-only" %}
   <script defer src="{{ '/assets/pie.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   <script defer src="{{ '/assets/dashboard.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 
-  <section>
-    <h2 class="label rule">This year, sale by sale</h2>
-    <p class="chart-note">Average price at each Mombasa sale, US$ per kg, all teas.</p>
-    <figure class="chart" id="chart-weekly" role="img" aria-label="Weekly Mombasa auction average price this year"></figure>
-  </section>
-
-  <section>
+  <section class="detail-sec" id="long-view">
     <h2 class="label rule">The long view, 1992 to today</h2>
     <p class="chart-note">Mombasa tea price, US$ per kg, not adjusted for inflation: the monthly average, 1992 to today.</p>
     <figure class="chart" id="chart-long" role="img" aria-label="Mombasa tea price since 1992"></figure>
   </section>
 
-  <section>
+  <section class="detail-sec" id="by-month">
     <h2 class="label rule">Month by month this year</h2>
     <div class="table-wrap"><table class="data-table" id="t-month"></table></div>
   </section>
 
-  <section>
+  <section class="detail-sec" id="every-sale">
     <h2 class="label rule">Every sale this year</h2>
     <div class="table-wrap"><table class="data-table" id="t-sales"></table></div>
   </section>
 
-  <section>
+  <section class="detail-sec" id="by-year">
     <h2 class="label rule">Year by year</h2>
     <div class="table-wrap"><table class="data-table" id="t-year"></table></div>
   </section>
 
-  <section class="sources">
+  <section class="detail-sec sources" id="sources">
     <h2 class="label rule">Data and sources</h2>
     <p><strong>Weekly sales:</strong> <a href="https://eatta.co.ke/statistics">East African Tea Trade Association auction statistics</a>, all teas sold at each sale, with CTC and orthodox shown separately where EATTA reports them. EATTA's site only shows the current year, so Chai Weekly keeps each sale as it is published and updates it if EATTA revises a figure. Sales from 2009 to 2025 come from Chai Weekly's own weekly auction records.</p>
     <p><strong>1992 to 2008:</strong> the monthly average Mombasa price, the figure available for those years. It is measured a little differently from a sale average, so the change on the year is not shown between 2008 and 2009.</p>
     <p class="fine muted">Monthly prices 1992 to 2008: World Bank Commodity Price Data, CC BY 4.0. Figures are as published by each source. Check the originals before trading on them. Spot an error? Just reply to any issue.</p>
   </section>
+  </div>
+  </div>
   <noscript><p>The charts and tables on this page need JavaScript.</p></noscript>
 </article>
 
+<script>
+window.CW_NAV = { first: "overview",
+  groups: [["At a glance", ["overview"]], ["Explore", ["pick", "long-view"]], ["Tables", ["by-month", "every-sale", "by-year"]], ["About", ["sources"]]],
+  names: { overview: "Overview", pick: "Pick your sales", "long-view": "Long view", "by-month": "Month by month", "every-sale": "Every sale", "by-year": "Year by year", sources: "Data and sources" },
+  icons: { pick: "M3 5h14M6 10h8M8 15h4", "long-view": "M3 16l4-5 4 3 6-8M3 3v14h14", "by-month": "M3 5h14v12H3zM3 9h14M7 3v4M13 3v4", "every-sale": "M3 4h14v12H3zM3 8h14M3 12h14M8 4v12",
+    "by-year": "M4 17V9M8 17V5M12 17v-6M16 17V7", sources: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 9v5M10 6v.5" } };
+</script>
+<script defer src="{{ '/assets/report-nav.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script>
 (function () {
   var SALES = {{ site.data.mombasa_eatta_sales | jsonify }};
@@ -80,7 +103,7 @@ rail: false
   var monthly = (MONTHLY || []).filter(function (r) { return r.month && r.month < "2009" && r.usd_kg; })
     .map(function (r) { return { m: r.month, v: +r.usd_kg }; });
   if (!sales.length) return;
-  var CW = $("chart-weekly").clientWidth < 600 ? 440 : 760; // narrower drawing on phones keeps labels readable
+  var CW = window.innerWidth < 640 ? 440 : 560, CWL = window.innerWidth < 640 ? 440 : 760; // narrower drawing on phones keeps labels readable
 
   // Every sale we hold, all teas: EATTA where saved, else our weekly records (2009 on).
   var all = {};
@@ -113,6 +136,27 @@ rail: false
     ago ? ["A year ago", f2(ago.avg), saleLabel(ago) + " · <span class='" + cls(last.avg - ago.avg) + "'>" + cents(last.avg - ago.avg) + "</span> since"] : null
   ].filter(Boolean);
   $("stats").innerHTML = stats.map(function (s) { return "<div class='stat'><span class='stat-label'>" + s[0] + "</span><strong>" + s[1] + "</strong><span class='stat-note'>" + s[2] + "</span></div>"; }).join("");
+
+  // Overview: headline, latest sales with a status label, and a pointer
+  var centsWord = function (d) { var c = Math.abs(Math.round(d * 100)); return c + (c === 1 ? " cent" : " cents"); };
+  var move = function (d) { return Math.round(d * 100) === 0 ? "unchanged on" : (d > 0 ? "up " : "down ") + centsWord(d) + " on"; };
+  $("ov-eyebrow").textContent = saleLabel(last) + " · all teas" + (live(last.date) ? " · in progress" : "");
+  $("ov-title").textContent = "Where sale " + last.sale + " stands";
+  $("ov-sub").textContent = "Sale " + last.sale + " averaged " + f2(last.avg) + " a kg" + (prev ? ", " + move(last.avg - prev.avg) + " the week" : "") + ", with " + (last.kg / 1e6).toFixed(2) +
+    " million kg sold. The " + yr + " average so far is " + f2(ytd) + " over " + ys.length + " sales.";
+  var badge = function (d) { return d >= 0.02 ? "<span class='ov-badge up'>Firmer</span>" : d <= -0.02 ? "<span class='ov-badge down'>Easier</span>" : "<span class='ov-badge flat'>Steady</span>"; };
+  $("ov-latest").innerHTML = ys.slice(-6).reverse().map(function (s) {
+    var p = sales[sales.indexOf(s) - 1], d = p ? s.avg - p.avg : 0;
+    return "<li><span class='ov-ln'><b>Sale " + s.sale + (live(s.date) ? " <span class='live-tag'>in progress</span>" : "") + "</b><small>" + dlabel(s.date) + " · " + kg(s.kg) + "</small></span>" +
+      "<span class='ov-lv'><b>" + f2(s.avg) + "</b><small class='" + cls(d) + "'>" + (p ? cents(d) : "") + "</small></span>" + (p ? badge(d) : "") + "</li>";
+  }).join("") + "<li class='ov-note'><small>Firmer or easier: 2 cents or more on the sale before.</small></li>";
+  if (ago) {
+    var dA = last.avg - ago.avg, dY = last.avg - ytd;
+    $("ov-call-t").textContent = "Sale " + last.sale + " averaged " + f2(last.avg) + ", " + (Math.round(dA * 100) === 0 ? "level with" : centsWord(dA) + (dA > 0 ? " above" : " below")) + " a year ago (" + f2(ago.avg) + "), and " +
+      (Math.round(dY * 100) === 0 ? "level with" : centsWord(dY) + (dY > 0 ? " above" : " below")) + " the " + yr + " average so far.";
+    $("ov-call").hidden = false;
+  }
+  document.querySelectorAll("#overview [data-go]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); var a = document.querySelector('#report-nav [data-sec="' + b.dataset.go + '"]'); if (a) a.click(); }); });
 
   // SVG helpers
   function el(name, attrs, parent) { var e = document.createElementNS(NS, name); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
@@ -166,14 +210,14 @@ rail: false
     var vs = pts.map(function (p) { return p.v; });
     var mx = pts.reduce(function (a, p) { return p.v > a.v ? p : a; }), mn = pts.reduce(function (a, p) { return p.v < a.v ? p : a; });
     var x0 = Math.floor(pts[0].t), x1 = pts[pts.length - 1].t, lp = pts[pts.length - 1];
-    var c = chart($("chart-long"), CW, 300, { l: 48, r: 14, t: 18, b: 30 }, [x0, x1], 1, Math.ceil(Math.max.apply(0, vs) * 2) / 2, function (v) { return "$" + v.toFixed(2); }, 0.5);
-    var step = CW < 600 ? 10 : 5;
+    var c = chart($("chart-long"), CWL, 300, { l: 48, r: 14, t: 18, b: 30 }, [x0, x1], 1, Math.ceil(Math.max.apply(0, vs) * 2) / 2, function (v) { return "$" + v.toFixed(2); }, 0.5);
+    var step = CWL < 600 ? 10 : 5;
     for (var y = Math.ceil(x0 / step) * step; y <= x1; y += step) el("text", { x: c.X(y), y: 290, class: "tick", "text-anchor": "middle" }, c.svg).textContent = y;
     el("rect", { x: c.X(yr), y: 18, width: Math.max(2, c.X(x1) - c.X(yr)), height: 300 - 48, class: "band" }, c.svg);
     el("path", { d: path(pts.map(function (p) { return [c.X(p.t), c.Y(p.v)]; })), class: "line-long" }, c.svg);
     [[mx, "High " + f2(mx.v) + ", " + mx.lab, -8], [mn, "Low " + f2(mn.v) + ", " + mn.lab, 16]].forEach(function (a) {
       dot(c, c.X(a[0].t), c.Y(a[0].v), 3.5, "pt", a[1]);
-      el("text", { x: Math.min(Math.max(c.X(a[0].t), 110), CW - 110), y: c.Y(a[0].v) + a[2], class: "tick strong", "text-anchor": "middle" }, c.svg).textContent = a[1];
+      el("text", { x: Math.min(Math.max(c.X(a[0].t), 110), CWL - 110), y: c.Y(a[0].v) + a[2], class: "tick strong", "text-anchor": "middle" }, c.svg).textContent = a[1];
     });
     dot(c, c.X(x1), c.Y(lp.v), 4.5, "pt pt-last", lp.lab + " average: " + f2(lp.v));
   })();

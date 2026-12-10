@@ -893,16 +893,3 @@ index 0000000..8964fed
 +  <script defer src="{{ '/assets/detailed.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 +  <p class="fine"><a href="{{ '/auctions/' | relative_url }}">← Back to the Mombasa auction, sale by sale</a></p>
 +</article>
-diff --git a/auctions.html b/auctions.html
-index ba3994f..ef14a7c 100644
---- a/auctions.html
-+++ b/auctions.html
-@@ -47,6 +47,8 @@ rail: false
-     <div class="table-wrap"><table class="data-table" id="t-year"></table></div>
-   </section>
- 
-+  <p class="detail-link"><a href="{{ '/auctions/detailed/' | relative_url }}">Detailed auction report: every origin, tea and grade, sale by sale since 2009, with tables to download →</a></p>
-+
-   <section class="sources">
-     <h2 class="label rule">Data and sources</h2>
-     <p><strong>Weekly sales:</strong> <a href="https://eatta.co.ke/statistics">East African Tea Trade Association auction statistics</a>, all teas sold at each sale, with CTC and orthodox shown separately where EATTA reports them. EATTA's site only shows the current year, so Chai Weekly keeps each sale as it is published and updates it if EATTA revises a figure. Sales from 2009 to 2025 come from Chai Weekly's own weekly auction records.</p>
