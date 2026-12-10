@@ -32,7 +32,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612101137">
+  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612101357">
+  <link rel="stylesheet" href="/preview2/assets/report.css?v=202612101357">
   
 
 <script>
@@ -55,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script>
 // When the site's figures were last updated (the build time), and a short Nairobi-time label for it,
 // shown next to an "in progress" sale: e.g. "Updated Mon 23 Nov, 2:13 pm".
-window.CHAI_UPDATED = 1796902641000;
+window.CHAI_UPDATED = 1796911069000;
 window.chaiUpdated = function () {
   try {
     var d = new Date(window.CHAI_UPDATED);
@@ -119,14 +120,17 @@ window.chaiUpdated = function () {
   
 </header>
 
-    <main><article class="analysis tmap dash" id="tmap">
-  <div class="auctions-head">
+    <main><article class="analysis tmap dash report-app tmap-app" id="tmap">
+  <header class="tm-top">
     <div>
       <p class="kicker">Markets · Tea map</p>
       <h1 class="headline">Where the world's tea is grown</h1>
       <p class="deck">Where tea is grown, where it is sent and where it is drunk. Tap a country to open its figures, or a region to zoom in. Slide through the years to watch the tea map change since 1961.</p>
     </div>
-    <section class="signup signup-small">
+    <span class="tm-badge">Figures 1961 to 2025</span>
+  </header>
+  <div class="tm-canvas">
+  <section class="signup signup-bar">
   <h2 class="label">Subscribe, free</h2>
   <p>The week in tea, in your inbox every Wednesday. Free, and you can unsubscribe any time.</p>
   
@@ -155,42 +159,48 @@ window.chaiUpdated = function () {
   
 </section>
 
+  <div class="tm-cards" id="tm-cards" aria-live="polite"></div>
+
+  <div class="tm-main">
+    <section class="ov-card tm-map-card" id="tm-map-card">
+      <header class="tm-map-h">
+        <nav class="tmap-crumbs" id="tm-crumbs" aria-label="Where you are on the map"></nav>
+        <div class="tm-seg" role="group" aria-label="View">
+          <button type="button" class="chip" data-view="map" aria-pressed="true">Map</button>
+          <button type="button" class="chip" data-view="globe" aria-pressed="false">Globe</button>
+        </div>
+      </header>
+      <form class="dash-controls tmap-controls" onsubmit="return false" aria-label="Map controls">
+        <div class="dash-field tmap-year">
+          <span id="tm-year-l">Year <b id="tm-year-v"></b></span>
+          <div class="tmap-year-row">
+            <button type="button" class="chip tmap-play" id="tm-play" aria-label="Play through the years">▶ Play</button>
+            <input type="range" id="tm-year" aria-labelledby="tm-year-l" step="1">
+          </div>
+        </div>
+        <div class="dash-field">
+          <span id="tm-measure-l">Show</span>
+          <div class="chips" role="group" aria-labelledby="tm-measure-l">
+            <button type="button" class="chip" data-measure="production" aria-pressed="true">Grown</button>
+            <button type="button" class="chip" data-measure="exports" aria-pressed="false">Exported</button>
+            <button type="button" class="chip" data-measure="imports" aria-pressed="false">Imported</button>
+            <button type="button" class="chip" data-measure="consumption" aria-pressed="false">Drunk</button>
+          </div>
+        </div>
+      </form>
+      <div class="tmap-stage">
+        <figure class="tmap-figure" id="tm-map" role="group" aria-label="World map of tea production. Tap a country for its figures."></figure>
+        <div class="tmap-tip" id="tm-tip" hidden></div>
+        <p class="tmap-hint" id="tm-hint"></p>
+      </div>
+      <div class="dash-legend tmap-legend" id="tm-legend"></div>
+    </section>
+    <section class="ov-card tm-side">
+      <header class="ov-card-h"><h4>Regions</h4><span class="ov-unit" id="tm-regions-u"></span></header>
+      <ul class="ov-list tm-regions" id="tm-regions"></ul>
+      <p class="ov-foot">Rising or falling: 2% or more on the year before. Tap a region to zoom in.</p>
+    </section>
   </div>
-
-  <form class="dash-controls tmap-controls" onsubmit="return false" aria-label="Map controls">
-    <div class="dash-field tmap-year">
-      <span id="tm-year-l">Year <b id="tm-year-v"></b></span>
-      <div class="tmap-year-row">
-        <button type="button" class="chip tmap-play" id="tm-play" aria-label="Play through the years">▶ Play</button>
-        <input type="range" id="tm-year" aria-labelledby="tm-year-l" step="1">
-      </div>
-    </div>
-    <div class="dash-field">
-      <span id="tm-measure-l">Show</span>
-      <div class="chips" role="group" aria-labelledby="tm-measure-l">
-        <button type="button" class="chip" data-measure="production" aria-pressed="true">Grown</button>
-        <button type="button" class="chip" data-measure="exports" aria-pressed="false">Exported</button>
-        <button type="button" class="chip" data-measure="imports" aria-pressed="false">Imported</button>
-        <button type="button" class="chip" data-measure="consumption" aria-pressed="false">Drunk</button>
-      </div>
-    </div>
-    <div class="dash-field">
-      <span id="tm-view-l">View</span>
-      <div class="chips" role="group" aria-labelledby="tm-view-l">
-        <button type="button" class="chip" data-view="map" aria-pressed="true">Map</button>
-        <button type="button" class="chip" data-view="globe" aria-pressed="false">Globe</button>
-      </div>
-    </div>
-  </form>
-
-  <nav class="tmap-crumbs" id="tm-crumbs" aria-label="Where you are on the map"></nav>
-
-  <div class="tmap-stage">
-    <figure class="tmap-figure" id="tm-map" role="group" aria-label="World map of tea production. Tap a country for its figures."></figure>
-    <div class="tmap-tip" id="tm-tip" hidden></div>
-    <p class="tmap-hint" id="tm-hint"></p>
-  </div>
-  <div class="dash-legend tmap-legend" id="tm-legend"></div>
   <section class="signup signup-wide signup-phone-only">
   <h2 class="label">Subscribe, free</h2>
   <p>The week in tea, in your inbox every Wednesday. Free, and you can unsubscribe any time.</p>
@@ -221,21 +231,27 @@ window.chaiUpdated = function () {
 </section>
 
 
-  <section class="tmap-panel" id="tm-panel" aria-live="polite"></section>
+  <section class="ov-card tmap-panel" id="tm-panel" aria-live="polite"></section>
 
-  <section>
-    <h2 class="label rule">The world's tea, piece by piece</h2>
+  <section class="ov-card">
+    <header class="ov-card-h"><h4 id="tm-ea-h">Eastern Africa, country by country</h4><span class="ov-unit">Tap a row for its figures</span></header>
+    <div class="ov-tw" id="tm-ea"></div>
+  </section>
+
+  <section class="ov-card tm-tree-card">
+    <header class="ov-card-h"><h4>The world's tea, piece by piece</h4></header>
     <p class="chart-note" id="tm-tree-note">Each block is one country's share of the world's made tea. Tap a region to open it, then a country for its figures.</p>
     <figure class="tmap-tree" id="tm-tree" role="group" aria-label="Blocks sized by each region's and country's tea production"></figure>
   </section>
 
-  <section class="sources">
+  <section class="ov-card sources">
     <h2 class="label rule">Data and sources</h2>
     <p><strong>Made tea</strong> is tea after processing, as it is sold. The map and the blocks run to 2025; figures for 2025 are provisional. See the <a href="/preview2/production/">Production</a> page for how the figures fit together.</p>
     <p><strong>Exported</strong> is tea sent abroad by the countries that grow it; tea bought in and sold on is not counted again. <strong>Imported</strong> is tea bought in for drinking. <strong>Drunk</strong> is production plus imports less exports for tea-growing countries, and imports for the rest; it is left blank where it comes out below zero (Kenya, whose exports include neighbours' tea). The <a href="/preview2/production/">Production</a> page has every country's figures year by year.</p>
     <p><strong>Auction prices</strong> are each year's average for all teas sold at the auction, weighted by the kilos sold. Every sale is on the <a href="/preview2/auctions/">Auctions</a> page.</p>
     <p class="fine muted">Production and trade 1961 to 2015: FAO, FAOSTAT, CC BY 4.0; 2016 on: International Tea Committee and national tea boards. Map outlines: Natural Earth. Borders are shown as drawn there and imply no view on any boundary.</p>
   </section>
+  </div>
   <noscript><p>The map and charts on this page need JavaScript.</p></noscript>
 </article>
 
@@ -252,7 +268,8 @@ window.TEA_MAP = {
 </script>
 <script defer src="/preview2/assets/lib/d3-7.9.0.min.js"></script>
 <script defer src="/preview2/assets/lib/topojson-client-3.1.0.min.js"></script>
-<script defer src="/preview2/assets/tea-map.js?v=1796902641"></script>
+<script defer src="/preview2/assets/tea-map.js?v=1796911069"></script>
+<script defer src="/preview2/assets/tea-map-dash.js?v=1796911069"></script>
 </main>
     
     <footer class="colophon">

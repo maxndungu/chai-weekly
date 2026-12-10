@@ -32,7 +32,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612101137">
+  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612101357">
+  <link rel="stylesheet" href="/preview2/assets/report.css?v=202612101357">
   
 
 <script>
@@ -55,7 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script>
 // When the site's figures were last updated (the build time), and a short Nairobi-time label for it,
 // shown next to an "in progress" sale: e.g. "Updated Mon 23 Nov, 2:13 pm".
-window.CHAI_UPDATED = 1796902641000;
+window.CHAI_UPDATED = 1796911069000;
 window.chaiUpdated = function () {
   try {
     var d = new Date(window.CHAI_UPDATED);
@@ -119,91 +120,28 @@ window.chaiUpdated = function () {
   
 </header>
 
-    <div class="with-rail">
-      <main><article class="analysis weather">
-  <p class="kicker">Weather</p>
-  <h1 class="headline">Rain and frost watch for the tea areas</h1>
-  <p class="deck">Rain over the past seven days and the forecast for the next seven, for the main tea-growing areas of Kenya and the region. Tea likes steady rain and warm nights; a heavy downpour, a dry week or a cold night all show up in the leaf and at the auction a few weeks later.</p>
-  <p class="wx-status" id="wx-status">Loading the latest forecast…</p>
-  <p class="wx-key"><span class="wx-flag heavy">Heavy rain</span> a day of 50 mm or more ahead · <span class="wx-flag wet">Wet days</span> a day of 20 mm or more · <span class="wx-flag dry">Dry week</span> under 5 mm in the next 7 days · <span class="wx-flag cold">Cold nights</span> 8°C or below · <span class="wx-flag frost">Frost risk</span> 3°C or below</p>
-  <div id="wx-groups"></div>
-  <p class="source">Forecast: <a href="https://open-meteo.com/">Open-Meteo.com</a> weather model (CC BY 4.0), for a point in each area. These are model estimates, not rain gauge readings. For official warnings see the <a href="https://meteo.go.ke/">Kenya Meteorological Department</a>.</p>
-</article>
-<script id="wx-areas" type="application/json">[{"group":"Kenya, west of the Rift","name":"Kericho","lat":-0.367,"lon":35.283},{"group":"Kenya, west of the Rift","name":"Bomet","lat":-0.782,"lon":35.342},{"group":"Kenya, west of the Rift","name":"Nandi Hills","lat":0.103,"lon":35.183},{"group":"Kenya, west of the Rift","name":"Kisii","lat":-0.681,"lon":34.766},{"group":"Kenya, west of the Rift","name":"Nyamira","lat":-0.563,"lon":34.935},{"group":"Kenya, east of the Rift","name":"Nyeri","lat":-0.42,"lon":36.947},{"group":"Kenya, east of the Rift","name":"Murang'a (Kangema)","lat":-0.685,"lon":36.966},{"group":"Kenya, east of the Rift","name":"Kirinyaga (Kerugoya)","lat":-0.499,"lon":37.28},{"group":"Kenya, east of the Rift","name":"Kiambu (Limuru)","lat":-1.107,"lon":36.642},{"group":"Kenya, east of the Rift","name":"Embu","lat":-0.531,"lon":37.45},{"group":"Kenya, east of the Rift","name":"Meru","lat":-0.047,"lon":37.649},{"group":"East Africa and the region","name":"Fort Portal, Uganda","lat":0.671,"lon":30.275},{"group":"East Africa and the region","name":"Nyungwe, Rwanda","lat":-2.476,"lon":29.093},{"group":"East Africa and the region","name":"Muramvya, Burundi","lat":-3.266,"lon":29.607},{"group":"East Africa and the region","name":"Mufindi, Tanzania","lat":-8.6,"lon":35.3},{"group":"East Africa and the region","name":"Mulanje, Malawi","lat":-16.031,"lon":35.5},{"group":"East Africa and the region","name":"Gurué, Mozambique","lat":-15.463,"lon":36.984},{"group":"East Africa and the region","name":"Gore, Ethiopia","lat":8.149,"lon":35.537},{"group":"East Africa and the region","name":"Fianarantsoa, Madagascar","lat":-21.45,"lon":47.09}]</script>
-<script id="wx-snapshot" type="application/json">{"updated":"2026-12-09","areas":[{"group":"Kenya, west of the Rift","name":"Kericho","lat":-0.367,"lon":35.283,"rain_past7":15.3,"rain_next7":11.0,"wettest_day":"2026-12-09","wettest_mm":6.9,"min_night":10.9,"max_day":25.1,"flags":[],"days":[{"date":"2026-12-09","rain":6.9,"tmin":12.7,"tmax":23.5},{"date":"2026-12-10","rain":0.4,"tmin":13.3,"tmax":24.8},{"date":"2026-12-11","rain":1.5,"tmin":12.3,"tmax":25.1},{"date":"2026-12-12","rain":2.2,"tmin":14.0,"tmax":24.2},{"date":"2026-12-13","rain":0,"tmin":10.9,"tmax":24.8},{"date":"2026-12-14","rain":0,"tmin":11.4,"tmax":24.1},{"date":"2026-12-15","rain":0,"tmin":13.1,"tmax":24.8}]},{"group":"Kenya, west of the Rift","name":"Bomet","lat":-0.782,"lon":35.342,"rain_past7":5.3,"rain_next7":23.6,"wettest_day":"2026-12-12","wettest_mm":13.9,"min_night":12.2,"max_day":26.3,"flags":[],"days":[{"date":"2026-12-09","rain":5.6,"tmin":13.6,"tmax":25.4},{"date":"2026-12-10","rain":2.6,"tmin":14.0,"tmax":26.2},{"date":"2026-12-11","rain":0.6,"tmin":14.3,"tmax":26.3},{"date":"2026-12-12","rain":13.9,"tmin":13.6,"tmax":26.2},{"date":"2026-12-13","rain":0,"tmin":12.6,"tmax":24.0},{"date":"2026-12-14","rain":0.3,"tmin":12.2,"tmax":25.2},{"date":"2026-12-15","rain":0.6,"tmin":12.5,"tmax":24.6}]},{"group":"Kenya, west of the Rift","name":"Nandi Hills","lat":0.103,"lon":35.183,"rain_past7":14.8,"rain_next7":8.6,"wettest_day":"2026-12-09","wettest_mm":6.3,"min_night":11.8,"max_day":28.1,"flags":[],"days":[{"date":"2026-12-09","rain":6.3,"tmin":12.7,"tmax":24.8},{"date":"2026-12-10","rain":0.5,"tmin":12.6,"tmax":25.9},{"date":"2026-12-11","rain":1.0,"tmin":12.9,"tmax":25.8},{"date":"2026-12-12","rain":0.8,"tmin":13.8,"tmax":25.6},{"date":"2026-12-13","rain":0,"tmin":12.2,"tmax":26.7},{"date":"2026-12-14","rain":0,"tmin":11.8,"tmax":28.0},{"date":"2026-12-15","rain":0,"tmin":13.7,"tmax":28.1}]},{"group":"Kenya, west of the Rift","name":"Kisii","lat":-0.681,"lon":34.766,"rain_past7":13.8,"rain_next7":12.4,"wettest_day":"2026-12-09","wettest_mm":6.8,"min_night":14.3,"max_day":28.2,"flags":[],"days":[{"date":"2026-12-09","rain":6.8,"tmin":15.8,"tmax":26.4},{"date":"2026-12-10","rain":0,"tmin":15.7,"tmax":27.1},{"date":"2026-12-11","rain":1.0,"tmin":16.3,"tmax":26.9},{"date":"2026-12-12","rain":3.7,"tmin":16.3,"tmax":27.7},{"date":"2026-12-13","rain":0,"tmin":14.3,"tmax":26.7},{"date":"2026-12-14","rain":0.9,"tmin":15.0,"tmax":28.1},{"date":"2026-12-15","rain":0,"tmin":16.4,"tmax":28.2}]},{"group":"Kenya, west of the Rift","name":"Nyamira","lat":-0.563,"lon":34.935,"rain_past7":17.1,"rain_next7":13.5,"wettest_day":"2026-12-12","wettest_mm":4.7,"min_night":12.2,"max_day":25.3,"flags":[],"days":[{"date":"2026-12-09","rain":3.6,"tmin":13.3,"tmax":24.8},{"date":"2026-12-10","rain":1.5,"tmin":13.6,"tmax":24.7},{"date":"2026-12-11","rain":1.9,"tmin":13.8,"tmax":24.6},{"date":"2026-12-12","rain":4.7,"tmin":14.8,"tmax":24.5},{"date":"2026-12-13","rain":0.3,"tmin":12.2,"tmax":24.0},{"date":"2026-12-14","rain":1.5,"tmin":13.7,"tmax":24.6},{"date":"2026-12-15","rain":0,"tmin":14.8,"tmax":25.3}]},{"group":"Kenya, east of the Rift","name":"Nyeri","lat":-0.42,"lon":36.947,"rain_past7":20.0,"rain_next7":41.8,"wettest_day":"2026-12-11","wettest_mm":12.7,"min_night":11.7,"max_day":26.0,"flags":[],"days":[{"date":"2026-12-09","rain":12.1,"tmin":12.5,"tmax":23.7},{"date":"2026-12-10","rain":10.4,"tmin":11.7,"tmax":24.3},{"date":"2026-12-11","rain":12.7,"tmin":14.6,"tmax":24.9},{"date":"2026-12-12","rain":6.3,"tmin":14.7,"tmax":21.4},{"date":"2026-12-13","rain":0,"tmin":12.5,"tmax":24.6},{"date":"2026-12-14","rain":0.3,"tmin":13.5,"tmax":25.7},{"date":"2026-12-15","rain":0,"tmin":13.1,"tmax":26.0}]},{"group":"Kenya, east of the Rift","name":"Murang'a (Kangema)","lat":-0.685,"lon":36.966,"rain_past7":18.3,"rain_next7":26.7,"wettest_day":"2026-12-12","wettest_mm":11.9,"min_night":13.3,"max_day":24.5,"flags":[],"days":[{"date":"2026-12-09","rain":3.1,"tmin":14.6,"tmax":23.9},{"date":"2026-12-10","rain":3.7,"tmin":13.9,"tmax":23.6},{"date":"2026-12-11","rain":5.3,"tmin":15.6,"tmax":23.4},{"date":"2026-12-12","rain":11.9,"tmin":14.9,"tmax":21.0},{"date":"2026-12-13","rain":0.3,"tmin":14.1,"tmax":22.7},{"date":"2026-12-14","rain":0.6,"tmin":13.3,"tmax":23.6},{"date":"2026-12-15","rain":1.8,"tmin":14.2,"tmax":24.5}]},{"group":"Kenya, east of the Rift","name":"Kirinyaga (Kerugoya)","lat":-0.499,"lon":37.28,"rain_past7":11.6,"rain_next7":15.9,"wettest_day":"2026-12-12","wettest_mm":6.6,"min_night":13.8,"max_day":25.6,"flags":[],"days":[{"date":"2026-12-09","rain":1.4,"tmin":14.3,"tmax":24.7},{"date":"2026-12-10","rain":3.6,"tmin":13.8,"tmax":24.9},{"date":"2026-12-11","rain":2.8,"tmin":14.9,"tmax":24.4},{"date":"2026-12-12","rain":6.6,"tmin":15.9,"tmax":24.1},{"date":"2026-12-13","rain":0.9,"tmin":14.3,"tmax":24.4},{"date":"2026-12-14","rain":0.6,"tmin":13.9,"tmax":25.5},{"date":"2026-12-15","rain":0,"tmin":14.7,"tmax":25.6}]},{"group":"Kenya, east of the Rift","name":"Kiambu (Limuru)","lat":-1.107,"lon":36.642,"rain_past7":16.1,"rain_next7":15.4,"wettest_day":"2026-12-12","wettest_mm":5.6,"min_night":10.9,"max_day":22.2,"flags":[],"days":[{"date":"2026-12-09","rain":2.6,"tmin":11.8,"tmax":22.0},{"date":"2026-12-10","rain":2.9,"tmin":12.7,"tmax":21.3},{"date":"2026-12-11","rain":1.9,"tmin":13.3,"tmax":21.0},{"date":"2026-12-12","rain":5.6,"tmin":12.7,"tmax":18.7},{"date":"2026-12-13","rain":0,"tmin":11.7,"tmax":21.2},{"date":"2026-12-14","rain":0.6,"tmin":10.9,"tmax":22.2},{"date":"2026-12-15","rain":1.8,"tmin":12.2,"tmax":22.2}]},{"group":"Kenya, east of the Rift","name":"Embu","lat":-0.531,"lon":37.45,"rain_past7":13.6,"rain_next7":17.0,"wettest_day":"2026-12-12","wettest_mm":3.8,"min_night":14.7,"max_day":27.2,"flags":[],"days":[{"date":"2026-12-09","rain":2.8,"tmin":15.0,"tmax":27.0},{"date":"2026-12-10","rain":2.7,"tmin":15.3,"tmax":27.0},{"date":"2026-12-11","rain":3.2,"tmin":16.7,"tmax":25.7},{"date":"2026-12-12","rain":3.8,"tmin":16.5,"tmax":25.4},{"date":"2026-12-13","rain":2.4,"tmin":15.6,"tmax":25.2},{"date":"2026-12-14","rain":0.9,"tmin":14.7,"tmax":27.0},{"date":"2026-12-15","rain":1.2,"tmin":15.9,"tmax":27.2}]},{"group":"Kenya, east of the Rift","name":"Meru","lat":-0.047,"lon":37.649,"rain_past7":40.7,"rain_next7":31.4,"wettest_day":"2026-12-12","wettest_mm":16.3,"min_night":14.7,"max_day":24.3,"flags":[],"days":[{"date":"2026-12-09","rain":2.0,"tmin":15.7,"tmax":22.8},{"date":"2026-12-10","rain":4.2,"tmin":15.3,"tmax":23.3},{"date":"2026-12-11","rain":8.6,"tmin":16.5,"tmax":22.0},{"date":"2026-12-12","rain":16.3,"tmin":16.7,"tmax":22.6},{"date":"2026-12-13","rain":0,"tmin":14.8,"tmax":23.4},{"date":"2026-12-14","rain":0.3,"tmin":15.8,"tmax":23.1},{"date":"2026-12-15","rain":0,"tmin":14.7,"tmax":24.3}]},{"group":"East Africa and the region","name":"Fort Portal, Uganda","lat":0.671,"lon":30.275,"rain_past7":32.9,"rain_next7":11.3,"wettest_day":"2026-12-09","wettest_mm":3.7,"min_night":16.4,"max_day":25.7,"flags":[],"days":[{"date":"2026-12-09","rain":3.7,"tmin":17.6,"tmax":23.4},{"date":"2026-12-10","rain":2.0,"tmin":16.4,"tmax":24.2},{"date":"2026-12-11","rain":2.5,"tmin":18.0,"tmax":24.5},{"date":"2026-12-12","rain":2.5,"tmin":16.8,"tmax":23.5},{"date":"2026-12-13","rain":0.3,"tmin":17.3,"tmax":24.6},{"date":"2026-12-14","rain":0.3,"tmin":17.1,"tmax":25.0},{"date":"2026-12-15","rain":0,"tmin":17.3,"tmax":25.7}]},{"group":"East Africa and the region","name":"Nyungwe, Rwanda","lat":-2.476,"lon":29.093,"rain_past7":59.4,"rain_next7":72.6,"wettest_day":"2026-12-12","wettest_mm":14.8,"min_night":10.6,"max_day":22.7,"flags":[],"days":[{"date":"2026-12-09","rain":10.1,"tmin":10.7,"tmax":22.0},{"date":"2026-12-10","rain":11.1,"tmin":11.1,"tmax":22.3},{"date":"2026-12-11","rain":9.4,"tmin":10.6,"tmax":22.3},{"date":"2026-12-12","rain":14.8,"tmin":11.0,"tmax":21.5},{"date":"2026-12-13","rain":12.2,"tmin":12.3,"tmax":20.3},{"date":"2026-12-14","rain":2.4,"tmin":11.5,"tmax":21.4},{"date":"2026-12-15","rain":12.6,"tmin":11.2,"tmax":22.7}]},{"group":"East Africa and the region","name":"Muramvya, Burundi","lat":-3.266,"lon":29.607,"rain_past7":53.0,"rain_next7":36.4,"wettest_day":"2026-12-12","wettest_mm":10.0,"min_night":14.8,"max_day":22.8,"flags":[],"days":[{"date":"2026-12-09","rain":3.8,"tmin":14.8,"tmax":21.5},{"date":"2026-12-10","rain":2.1,"tmin":15.5,"tmax":22.3},{"date":"2026-12-11","rain":5.4,"tmin":15.5,"tmax":22.5},{"date":"2026-12-12","rain":10.0,"tmin":15.3,"tmax":21.3},{"date":"2026-12-13","rain":9.9,"tmin":15.7,"tmax":22.2},{"date":"2026-12-14","rain":1.8,"tmin":14.9,"tmax":22.3},{"date":"2026-12-15","rain":3.4,"tmin":14.9,"tmax":22.8}]},{"group":"East Africa and the region","name":"Mufindi, Tanzania","lat":-8.6,"lon":35.3,"rain_past7":21.2,"rain_next7":45.6,"wettest_day":"2026-12-12","wettest_mm":14.7,"min_night":14.4,"max_day":24.4,"flags":[],"days":[{"date":"2026-12-09","rain":3.2,"tmin":15.1,"tmax":22.3},{"date":"2026-12-10","rain":5.3,"tmin":15.0,"tmax":22.2},{"date":"2026-12-11","rain":9.0,"tmin":14.9,"tmax":23.3},{"date":"2026-12-12","rain":14.7,"tmin":15.2,"tmax":23.0},{"date":"2026-12-13","rain":6.5,"tmin":14.4,"tmax":20.0},{"date":"2026-12-14","rain":1.7,"tmin":14.8,"tmax":22.7},{"date":"2026-12-15","rain":5.2,"tmin":14.7,"tmax":24.4}]},{"group":"East Africa and the region","name":"Mulanje, Malawi","lat":-16.031,"lon":35.5,"rain_past7":23.0,"rain_next7":31.8,"wettest_day":"2026-12-15","wettest_mm":25.2,"min_night":19.0,"max_day":34.1,"flags":["Wet days"],"days":[{"date":"2026-12-09","rain":0,"tmin":19.2,"tmax":29.9},{"date":"2026-12-10","rain":0,"tmin":19.0,"tmax":30.0},{"date":"2026-12-11","rain":0,"tmin":19.0,"tmax":28.8},{"date":"2026-12-12","rain":2.3,"tmin":19.7,"tmax":31.2},{"date":"2026-12-13","rain":0.3,"tmin":21.9,"tmax":33.3},{"date":"2026-12-14","rain":4.0,"tmin":21.6,"tmax":34.1},{"date":"2026-12-15","rain":25.2,"tmin":21.0,"tmax":28.5}]},{"group":"East Africa and the region","name":"Gurué, Mozambique","lat":-15.463,"lon":36.984,"rain_past7":32.3,"rain_next7":30.6,"wettest_day":"2026-12-15","wettest_mm":20.6,"min_night":17.8,"max_day":31.7,"flags":["Wet days"],"days":[{"date":"2026-12-09","rain":0,"tmin":17.8,"tmax":29.9},{"date":"2026-12-10","rain":0.2,"tmin":18.5,"tmax":28.8},{"date":"2026-12-11","rain":0,"tmin":18.3,"tmax":29.0},{"date":"2026-12-12","rain":3.1,"tmin":19.7,"tmax":27.9},{"date":"2026-12-13","rain":4.0,"tmin":20.0,"tmax":31.1},{"date":"2026-12-14","rain":2.7,"tmin":20.5,"tmax":31.7},{"date":"2026-12-15","rain":20.6,"tmin":20.0,"tmax":25.2}]},{"group":"East Africa and the region","name":"Gore, Ethiopia","lat":8.149,"lon":35.537,"rain_past7":10.3,"rain_next7":0.9,"wettest_day":"2026-12-11","wettest_mm":0.7,"min_night":9.6,"max_day":27.4,"flags":["Dry week"],"days":[{"date":"2026-12-09","rain":0.2,"tmin":11.9,"tmax":25.2},{"date":"2026-12-10","rain":0,"tmin":11.7,"tmax":27.4},{"date":"2026-12-11","rain":0.7,"tmin":12.5,"tmax":25.9},{"date":"2026-12-12","rain":0,"tmin":11.3,"tmax":26.7},{"date":"2026-12-13","rain":0,"tmin":9.6,"tmax":26.4},{"date":"2026-12-14","rain":0,"tmin":9.9,"tmax":26.8},{"date":"2026-12-15","rain":0,"tmin":11.6,"tmax":26.0}]},{"group":"East Africa and the region","name":"Fianarantsoa, Madagascar","lat":-21.45,"lon":47.09,"rain_past7":23.2,"rain_next7":72.6,"wettest_day":"2026-12-10","wettest_mm":24.1,"min_night":15.9,"max_day":28.6,"flags":["Wet days"],"days":[{"date":"2026-12-09","rain":13.1,"tmin":17.4,"tmax":23.8},{"date":"2026-12-10","rain":24.1,"tmin":17.2,"tmax":28.0},{"date":"2026-12-11","rain":15.3,"tmin":17.3,"tmax":27.4},{"date":"2026-12-12","rain":5.1,"tmin":16.5,"tmax":27.8},{"date":"2026-12-13","rain":10.5,"tmin":16.7,"tmax":27.7},{"date":"2026-12-14","rain":0.3,"tmin":15.9,"tmax":28.6},{"date":"2026-12-15","rain":4.2,"tmin":16.1,"tmax":28.3}]}]}</script>
-<script>
-(function () {
-  var areas = JSON.parse(document.getElementById('wx-areas').textContent);
-  var status = document.getElementById('wx-status'), box = document.getElementById('wx-groups');
-  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function day(iso, plus) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + (plus || 0)); return d; }
-  function dm(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
-  function sum(a) { return Math.round(a.reduce(function (s, x) { return s + (x || 0); }, 0) * 10) / 10; }
-  function flags(rain, tmin) {
-    var f = [], mx = Math.max.apply(null, rain.map(function (x) { return x || 0; })), mn = Math.min.apply(null, tmin.filter(function (x) { return x != null; }));
-    if (mx >= 50) f.push(['heavy', 'Heavy rain']); else if (mx >= 20) f.push(['wet', 'Wet days']);
-    if (sum(rain) < 5) f.push(['dry', 'Dry week']);
-    if (mn <= 3) f.push(['frost', 'Frost risk']); else if (mn <= 8) f.push(['cold', 'Cold nights']);
-    return f;
-  }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-  function card(a, x) {
-    var top = Math.max(20, Math.max.apply(null, x.days.map(function (d) { return d.rain; })));
-    var bars = x.days.map(function (d) {
-      var h = Math.round(d.rain / top * 88), dt = day(d.date);
-      return '<div class="wx-day" title="' + d.date + ': ' + d.rain + ' mm, ' + d.tmin + '–' + d.tmax + '°C"><span class="wx-mm">' + (d.rain >= 1 ? Math.round(d.rain) : '') +
-        '</span><span class="wx-bar"><i style="height:' + h + '%"></i></span><span class="wx-dn">' + DAYS[dt.getDay()] + '<small>' + dm(dt) + '</small></span><span class="wx-t">' + Math.round(d.tmax) + '°<br><em>' + Math.round(d.tmin) + '°</em></span></div>';
-    }).join('');
-    var fl = x.flags.map(function (f) { return '<span class="wx-flag ' + f[0] + '">' + f[1] + '</span>'; }).join(' ') || '<span class="wx-ok">Nothing unusual</span>';
-    var first = x.days[0].date, last = x.days[x.days.length - 1].date;
-    var past = dm(day(first, -7)) + '–' + dm(day(first, -1)), next = dm(day(first)) + '–' + dm(day(last));
-    return '<section class="wx-card"><h3>' + esc(a.name) + '</h3><div class="wx-nums"><div><b>' + x.past + ' mm</b><span>rain, past 7 days<br>' + past + '</span></div><div><b>' + x.next + ' mm</b><span>forecast, next 7 days<br>' + next + '</span></div></div>' +
-      '<p class="wx-wk">Forecast, day by day (rain in mm, high and low °C)</p><div class="wx-week">' + bars + '</div><p class="wx-flags">' + fl + '</p></section>';
-  }
-  function render(rows, note) {
-    var groups = [], html = '';
-    rows.forEach(function (r) { if (groups.indexOf(r.a.group) < 0) groups.push(r.a.group); });
-    groups.forEach(function (g) {
-      html += '<h2 class="wx-group">' + esc(g) + '</h2><div class="wx-grid">' + rows.filter(function (r) { return r.a.group === g; }).map(function (r) { return card(r.a, r.x); }).join('') + '</div>';
-    });
-    box.innerHTML = html; status.textContent = note;
-  }
-  function fromSnapshot() {
-    var s = JSON.parse(document.getElementById('wx-snapshot').textContent || 'null');
-    if (!s || !s.areas) { status.textContent = 'The forecast could not load just now. Try again in a few minutes, or see meteo.go.ke.'; return; }
-    render(s.areas.map(function (r) {
-      return { a: r, x: { past: r.rain_past7, next: r.rain_next7, days: r.days, flags: flags(r.days.map(function (d) { return d.rain; }), r.days.map(function (d) { return d.tmin; })) } };
-    }), 'The live forecast could not load, so this is the copy saved on ' + s.updated + '.');
-  }
-  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + areas.map(function (a) { return a.lat; }).join(',') +
-    '&longitude=' + areas.map(function (a) { return a.lon; }).join(',') +
-    '&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=7&timezone=Africa%2FNairobi';
-  fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (data) {
-    if (!Array.isArray(data)) data = [data];
-    var rows = areas.map(function (a, i) {
-      var d = data[i].daily, rain = d.precipitation_sum.map(function (x) { return x || 0; });
-      var days = d.time.slice(7, 14).map(function (t, j) { return { date: t, rain: rain[7 + j], tmin: d.temperature_2m_min[7 + j], tmax: d.temperature_2m_max[7 + j] }; });
-      return { a: a, x: { past: sum(rain.slice(0, 7)), next: sum(rain.slice(7, 14)), days: days, flags: flags(rain.slice(7, 14), d.temperature_2m_min.slice(7, 14)) } };
-    });
-    var now = new Date();
-    render(rows, 'Live forecast, updated ' + now.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' }) + ' Nairobi time.');
-  }).catch(fromSnapshot);
-})();
-</script>
-</main>
-      <aside class="side-rail" aria-label="Subscribe and coming up"><section class="signup">
+    <main><article class="analysis weather report-app wx-app">
+  <header class="tm-top">
+    <div>
+      <p class="kicker">Weather</p>
+      <h1 class="headline">Rain and frost watch for the tea areas</h1>
+      <p class="deck">Rain over the past seven days and the forecast for the next seven, for the main tea-growing areas of Kenya and the region. Tea likes steady rain and warm nights; a heavy downpour, a dry week or a cold night all show up in the leaf and at the auction a few weeks later.</p>
+    </div>
+    <span class="tm-badge wx-badge" id="wx-badge">Next 7 days</span>
+  </header>
+  <div class="wx-canvas">
+  <section class="signup signup-bar">
   <h2 class="label">Subscribe, free</h2>
   <p>The week in tea, in your inbox every Wednesday. Free, and you can unsubscribe any time.</p>
   
   <form action="https://list.chaiweekly.co.ke/news-signup" method="post" class="signup-form signup-ask">
     <input type="hidden" name="next" value="https://chaiweekly.co.ke/preview2/subscribe/thanks/">
-    <label for="lm-name-rail" class="sr">First name</label>
-    <input type="text" name="name" id="lm-name-rail" placeholder="Your first name" autocomplete="given-name" maxlength="60" required>
-    <label for="lm-email-rail" class="sr">Email address</label>
-    <input type="email" name="email" id="lm-email-rail" placeholder="Your email" required>
-    <label for="lm-role-rail" class="sr">What do you do in tea?</label>
-    <select name="role" id="lm-role-rail" required>
+    <label for="lm-name-weather-side" class="sr">First name</label>
+    <input type="text" name="name" id="lm-name-weather-side" placeholder="Your first name" autocomplete="given-name" maxlength="60" required>
+    <label for="lm-email-weather-side" class="sr">Email address</label>
+    <input type="email" name="email" id="lm-email-weather-side" placeholder="Your email" required>
+    <label for="lm-role-weather-side" class="sr">What do you do in tea?</label>
+    <select name="role" id="lm-role-weather-side" required>
       <option value="" selected disabled>What do you do in tea?</option>
       <option value="grower">I grow tea</option>
       <option value="factory">I run or work at a factory</option>
@@ -221,70 +159,178 @@ window.chaiUpdated = function () {
   
 </section>
 
-
-
-
-
-
-<section class="events" aria-labelledby="events-h">
-  <h2 class="label rule" id="events-h">Coming up in tea</h2>
-  <ul class="event-list">
-    <li class="event recurring"><span class="when">Every Monday</span><strong>Mombasa tea auction</strong><span class="where">Mombasa, Kenya · some weeks a second sale on Tuesday · <a href="/preview2/auctions/">results</a></span></li>
-    
-    
-      
-      
-      
-      <li class="event" data-last="2026-12-31">
-        <span class="when">Expected December 2026</span>
-        <strong><a href="https://www.tradefairdates.com/Tea+trade+fairs-Y418-S1.html">Global Tea Fair China (Shenzhen)</a></strong>
-        <span class="where">Shenzhen Convention & Exhibition Center, China · Trade fair · Listings disagree on the days (10–14 or 17–21 Dec)</span>
-      </li>
-      
-    
-      
-      
-      
-      <li class="event" data-last="2027-03-31">
-        <span class="when">Expected March 2027</span>
-        <strong><a href="https://www.worldteaexpo.com/">World Tea Expo</a></strong>
-        <span class="where">Las Vegas, USA · Trade fair · Now a pavilion within Bar & Restaurant Expo</span>
-      </li>
-      
-    
-      
-      
-      
-      <li class="event" data-last="2027-04-31">
-        <span class="when">Expected April 2027</span>
-        <strong><a href="https://www.tradefairdates.com/Tea+trade+fairs-Y418-S1.html">China (Xiamen) International Tea Fair</a></strong>
-        <span class="where">Xiamen International Conference & Exhibition Center, China · Trade fair</span>
-      </li>
-      
-    
-      
-      
-    
-      
-      
-    
-      
-      
-    
-      
-      
-    
-  </ul>
-  <p class="byline more"><a href="/preview2/events/">All upcoming tea events →</a></p>
-  <p class="fine muted">Dates come from organisers and trade-fair listings; check before you travel. Know an event? Just reply to any issue.</p>
+  <p class="wx-status" id="wx-status">Loading the latest forecast…</p>
+  <div class="wx-watch" id="wx-watch" aria-label="What to watch this week"></div>
+  <div class="wx-main">
+    <section class="wx-profile" id="wx-profile" aria-live="polite"></section>
+    <section class="wx-feed">
+      <div class="wx-feed-h">
+        <h2>Tea areas</h2>
+        <div class="wx-tabs" id="wx-tabs" role="tablist"></div>
+      </div>
+      <p class="wx-filter" id="wx-filter" hidden></p>
+      <ul class="wx-list" id="wx-list"></ul>
+      <p class="wx-hint">Tap an area to open its week. Rain in mm; bars show the next seven days.</p>
+    </section>
+  </div>
+  <section class="signup signup-wide signup-phone-only">
+  <h2 class="label">Subscribe, free</h2>
+  <p>The week in tea, in your inbox every Wednesday. Free, and you can unsubscribe any time.</p>
+  
+  <form action="https://list.chaiweekly.co.ke/news-signup" method="post" class="signup-form signup-ask">
+    <input type="hidden" name="next" value="https://chaiweekly.co.ke/preview2/subscribe/thanks/">
+    <label for="lm-name-weather" class="sr">First name</label>
+    <input type="text" name="name" id="lm-name-weather" placeholder="Your first name" autocomplete="given-name" maxlength="60" required>
+    <label for="lm-email-weather" class="sr">Email address</label>
+    <input type="email" name="email" id="lm-email-weather" placeholder="Your email" required>
+    <label for="lm-role-weather" class="sr">What do you do in tea?</label>
+    <select name="role" id="lm-role-weather" required>
+      <option value="" selected disabled>What do you do in tea?</option>
+      <option value="grower">I grow tea</option>
+      <option value="factory">I run or work at a factory</option>
+      <option value="broker">Broker</option>
+      <option value="buyer">I buy, blend or pack tea</option>
+      <option value="warehouse">Warehouse or logistics</option>
+      <option value="researcher">Research, finance or government</option>
+      <option value="reader">I just love tea</option>
+      <option value="other">Something else</option>
+    </select>
+    <input type="text" name="nonce" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
+    <button type="submit">Subscribe</button>
+  </form>
+  <p class="fine">We'll send one email to confirm your address. Nothing else until you click it.</p>
+  
 </section>
-<script>
-(function () { var t = (function () { var p = {}; new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; }); return p.year + "-" + p.month + "-" + p.day; })();
-  document.querySelectorAll(".event[data-last]").forEach(function (li) { if (li.getAttribute("data-last") < t) li.remove(); }); })();
-</script>
 
-</aside>
-    </div>
+  <section class="wx-src">
+    <p>Forecast: <a href="https://open-meteo.com/">Open-Meteo.com</a> weather model (CC BY 4.0), for a point in each area. These are model estimates, not rain gauge readings. For official warnings see the <a href="https://meteo.go.ke/">Kenya Meteorological Department</a>.</p>
+  </section>
+  </div>
+</article>
+<script id="wx-areas" type="application/json">[{"group":"Kenya, west of the Rift","name":"Kericho","lat":-0.367,"lon":35.283},{"group":"Kenya, west of the Rift","name":"Bomet","lat":-0.782,"lon":35.342},{"group":"Kenya, west of the Rift","name":"Nandi Hills","lat":0.103,"lon":35.183},{"group":"Kenya, west of the Rift","name":"Kisii","lat":-0.681,"lon":34.766},{"group":"Kenya, west of the Rift","name":"Nyamira","lat":-0.563,"lon":34.935},{"group":"Kenya, east of the Rift","name":"Nyeri","lat":-0.42,"lon":36.947},{"group":"Kenya, east of the Rift","name":"Murang'a (Kangema)","lat":-0.685,"lon":36.966},{"group":"Kenya, east of the Rift","name":"Kirinyaga (Kerugoya)","lat":-0.499,"lon":37.28},{"group":"Kenya, east of the Rift","name":"Kiambu (Limuru)","lat":-1.107,"lon":36.642},{"group":"Kenya, east of the Rift","name":"Embu","lat":-0.531,"lon":37.45},{"group":"Kenya, east of the Rift","name":"Meru","lat":-0.047,"lon":37.649},{"group":"East Africa and the region","name":"Fort Portal, Uganda","lat":0.671,"lon":30.275},{"group":"East Africa and the region","name":"Nyungwe, Rwanda","lat":-2.476,"lon":29.093},{"group":"East Africa and the region","name":"Muramvya, Burundi","lat":-3.266,"lon":29.607},{"group":"East Africa and the region","name":"Mufindi, Tanzania","lat":-8.6,"lon":35.3},{"group":"East Africa and the region","name":"Mulanje, Malawi","lat":-16.031,"lon":35.5},{"group":"East Africa and the region","name":"Gurué, Mozambique","lat":-15.463,"lon":36.984},{"group":"East Africa and the region","name":"Gore, Ethiopia","lat":8.149,"lon":35.537},{"group":"East Africa and the region","name":"Fianarantsoa, Madagascar","lat":-21.45,"lon":47.09}]</script>
+<script id="wx-snapshot" type="application/json">{"updated":"2026-12-09","areas":[{"group":"Kenya, west of the Rift","name":"Kericho","lat":-0.367,"lon":35.283,"rain_past7":15.3,"rain_next7":11.0,"wettest_day":"2026-12-09","wettest_mm":6.9,"min_night":10.9,"max_day":25.1,"flags":[],"days":[{"date":"2026-12-09","rain":6.9,"tmin":12.7,"tmax":23.5},{"date":"2026-12-10","rain":0.4,"tmin":13.3,"tmax":24.8},{"date":"2026-12-11","rain":1.5,"tmin":12.3,"tmax":25.1},{"date":"2026-12-12","rain":2.2,"tmin":14.0,"tmax":24.2},{"date":"2026-12-13","rain":0,"tmin":10.9,"tmax":24.8},{"date":"2026-12-14","rain":0,"tmin":11.4,"tmax":24.1},{"date":"2026-12-15","rain":0,"tmin":13.1,"tmax":24.8}]},{"group":"Kenya, west of the Rift","name":"Bomet","lat":-0.782,"lon":35.342,"rain_past7":5.3,"rain_next7":23.6,"wettest_day":"2026-12-12","wettest_mm":13.9,"min_night":12.2,"max_day":26.3,"flags":[],"days":[{"date":"2026-12-09","rain":5.6,"tmin":13.6,"tmax":25.4},{"date":"2026-12-10","rain":2.6,"tmin":14.0,"tmax":26.2},{"date":"2026-12-11","rain":0.6,"tmin":14.3,"tmax":26.3},{"date":"2026-12-12","rain":13.9,"tmin":13.6,"tmax":26.2},{"date":"2026-12-13","rain":0,"tmin":12.6,"tmax":24.0},{"date":"2026-12-14","rain":0.3,"tmin":12.2,"tmax":25.2},{"date":"2026-12-15","rain":0.6,"tmin":12.5,"tmax":24.6}]},{"group":"Kenya, west of the Rift","name":"Nandi Hills","lat":0.103,"lon":35.183,"rain_past7":14.8,"rain_next7":8.6,"wettest_day":"2026-12-09","wettest_mm":6.3,"min_night":11.8,"max_day":28.1,"flags":[],"days":[{"date":"2026-12-09","rain":6.3,"tmin":12.7,"tmax":24.8},{"date":"2026-12-10","rain":0.5,"tmin":12.6,"tmax":25.9},{"date":"2026-12-11","rain":1.0,"tmin":12.9,"tmax":25.8},{"date":"2026-12-12","rain":0.8,"tmin":13.8,"tmax":25.6},{"date":"2026-12-13","rain":0,"tmin":12.2,"tmax":26.7},{"date":"2026-12-14","rain":0,"tmin":11.8,"tmax":28.0},{"date":"2026-12-15","rain":0,"tmin":13.7,"tmax":28.1}]},{"group":"Kenya, west of the Rift","name":"Kisii","lat":-0.681,"lon":34.766,"rain_past7":13.8,"rain_next7":12.4,"wettest_day":"2026-12-09","wettest_mm":6.8,"min_night":14.3,"max_day":28.2,"flags":[],"days":[{"date":"2026-12-09","rain":6.8,"tmin":15.8,"tmax":26.4},{"date":"2026-12-10","rain":0,"tmin":15.7,"tmax":27.1},{"date":"2026-12-11","rain":1.0,"tmin":16.3,"tmax":26.9},{"date":"2026-12-12","rain":3.7,"tmin":16.3,"tmax":27.7},{"date":"2026-12-13","rain":0,"tmin":14.3,"tmax":26.7},{"date":"2026-12-14","rain":0.9,"tmin":15.0,"tmax":28.1},{"date":"2026-12-15","rain":0,"tmin":16.4,"tmax":28.2}]},{"group":"Kenya, west of the Rift","name":"Nyamira","lat":-0.563,"lon":34.935,"rain_past7":17.1,"rain_next7":13.5,"wettest_day":"2026-12-12","wettest_mm":4.7,"min_night":12.2,"max_day":25.3,"flags":[],"days":[{"date":"2026-12-09","rain":3.6,"tmin":13.3,"tmax":24.8},{"date":"2026-12-10","rain":1.5,"tmin":13.6,"tmax":24.7},{"date":"2026-12-11","rain":1.9,"tmin":13.8,"tmax":24.6},{"date":"2026-12-12","rain":4.7,"tmin":14.8,"tmax":24.5},{"date":"2026-12-13","rain":0.3,"tmin":12.2,"tmax":24.0},{"date":"2026-12-14","rain":1.5,"tmin":13.7,"tmax":24.6},{"date":"2026-12-15","rain":0,"tmin":14.8,"tmax":25.3}]},{"group":"Kenya, east of the Rift","name":"Nyeri","lat":-0.42,"lon":36.947,"rain_past7":20.0,"rain_next7":41.8,"wettest_day":"2026-12-11","wettest_mm":12.7,"min_night":11.7,"max_day":26.0,"flags":[],"days":[{"date":"2026-12-09","rain":12.1,"tmin":12.5,"tmax":23.7},{"date":"2026-12-10","rain":10.4,"tmin":11.7,"tmax":24.3},{"date":"2026-12-11","rain":12.7,"tmin":14.6,"tmax":24.9},{"date":"2026-12-12","rain":6.3,"tmin":14.7,"tmax":21.4},{"date":"2026-12-13","rain":0,"tmin":12.5,"tmax":24.6},{"date":"2026-12-14","rain":0.3,"tmin":13.5,"tmax":25.7},{"date":"2026-12-15","rain":0,"tmin":13.1,"tmax":26.0}]},{"group":"Kenya, east of the Rift","name":"Murang'a (Kangema)","lat":-0.685,"lon":36.966,"rain_past7":18.3,"rain_next7":26.7,"wettest_day":"2026-12-12","wettest_mm":11.9,"min_night":13.3,"max_day":24.5,"flags":[],"days":[{"date":"2026-12-09","rain":3.1,"tmin":14.6,"tmax":23.9},{"date":"2026-12-10","rain":3.7,"tmin":13.9,"tmax":23.6},{"date":"2026-12-11","rain":5.3,"tmin":15.6,"tmax":23.4},{"date":"2026-12-12","rain":11.9,"tmin":14.9,"tmax":21.0},{"date":"2026-12-13","rain":0.3,"tmin":14.1,"tmax":22.7},{"date":"2026-12-14","rain":0.6,"tmin":13.3,"tmax":23.6},{"date":"2026-12-15","rain":1.8,"tmin":14.2,"tmax":24.5}]},{"group":"Kenya, east of the Rift","name":"Kirinyaga (Kerugoya)","lat":-0.499,"lon":37.28,"rain_past7":11.6,"rain_next7":15.9,"wettest_day":"2026-12-12","wettest_mm":6.6,"min_night":13.8,"max_day":25.6,"flags":[],"days":[{"date":"2026-12-09","rain":1.4,"tmin":14.3,"tmax":24.7},{"date":"2026-12-10","rain":3.6,"tmin":13.8,"tmax":24.9},{"date":"2026-12-11","rain":2.8,"tmin":14.9,"tmax":24.4},{"date":"2026-12-12","rain":6.6,"tmin":15.9,"tmax":24.1},{"date":"2026-12-13","rain":0.9,"tmin":14.3,"tmax":24.4},{"date":"2026-12-14","rain":0.6,"tmin":13.9,"tmax":25.5},{"date":"2026-12-15","rain":0,"tmin":14.7,"tmax":25.6}]},{"group":"Kenya, east of the Rift","name":"Kiambu (Limuru)","lat":-1.107,"lon":36.642,"rain_past7":16.1,"rain_next7":15.4,"wettest_day":"2026-12-12","wettest_mm":5.6,"min_night":10.9,"max_day":22.2,"flags":[],"days":[{"date":"2026-12-09","rain":2.6,"tmin":11.8,"tmax":22.0},{"date":"2026-12-10","rain":2.9,"tmin":12.7,"tmax":21.3},{"date":"2026-12-11","rain":1.9,"tmin":13.3,"tmax":21.0},{"date":"2026-12-12","rain":5.6,"tmin":12.7,"tmax":18.7},{"date":"2026-12-13","rain":0,"tmin":11.7,"tmax":21.2},{"date":"2026-12-14","rain":0.6,"tmin":10.9,"tmax":22.2},{"date":"2026-12-15","rain":1.8,"tmin":12.2,"tmax":22.2}]},{"group":"Kenya, east of the Rift","name":"Embu","lat":-0.531,"lon":37.45,"rain_past7":13.6,"rain_next7":17.0,"wettest_day":"2026-12-12","wettest_mm":3.8,"min_night":14.7,"max_day":27.2,"flags":[],"days":[{"date":"2026-12-09","rain":2.8,"tmin":15.0,"tmax":27.0},{"date":"2026-12-10","rain":2.7,"tmin":15.3,"tmax":27.0},{"date":"2026-12-11","rain":3.2,"tmin":16.7,"tmax":25.7},{"date":"2026-12-12","rain":3.8,"tmin":16.5,"tmax":25.4},{"date":"2026-12-13","rain":2.4,"tmin":15.6,"tmax":25.2},{"date":"2026-12-14","rain":0.9,"tmin":14.7,"tmax":27.0},{"date":"2026-12-15","rain":1.2,"tmin":15.9,"tmax":27.2}]},{"group":"Kenya, east of the Rift","name":"Meru","lat":-0.047,"lon":37.649,"rain_past7":40.7,"rain_next7":31.4,"wettest_day":"2026-12-12","wettest_mm":16.3,"min_night":14.7,"max_day":24.3,"flags":[],"days":[{"date":"2026-12-09","rain":2.0,"tmin":15.7,"tmax":22.8},{"date":"2026-12-10","rain":4.2,"tmin":15.3,"tmax":23.3},{"date":"2026-12-11","rain":8.6,"tmin":16.5,"tmax":22.0},{"date":"2026-12-12","rain":16.3,"tmin":16.7,"tmax":22.6},{"date":"2026-12-13","rain":0,"tmin":14.8,"tmax":23.4},{"date":"2026-12-14","rain":0.3,"tmin":15.8,"tmax":23.1},{"date":"2026-12-15","rain":0,"tmin":14.7,"tmax":24.3}]},{"group":"East Africa and the region","name":"Fort Portal, Uganda","lat":0.671,"lon":30.275,"rain_past7":32.9,"rain_next7":11.3,"wettest_day":"2026-12-09","wettest_mm":3.7,"min_night":16.4,"max_day":25.7,"flags":[],"days":[{"date":"2026-12-09","rain":3.7,"tmin":17.6,"tmax":23.4},{"date":"2026-12-10","rain":2.0,"tmin":16.4,"tmax":24.2},{"date":"2026-12-11","rain":2.5,"tmin":18.0,"tmax":24.5},{"date":"2026-12-12","rain":2.5,"tmin":16.8,"tmax":23.5},{"date":"2026-12-13","rain":0.3,"tmin":17.3,"tmax":24.6},{"date":"2026-12-14","rain":0.3,"tmin":17.1,"tmax":25.0},{"date":"2026-12-15","rain":0,"tmin":17.3,"tmax":25.7}]},{"group":"East Africa and the region","name":"Nyungwe, Rwanda","lat":-2.476,"lon":29.093,"rain_past7":59.4,"rain_next7":72.6,"wettest_day":"2026-12-12","wettest_mm":14.8,"min_night":10.6,"max_day":22.7,"flags":[],"days":[{"date":"2026-12-09","rain":10.1,"tmin":10.7,"tmax":22.0},{"date":"2026-12-10","rain":11.1,"tmin":11.1,"tmax":22.3},{"date":"2026-12-11","rain":9.4,"tmin":10.6,"tmax":22.3},{"date":"2026-12-12","rain":14.8,"tmin":11.0,"tmax":21.5},{"date":"2026-12-13","rain":12.2,"tmin":12.3,"tmax":20.3},{"date":"2026-12-14","rain":2.4,"tmin":11.5,"tmax":21.4},{"date":"2026-12-15","rain":12.6,"tmin":11.2,"tmax":22.7}]},{"group":"East Africa and the region","name":"Muramvya, Burundi","lat":-3.266,"lon":29.607,"rain_past7":53.0,"rain_next7":36.4,"wettest_day":"2026-12-12","wettest_mm":10.0,"min_night":14.8,"max_day":22.8,"flags":[],"days":[{"date":"2026-12-09","rain":3.8,"tmin":14.8,"tmax":21.5},{"date":"2026-12-10","rain":2.1,"tmin":15.5,"tmax":22.3},{"date":"2026-12-11","rain":5.4,"tmin":15.5,"tmax":22.5},{"date":"2026-12-12","rain":10.0,"tmin":15.3,"tmax":21.3},{"date":"2026-12-13","rain":9.9,"tmin":15.7,"tmax":22.2},{"date":"2026-12-14","rain":1.8,"tmin":14.9,"tmax":22.3},{"date":"2026-12-15","rain":3.4,"tmin":14.9,"tmax":22.8}]},{"group":"East Africa and the region","name":"Mufindi, Tanzania","lat":-8.6,"lon":35.3,"rain_past7":21.2,"rain_next7":45.6,"wettest_day":"2026-12-12","wettest_mm":14.7,"min_night":14.4,"max_day":24.4,"flags":[],"days":[{"date":"2026-12-09","rain":3.2,"tmin":15.1,"tmax":22.3},{"date":"2026-12-10","rain":5.3,"tmin":15.0,"tmax":22.2},{"date":"2026-12-11","rain":9.0,"tmin":14.9,"tmax":23.3},{"date":"2026-12-12","rain":14.7,"tmin":15.2,"tmax":23.0},{"date":"2026-12-13","rain":6.5,"tmin":14.4,"tmax":20.0},{"date":"2026-12-14","rain":1.7,"tmin":14.8,"tmax":22.7},{"date":"2026-12-15","rain":5.2,"tmin":14.7,"tmax":24.4}]},{"group":"East Africa and the region","name":"Mulanje, Malawi","lat":-16.031,"lon":35.5,"rain_past7":23.0,"rain_next7":31.8,"wettest_day":"2026-12-15","wettest_mm":25.2,"min_night":19.0,"max_day":34.1,"flags":["Wet days"],"days":[{"date":"2026-12-09","rain":0,"tmin":19.2,"tmax":29.9},{"date":"2026-12-10","rain":0,"tmin":19.0,"tmax":30.0},{"date":"2026-12-11","rain":0,"tmin":19.0,"tmax":28.8},{"date":"2026-12-12","rain":2.3,"tmin":19.7,"tmax":31.2},{"date":"2026-12-13","rain":0.3,"tmin":21.9,"tmax":33.3},{"date":"2026-12-14","rain":4.0,"tmin":21.6,"tmax":34.1},{"date":"2026-12-15","rain":25.2,"tmin":21.0,"tmax":28.5}]},{"group":"East Africa and the region","name":"Gurué, Mozambique","lat":-15.463,"lon":36.984,"rain_past7":32.3,"rain_next7":30.6,"wettest_day":"2026-12-15","wettest_mm":20.6,"min_night":17.8,"max_day":31.7,"flags":["Wet days"],"days":[{"date":"2026-12-09","rain":0,"tmin":17.8,"tmax":29.9},{"date":"2026-12-10","rain":0.2,"tmin":18.5,"tmax":28.8},{"date":"2026-12-11","rain":0,"tmin":18.3,"tmax":29.0},{"date":"2026-12-12","rain":3.1,"tmin":19.7,"tmax":27.9},{"date":"2026-12-13","rain":4.0,"tmin":20.0,"tmax":31.1},{"date":"2026-12-14","rain":2.7,"tmin":20.5,"tmax":31.7},{"date":"2026-12-15","rain":20.6,"tmin":20.0,"tmax":25.2}]},{"group":"East Africa and the region","name":"Gore, Ethiopia","lat":8.149,"lon":35.537,"rain_past7":10.3,"rain_next7":0.9,"wettest_day":"2026-12-11","wettest_mm":0.7,"min_night":9.6,"max_day":27.4,"flags":["Dry week"],"days":[{"date":"2026-12-09","rain":0.2,"tmin":11.9,"tmax":25.2},{"date":"2026-12-10","rain":0,"tmin":11.7,"tmax":27.4},{"date":"2026-12-11","rain":0.7,"tmin":12.5,"tmax":25.9},{"date":"2026-12-12","rain":0,"tmin":11.3,"tmax":26.7},{"date":"2026-12-13","rain":0,"tmin":9.6,"tmax":26.4},{"date":"2026-12-14","rain":0,"tmin":9.9,"tmax":26.8},{"date":"2026-12-15","rain":0,"tmin":11.6,"tmax":26.0}]},{"group":"East Africa and the region","name":"Fianarantsoa, Madagascar","lat":-21.45,"lon":47.09,"rain_past7":23.2,"rain_next7":72.6,"wettest_day":"2026-12-10","wettest_mm":24.1,"min_night":15.9,"max_day":28.6,"flags":["Wet days"],"days":[{"date":"2026-12-09","rain":13.1,"tmin":17.4,"tmax":23.8},{"date":"2026-12-10","rain":24.1,"tmin":17.2,"tmax":28.0},{"date":"2026-12-11","rain":15.3,"tmin":17.3,"tmax":27.4},{"date":"2026-12-12","rain":5.1,"tmin":16.5,"tmax":27.8},{"date":"2026-12-13","rain":10.5,"tmin":16.7,"tmax":27.7},{"date":"2026-12-14","rain":0.3,"tmin":15.9,"tmax":28.6},{"date":"2026-12-15","rain":4.2,"tmin":16.1,"tmax":28.3}]}]}</script>
+<script>
+(function () {
+  var areas = JSON.parse(document.getElementById('wx-areas').textContent);
+  var status = document.getElementById('wx-status');
+  var DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var FLAGS = [
+    ['heavy', 'Heavy rain', 'a day of 50 mm or more'],
+    ['wet', 'Wet days', 'a day of 20 mm or more'],
+    ['dry', 'Dry week', 'under 5 mm in 7 days'],
+    ['cold', 'Cold nights', '8°C or below'],
+    ['frost', 'Frost risk', '3°C or below']
+  ];
+  var rows = [], sel = 0, tab = 'All', only = null;
+  function day(iso, plus) { var d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + (plus || 0)); return d; }
+  function dm(d) { return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  function sum(a) { return Math.round(a.reduce(function (s, x) { return s + (x || 0); }, 0) * 10) / 10; }
+  function mm(x) { return (x >= 10 ? Math.round(x) : x) + ' mm'; }
+  function flags(rain, tmin) {
+    var f = [], mx = Math.max.apply(null, rain.map(function (x) { return x || 0; })), mn = Math.min.apply(null, tmin.filter(function (x) { return x != null; }));
+    if (mx >= 50) f.push(['heavy', 'Heavy rain']); else if (mx >= 20) f.push(['wet', 'Wet days']);
+    if (sum(rain) < 5) f.push(['dry', 'Dry week']);
+    if (mn <= 3) f.push(['frost', 'Frost risk']); else if (mn <= 8) f.push(['cold', 'Cold nights']);
+    return f;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function pills(f) { return f.map(function (x) { return '<span class="wx-pill ' + x[0] + '">' + x[1] + '</span>'; }).join(' ') || '<span class="wx-pill ok">Nothing unusual</span>'; }
+  function has(r, k) { return r.x.flags.some(function (f) { return f[0] === k; }); }
+  function coldest(r) { return Math.round(Math.min.apply(null, r.x.days.map(function (d) { return d.tmin; }))); }
+  function warmest(r) { return Math.round(Math.max.apply(null, r.x.days.map(function (d) { return d.tmax; }))); }
+  // Hills drawn in code, three layers with mist between them
+  var HILLS = '<svg class="wx-hills" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true">' +
+    '<defs><linearGradient id="wxsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6EDE4"/><stop offset="1" stop-color="#F4F0E6"/></linearGradient>' +
+    '<linearGradient id="wxmist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F0E6" stop-opacity="0"/><stop offset="1" stop-color="#F4F0E6" stop-opacity=".85"/></linearGradient></defs>' +
+    '<rect width="600" height="150" fill="url(#wxsky)"/>' +
+    '<path d="M0 78 C60 52 110 60 160 46 S260 30 320 50 S430 38 480 56 S560 50 600 44 V150 H0Z" fill="#B9CBB8"/>' +
+    '<rect y="50" width="600" height="50" fill="url(#wxmist)"/>' +
+    '<path d="M0 104 C70 80 120 92 190 76 S300 66 360 86 S470 70 530 88 S580 84 600 80 V150 H0Z" fill="#5E8B6E"/>' +
+    '<rect y="84" width="600" height="40" fill="url(#wxmist)" opacity=".6"/>' +
+    '<path d="M0 132 C80 112 150 124 230 110 S350 104 420 120 S520 108 600 118 V150 H0Z" fill="#173E32"/>' +
+    '<g stroke="#4F7F62" stroke-width="1.5" opacity=".5">' +
+      [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(function (i) { var x = 20 + i * 40, y = 136 + (i % 3) * 3; return '<path d="M' + x + ' ' + y + ' q15 -6 30 0"/>'; }).join('') +
+    '</g></svg>';
+  function profile() {
+    var r = rows[sel]; if (!r) return;
+    var a = r.a, x = r.x, top = Math.max(20, Math.max.apply(null, x.days.map(function (d) { return d.rain; })));
+    var bars = x.days.map(function (d) {
+      var h = Math.round(d.rain / top * 100), dt = day(d.date);
+      return '<div class="wx-day" title="' + d.date + ': ' + d.rain + ' mm, ' + d.tmin + '–' + d.tmax + '°C"><span class="wx-bar"><span class="wx-mm">' + (d.rain >= 1 ? Math.round(d.rain) : '') +
+        '</span><i style="height:' + h + '%"></i></span><span class="wx-dn">' + DAYS[dt.getDay()] + '<small>' + dm(dt) + '</small></span><span class="wx-t">' + Math.round(d.tmax) + '°<em>' + Math.round(d.tmin) + '°</em></span></div>';
+    }).join('');
+    var first = x.days[0].date, last = x.days[x.days.length - 1].date;
+    var msg = x.flags.length ? FLAGS.filter(function (f) { return has(r, f[0]); }).map(function (f) { return f[1] + ': ' + f[2] + '.'; }).join(' ')
+      : 'No heavy rain, dry week or cold nights in the forecast for the next seven days.';
+    document.getElementById('wx-profile').innerHTML = HILLS +
+      '<div class="wx-pbody"><p class="wx-pgroup">' + esc(a.group) + '</p><h2 class="wx-pname">' + esc(a.name) + '</h2>' +
+      '<div class="wx-count"><div><b>' + mm(x.past) + '</b><span>rain, past 7 days</span></div><div><b>' + mm(x.next) + '</b><span>forecast, next 7 days</span></div><div><b>' + coldest(r) + '°</b><span>coldest night</span></div><div><b>' + warmest(r) + '°</b><span>warmest day</span></div></div>' +
+      '<div class="wx-call' + (x.flags.length ? ' on' : '') + '"><p class="wx-call-h">' + (x.flags.length ? 'Watch this week' : 'A settled week') + '</p><p>' + msg + '</p><p class="wx-call-p">' + pills(x.flags) + '</p></div>' +
+      '<p class="wx-wk">Day by day, ' + dm(day(first)) + ' to ' + dm(day(last)) + ' <span>rain in mm · high and low °C</span></p><div class="wx-week">' + bars + '</div></div>';
+  }
+  function list() {
+    var vis = rows.map(function (r, i) { return i; }).filter(function (i) { var r = rows[i]; return (tab === 'All' || r.a.group === tab) && (!only || has(r, only)); });
+    document.getElementById('wx-list').innerHTML = vis.map(function (i) {
+      var r = rows[i], top = Math.max(20, Math.max.apply(null, r.x.days.map(function (d) { return d.rain; })));
+      var sp = r.x.days.map(function (d) { return '<i style="height:' + Math.max(4, Math.round(d.rain / top * 100)) + '%"></i>'; }).join('');
+      return '<li class="' + (i === sel ? 'on' : '') + '"><button type="button" data-i="' + i + '"><span class="wx-ln"><b>' + esc(r.a.name) + '</b><small>' + esc(r.a.group) + '</small></span>' +
+        '<span class="wx-spark" aria-hidden="true">' + sp + '</span><span class="wx-lv"><b>' + mm(r.x.next) + '</b><small>past week ' + mm(r.x.past) + '</small></span><span class="wx-lp">' + pills(r.x.flags) + '</span></button></li>';
+    }).join('') || '<li class="wx-none">No area in this group has that this week.</li>';
+    var fl = document.getElementById('wx-filter');
+    if (only) { var f = FLAGS.filter(function (z) { return z[0] === only; })[0]; fl.hidden = false; fl.innerHTML = 'Showing areas with <b>' + f[1].toLowerCase() + '</b> ahead. <button type="button" id="wx-clear">Show all</button>'; }
+    else fl.hidden = true;
+  }
+  function tabs() {
+    var groups = ['All'];
+    rows.forEach(function (r) { if (groups.indexOf(r.a.group) < 0) groups.push(r.a.group); });
+    document.getElementById('wx-tabs').innerHTML = groups.map(function (g) {
+      var n = g === 'All' ? rows.length : rows.filter(function (r) { return r.a.group === g; }).length;
+      return '<button type="button" role="tab" aria-selected="' + (g === tab) + '" data-g="' + esc(g) + '">' + esc(g === 'All' ? 'All areas' : g) + ' <span>' + n + '</span></button>';
+    }).join('');
+  }
+  function watch() {
+    document.getElementById('wx-watch').innerHTML = FLAGS.map(function (f) {
+      var n = rows.filter(function (r) { return has(r, f[0]); }).length;
+      return '<button type="button" class="wx-tile ' + f[0] + (n ? '' : ' none') + (only === f[0] ? ' on' : '') + '" data-f="' + f[0] + '"' + (n ? '' : ' disabled') + '>' +
+        '<span class="wx-tl">' + f[1] + '</span><b>' + n + '</b><span class="wx-ts">' + (n === 1 ? 'area' : 'areas') + ' · ' + f[2] + '</span></button>';
+    }).join('');
+  }
+  function all() { watch(); tabs(); list(); profile(); }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b || !b.closest('.wx-app')) return;
+    if (b.dataset.i != null) { sel = +b.dataset.i; list(); profile(); if (window.innerWidth < 980) document.getElementById('wx-profile').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (b.dataset.g != null) { tab = b.dataset.g; tabs(); list(); }
+    else if (b.dataset.f != null) { only = only === b.dataset.f ? null : b.dataset.f; tab = 'All'; watch(); tabs(); list(); }
+    else if (b.id === 'wx-clear') { only = null; watch(); list(); }
+  });
+  function render(r, note) {
+    rows = r; sel = 0; all(); status.textContent = note;
+    var d = rows[0].x.days; document.getElementById('wx-badge').textContent = 'Forecast ' + dm(day(d[0].date)) + ' to ' + dm(day(d[d.length - 1].date));
+  }
+  function fromSnapshot() {
+    var s = JSON.parse(document.getElementById('wx-snapshot').textContent || 'null');
+    if (!s || !s.areas) { status.textContent = 'The forecast could not load just now. Try again in a few minutes, or see meteo.go.ke.'; return; }
+    render(s.areas.map(function (r) {
+      return { a: r, x: { past: r.rain_past7, next: r.rain_next7, days: r.days, flags: flags(r.days.map(function (d) { return d.rain; }), r.days.map(function (d) { return d.tmin; })) } };
+    }), 'The live forecast could not load, so this is the copy saved on ' + s.updated + '.');
+  }
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + areas.map(function (a) { return a.lat; }).join(',') +
+    '&longitude=' + areas.map(function (a) { return a.lon; }).join(',') +
+    '&daily=precipitation_sum,temperature_2m_max,temperature_2m_min&past_days=7&forecast_days=7&timezone=Africa%2FNairobi';
+  fetch(url).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (data) {
+    if (!Array.isArray(data)) data = [data];
+    var r = areas.map(function (a, i) {
+      var d = data[i].daily, rain = d.precipitation_sum.map(function (x) { return x || 0; });
+      var days = d.time.slice(7, 14).map(function (t, j) { return { date: t, rain: rain[7 + j], tmin: d.temperature_2m_min[7 + j], tmax: d.temperature_2m_max[7 + j] }; });
+      return { a: a, x: { past: sum(rain.slice(0, 7)), next: sum(rain.slice(7, 14)), days: days, flags: flags(rain.slice(7, 14), d.temperature_2m_min.slice(7, 14)) } };
+    });
+    var now = new Date();
+    render(r, 'Live forecast, updated ' + now.toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Nairobi' }) + ' Nairobi time.');
+  }).catch(fromSnapshot);
+})();
+</script>
+</main>
     
     <footer class="colophon">
       <span>Chai Weekly · A free, independent newsletter about tea, from East Africa and the world.</span>
