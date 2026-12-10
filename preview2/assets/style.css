@@ -831,3 +831,28 @@ details.how p { margin:6px 0 0; max-width:60em; }
 .report-app .report-main:not(.show-all) .detail-sec > h2.label { font-size:clamp(22px, 2.4vw, 26px); margin:0 0 14px; }
 .report-app .detail-sec .dash-controls { border-top:0; border-radius:10px; background:#F6F2E8; padding:12px 14px; }
 .report-app .report-main.show-all .detail-sec > h2.label { border-top:0; padding-top:0; }
+
+/* Auctions page in the report layout (side menu, cards, Overview) */
+.auctions-app .report-shell { margin-top:22px; }
+.auctions-app .stat-row { border:0; gap:12px; margin:14px 0 0; }
+.auctions-app .stat { background:var(--card); border:1px solid var(--card-line) !important; border-radius:12px; box-shadow:var(--card-sh); padding:14px 16px !important; }
+.auctions-app .stat strong { font:600 clamp(22px, 2.2vw, 28px)/1.15 var(--sans); letter-spacing:-.01em; font-variant-numeric:tabular-nums; }
+.auctions-app .stat-note { font-size:12.5px; }
+@media (min-width:960px) { .auctions-app .ov-stats { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+.auctions-app .ov-card .chart { margin:0; }
+.auctions-app .ov-list li { gap:10px; }
+.auctions-app .ov-list .ov-badge { flex:none; min-width:62px; text-align:center; }
+.auctions-app .ov-list .ov-lv small.up { color:var(--accent); } .auctions-app .ov-list .ov-lv small.down { color:#b0402b; }
+.auctions-app .ov-list li.ov-note { padding-top:8px; }
+.auctions-app .ov-call .chip { display:inline-flex; align-items:center; text-decoration:none; }
+.auctions-app #pick .dash { padding:0; background:transparent; }
+.auctions-app #pick .dash .wrap { padding:0; max-width:none; }
+.auctions-app #pick .section-head .section-title { display:none; }
+.auctions-app #pick .section-head { margin:0 0 12px; padding:0; border:0; }
+.auctions-app .detail-sec > .signup { display:none; }
+.auctions-app .sources .detail-link { margin-top:0; }
+@media (max-width: 860px) { .auctions-app .stat-row { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .auctions-app .stat-row { gap:10px; } .auctions-app .stat { padding:12px !important; } }
+.auctions-app .auctions-head .headline { font-size:clamp(28px, 3.4vw, 40px); margin-bottom:6px; }
+.auctions-app .auctions-head .deck { font-size:clamp(15px, 1.5vw, 18px); color:var(--muted); }
+.auctions-app .ov-list li.ov-note small { font:400 12px/1.45 var(--sans); color:var(--muted); }

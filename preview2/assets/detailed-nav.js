@@ -3,6 +3,7 @@
 (function () {
   var nav = document.getElementById("report-nav"), main = document.querySelector(".report-main");
   if (!nav || !main) return;
+  var CFG = window.CW_NAV || null; // another page (the Auctions page) can give its own menu: { groups, names, icons, first }
   var GROUPS = [["At a glance", ["overview"]], ["This week", ["market-notes", "by-origin", "price-moves"]], ["Trends", ["year-on-year", "year-to-date", "seasonal", "ke-groups", "primary-secondary", "absorption", "unsold"]],
     ["Prices", ["price-bands", "detailed", "price-range", "shilling"]], ["Who buys", ["buyers"]]];
   var NAMES = { overview: "Overview", "market-notes": "Market notes", "by-origin": "Sale by origin", "price-moves": "Price moves", "year-on-year": "This year vs last", "year-to-date": "Year to date",
@@ -13,6 +14,7 @@
     "primary-secondary": "M10 3l7 4-7 4-7-4zM3 11l7 4 7-4", absorption: "M4 15a7 7 0 1 1 12 0M10 15l3-5", seasonal: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 6v4l3 2", "ke-groups": "M3 17V8M7 17V4M11 17V10M15 17V6", unsold: "M4 6h12l-1 11H5zM8 6V3h4v3M8 10l4 4M12 10l-4 4", "price-bands": "M4 17V9M8 17V5M12 17v-6M16 17V7",
     detailed: "M3 4h14v12H3zM3 8h14M3 12h14M8 4v12", "price-range": "M3 10h14M6 7v6M14 7v6", shilling: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M8 7h4M8 10h4M10 7v6",
     buyers: "M7 9a3 3 0 1 0 0-6a3 3 0 1 0 0 6M2 17c0-3 2-5 5-5s5 2 5 5M13 9a2.5 2.5 0 1 0 0-5M14 12c2 0 4 2 4 5", all: "M3 4h14M3 8h14M3 12h14M3 16h14" };
+  if (CFG) { GROUPS = CFG.groups; NAMES = CFG.names; Object.keys(CFG.icons || {}).forEach(function (k) { ICONS[k] = CFG.icons[k]; }); }
   var secs = {}; document.querySelectorAll(".detail-sec").forEach(function (s) { secs[s.id] = s; });
   var order = [], current = null, all = false;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); };
@@ -49,6 +51,7 @@
       secs[current].appendChild(pg);
       pg.querySelectorAll("[data-go]").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); show(a.dataset.go, true); }); });
     }
+    if (CFG) setTimeout(function () { window.dispatchEvent(new Event("resize")); }, 0);
     if (user) {
       try { history.replaceState(null, "", "#" + (all ? "all" : current)); } catch (e) {}
       var top = main.getBoundingClientRect().top + window.scrollY - 8;
@@ -56,7 +59,7 @@
     }
   }
   build();
-  show((location.hash || "").slice(1) || "overview");
+  show((location.hash || "").slice(1) || (CFG && CFG.first) || "overview");
   // the shilling section appears once it has data
   document.addEventListener("cwd:change", function () { setTimeout(function () { var n = Object.keys(secs).filter(avail).length; if (n !== order.length) { build(); show(all ? "all" : current); } }, 0); });
   window.addEventListener("beforeprint", function () { main.classList.add("printing"); document.querySelectorAll("details.how").forEach(function (d) { d.dataset.was = d.open ? "1" : ""; d.open = true; }); });
