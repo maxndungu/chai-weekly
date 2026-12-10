@@ -61,23 +61,18 @@ css: /assets/report.css
     <div class="table-wrap"><table class="data-table" id="t-year"></table></div>
   </section>
 
-  <section class="detail-sec sources" id="sources">
-    <h2 class="label rule">Data and sources</h2>
-    <p><strong>Weekly sales:</strong> <a href="https://eatta.co.ke/statistics">East African Tea Trade Association auction statistics</a>, all teas sold at each sale, with CTC and orthodox shown separately where EATTA reports them. EATTA's site only shows the current year, so Chai Weekly keeps each sale as it is published and updates it if EATTA revises a figure. Sales from 2009 to 2025 come from Chai Weekly's own weekly auction records.</p>
-    <p><strong>1992 to 2008:</strong> the monthly average Mombasa price, the figure available for those years. It is measured a little differently from a sale average, so the change on the year is not shown between 2008 and 2009.</p>
-    <p class="fine muted">Monthly prices 1992 to 2008: World Bank Commodity Price Data, CC BY 4.0. Figures are as published by each source. Check the originals before trading on them. Spot an error? Just reply to any issue.</p>
-  </section>
   </div>
   </div>
+  <p class="fine muted report-credit">Monthly prices 1992 to 2008: World Bank Commodity Price Data, CC BY 4.0.</p>
   <noscript><p>The charts and tables on this page need JavaScript.</p></noscript>
 </article>
 
 <script>
 window.CW_NAV = { first: "overview",
-  groups: [["At a glance", ["overview"]], ["Explore", ["pick", "long-view"]], ["Tables", ["by-month", "every-sale", "by-year"]], ["About", ["sources"]]],
-  names: { overview: "Overview", pick: "Pick your sales", "long-view": "Long view", "by-month": "Month by month", "every-sale": "Every sale", "by-year": "Year by year", sources: "Data and sources" },
+  groups: [["At a glance", ["overview"]], ["Explore", ["pick", "long-view"]], ["Tables", ["by-month", "every-sale", "by-year"]]],
+  names: { overview: "Overview", pick: "Pick your sales", "long-view": "Long view", "by-month": "Month by month", "every-sale": "Every sale", "by-year": "Year by year" },
   icons: { pick: "M3 5h14M6 10h8M8 15h4", "long-view": "M3 16l4-5 4 3 6-8M3 3v14h14", "by-month": "M3 5h14v12H3zM3 9h14M7 3v4M13 3v4", "every-sale": "M3 4h14v12H3zM3 8h14M3 12h14M8 4v12",
-    "by-year": "M4 17V9M8 17V5M12 17v-6M16 17V7", sources: "M10 3a7 7 0 1 0 0 14a7 7 0 1 0 0-14M10 9v5M10 6v.5" } };
+    "by-year": "M4 17V9M8 17V5M12 17v-6M16 17V7" } };
 </script>
 <script defer src="{{ '/assets/report-nav.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 <script>
