@@ -48,9 +48,17 @@ def main():
         datasets = [json.load(open(sys.argv[1]))]
     else:
         now = datetime.now(timezone.utc)
-        datasets = [fetch(now.year)]
-        if now.month == 1:  # early January: the new year has no sales yet, and EATTA may still revise December's
-            datasets.insert(0, fetch(now.year - 1))
+        if now.month == 1:
+            # January: the new year may have no sales yet (EATTA may even answer with an error for it), and EATTA may
+            # still revise December's sales, so read both years and carry on if either one fails.
+            datasets = []
+            for y in (now.year - 1, now.year):
+                try:
+                    datasets.append(fetch(y))
+                except Exception as e:
+                    print(f"EATTA {y}: not read ({type(e).__name__}: {e})")
+        else:
+            datasets = [fetch(now.year)]
     datasets = [d for d in datasets if d.get("ok") and d.get("sales")]
     if not datasets:
         sys.exit("EATTA API returned no sales")

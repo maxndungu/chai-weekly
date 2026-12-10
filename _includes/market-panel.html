@@ -23,10 +23,12 @@
   var live = function (d) { var t = Date.parse(d + "T00:00:00Z"), w = new Date(t).getUTCDay(); return Date.now() < t + ((2 - w + 7) % 7) * 864e5 + 14.5 * 36e5; };
   var tkg = ys.reduce(function (a, s) { return a + s.kg; }, 0), avg = ys.reduce(function (a, s) { return a + s.v * s.kg; }, 0) / tkg;
   var hi = Math.max.apply(0, ys.map(function (s) { return s.v; })), lo = Math.min.apply(0, ys.map(function (s) { return s.v; }));
+  // After the Christmas break the sale before is the last one of the year before: say which, not "on the week".
+  var onPrev = prev.y !== last.y ? " on sale " + prev.n + " of " + prev.y : " on the week";
   var tiles = [
-    ["Sale " + last.n + " · " + dl(last.d) + (live(last.d) ? " <span class='live-tag'>in progress</span>" : ""), f2(last.v), ch((last.v - prev.v) * 100, "¢") + " on the week" + (live(last.d) && window.chaiUpdated && window.chaiUpdated() ? "<br>" + window.chaiUpdated() : "")],
-    ["Sold", (last.kg / 1e6).toFixed(2) + "M kg", ch(100 * (last.kg - prev.kg) / prev.kg, "%") + " on the week"],
-    [last.y + " so far", f2(avg), "low " + f2(lo) + " · high " + f2(hi) + (last.v >= hi ? " · <b>year's high</b>" : "")]
+    ["Sale " + last.n + " · " + dl(last.d) + (live(last.d) ? " <span class='live-tag'>in progress</span>" : ""), f2(last.v), ch((last.v - prev.v) * 100, "¢") + onPrev + (live(last.d) && window.chaiUpdated && window.chaiUpdated() ? "<br>" + window.chaiUpdated() : "")],
+    ["Sold", (last.kg / 1e6).toFixed(2) + "M kg", ch(100 * (last.kg - prev.kg) / prev.kg, "%") + onPrev],
+    [last.y + " so far", f2(avg), ys.length === 1 ? "first sale of the year" : "low " + f2(lo) + " · high " + f2(hi) + (last.v >= hi ? " · <b>year's high</b>" : "")]
   ];
   document.getElementById("mp-stats").innerHTML = tiles.map(function (t) { return "<div class='stat'><span class='stat-label'>" + t[0] + "</span><strong>" + t[1] + "</strong><span class='stat-note'>" + t[2] + "</span></div>"; }).join("");
   var narrow = document.getElementById("mp-chart").clientWidth < 500;
