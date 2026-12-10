@@ -36,10 +36,10 @@ index b90aebb..98c0a40 100644
    document.addEventListener("cwd:change", function () { setTimeout(function () { var n = Object.keys(secs).filter(avail).length; if (n !== order.length) { build(); show(all ? "all" : current); } }, 0); });
    window.addEventListener("beforeprint", function () { main.classList.add("printing"); document.querySelectorAll("details.how").forEach(function (d) { d.dataset.was = d.open ? "1" : ""; d.open = true; }); });
 diff --git a/assets/style.css b/assets/style.css
-index 22817b4..5ce493e 100644
+index 22817b4..86eebe0 100644
 --- a/assets/style.css
 +++ b/assets/style.css
-@@ -831,3 +831,28 @@ details.how p { margin:6px 0 0; max-width:60em; }
+@@ -831,3 +831,39 @@ details.how p { margin:6px 0 0; max-width:60em; }
  .report-app .report-main:not(.show-all) .detail-sec > h2.label { font-size:clamp(22px, 2.4vw, 26px); margin:0 0 14px; }
  .report-app .detail-sec .dash-controls { border-top:0; border-radius:10px; background:#F6F2E8; padding:12px 14px; }
  .report-app .report-main.show-all .detail-sec > h2.label { border-top:0; padding-top:0; }
@@ -68,8 +68,38 @@ index 22817b4..5ce493e 100644
 +.auctions-app .auctions-head .headline { font-size:clamp(28px, 3.4vw, 40px); margin-bottom:6px; }
 +.auctions-app .auctions-head .deck { font-size:clamp(15px, 1.5vw, 18px); color:var(--muted); }
 +.auctions-app .ov-list li.ov-note small { font:400 12px/1.45 var(--sans); color:var(--muted); }
++/* Auctions page and detailed report: a slim Subscribe bar across the top of the report (desktop); phones keep the full box at the end */
++.report-app .signup.signup-bar { display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:4px 16px; margin:0 0 14px; padding:10px 12px 10px 16px; background:var(--card); border:1px solid var(--card-line); border-left:4px solid #B98B4B; border-radius:12px; box-shadow:var(--card-sh); }
++.report-app .signup-bar .label { grid-row:1; margin:0; padding:0; border:0; font:700 11px/1.2 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#173E32; white-space:nowrap; }
++.report-app .signup-bar > p:not(.fine) { display:none; }
++.report-app .signup-bar .signup-form { grid-row:1; display:flex; flex-direction:row; flex-wrap:nowrap; gap:8px; margin:0; }
++.report-app .signup-bar input, .report-app .signup-bar select { flex:1 1 0; min-width:0; height:36px; padding:0 10px; font-size:14px; border-radius:8px; border:1px solid var(--card-line); background:#fff; }
++.report-app .signup-bar button { flex:none; height:36px; padding:0 16px; font-size:12px; border-radius:8px; background:#173E32; border:1px solid #173E32; color:#F4F0E6; }
++.report-app .signup-bar button:hover { background:#0f2c23; }
++.report-app .signup-bar .fine { grid-column:2; margin:0; font-size:11px; color:var(--muted); }
++.report-main > .signup-bar ~ .detail-bar { top:8px; }
++@media (max-width: 860px) { .report-app .signup.signup-bar { display:none; } }
+diff --git a/auctions-detailed.html b/auctions-detailed.html
+index f8841b8..c3fff65 100644
+--- a/auctions-detailed.html
++++ b/auctions-detailed.html
+@@ -12,6 +12,7 @@ rail: false
+   <div class="report-shell">
+   <nav class="report-nav" id="report-nav" aria-label="Report sections"></nav>
+   <div class="report-main">
++  {% include signup.html id="detailed-side" class="signup-bar" %}
+   <div class="dash detail-bar" id="detail-bar">
+   <div class="detail-period" id="detail-period">
+     <div class="dash-field quick"><span>Quick</span><div class="chips"><button type="button" class="chip" data-quick="latest">Latest</button><button type="button" class="chip" data-quick="4">Last 4</button><button type="button" class="chip" data-quick="13">Last 13</button></div></div>
+@@ -245,5 +246,6 @@ rail: false
+   <script defer src="{{ '/assets/detailed-more.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   <script defer src="{{ '/assets/detailed-overview.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+   <script defer src="{{ '/assets/detailed-nav.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
++  {% include signup.html id="detailed" class="signup-wide signup-phone-only" %}
+   <p class="fine"><a href="{{ '/auctions/' | relative_url }}">← Back to the Mombasa auction, sale by sale</a></p>
+ </article>
 diff --git a/auctions.html b/auctions.html
-index 39a7717..9d3396c 100644
+index 39a7717..1eff2c1 100644
 --- a/auctions.html
 +++ b/auctions.html
 @@ -5,60 +5,81 @@ description: The Mombasa tea auction from 1992 to today. Prices, volumes and the
@@ -85,12 +115,13 @@ index 39a7717..9d3396c 100644
        <p class="deck">The Mombasa auction from 1992 to today: prices, volumes and the share of tea sold at every sale since 2009, monthly prices from 1992 to 2008, and how each year compares with the last.</p>
 -      <div class="stat-row" id="stats" aria-live="polite"></div>
      </div>
-     {% include signup.html id="auctions-side" class="signup-small" %}
+-    {% include signup.html id="auctions-side" class="signup-small" %}
    </div>
    {% include ad.html slot="auctions" %}
 +  <div class="report-shell">
 +  <nav class="report-nav" id="report-nav" aria-label="Report sections"></nav>
 +  <div class="report-main">
++  {% include signup.html id="auctions-side" class="signup-bar" %}
 +  <section class="detail-sec" id="overview">
 +    <h2 class="label rule">Overview</h2>
 +    <header class="ov-head"><p class="ov-eyebrow" id="ov-eyebrow"></p><h3 class="ov-title" id="ov-title">The Mombasa auction</h3><p class="ov-sub" id="ov-sub"></p></header>
