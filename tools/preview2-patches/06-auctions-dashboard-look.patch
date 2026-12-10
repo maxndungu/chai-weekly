@@ -99,7 +99,7 @@ index f8841b8..c3fff65 100644
    <p class="fine"><a href="{{ '/auctions/' | relative_url }}">← Back to the Mombasa auction, sale by sale</a></p>
  </article>
 diff --git a/auctions.html b/auctions.html
-index 512cc37..051ad55 100644
+index feded94..955671b 100644
 --- a/auctions.html
 +++ b/auctions.html
 @@ -30,7 +30,7 @@ css: /assets/report.css
@@ -111,11 +111,3 @@ index 512cc37..051ad55 100644
    </section>
    <section class="detail-sec" id="pick">
      <h2 class="label rule">Pick your sales</h2>
-@@ -63,6 +63,7 @@ css: /assets/report.css
- 
-   <section class="detail-sec sources" id="sources">
-     <h2 class="label rule">Data and sources</h2>
-+    <p class="detail-link"><a href="{{ '/auctions/detailed/' | relative_url }}">Detailed auction report: every origin, tea and grade, sale by sale since 2009, with tables to download →</a></p>
-     <p><strong>Weekly sales:</strong> <a href="https://eatta.co.ke/statistics">East African Tea Trade Association auction statistics</a>, all teas sold at each sale, with CTC and orthodox shown separately where EATTA reports them. EATTA's site only shows the current year, so Chai Weekly keeps each sale as it is published and updates it if EATTA revises a figure. Sales from 2009 to 2025 come from Chai Weekly's own weekly auction records.</p>
-     <p><strong>1992 to 2008:</strong> the monthly average Mombasa price, the figure available for those years. It is measured a little differently from a sale average, so the change on the year is not shown between 2008 and 2009.</p>
-     <p class="fine muted">Monthly prices 1992 to 2008: World Bank Commodity Price Data, CC BY 4.0. Figures are as published by each source. Check the originals before trading on them. Spot an error? Just reply to any issue.</p>
