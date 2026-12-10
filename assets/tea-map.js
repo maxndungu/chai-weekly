@@ -452,6 +452,10 @@
   });
   listeners.push(tree);
 
+  /* other scripts on the page (the dashboard cards) read the figures and the choice from here */
+  window.TeaMapAPI = { state: st, pickCountry: pickCountry, pickRegion: pickRegion, pickWorld: pickWorld, tonnes: tonnes, share: share,
+    on: function (fn) { listeners.push(fn); }, data: function () { return { by: by, world: world, names: names, regions: regions, regionById: regionById, meta: meta, words: words() }; } };
+
   /* ---------- start ---------- */
   var resizeT;
   window.addEventListener("resize", function () { clearTimeout(resizeT); resizeT = setTimeout(function () { drawMap(); tree(); }, 200); });
@@ -459,6 +463,7 @@
   fetch(D.world).then(function (r) { return r.json(); }).then(function (topo) {
     shapes = topojson.feature(topo, topo.objects.countries).features.filter(function (f) { return f.id !== "010"; });
     legend(); drawMap(); showYear(); crumbs(); panel(); tree();
+    document.dispatchEvent(new Event("tm:ready"));
     return fetch(D.trade).then(function (r) { return r.json(); });
   }).then(function (j) {
     if (!j) return;
@@ -479,6 +484,7 @@
       if (p[1]) (owners[p[1]] = owners[p[1]] || []).push(meta[iso]);
     });
     root.querySelectorAll("[data-measure]").forEach(function (b) { b.disabled = false; });
+    document.dispatchEvent(new Event("tm:ready"));
     if (st.wantMeasure) { useMeasure(st.wantMeasure); delete st.wantMeasure; }
   }).catch(function () {});
   function useMeasure(k) {
