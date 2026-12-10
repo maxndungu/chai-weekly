@@ -856,3 +856,14 @@ details.how p { margin:6px 0 0; max-width:60em; }
 .auctions-app .auctions-head .headline { font-size:clamp(28px, 3.4vw, 40px); margin-bottom:6px; }
 .auctions-app .auctions-head .deck { font-size:clamp(15px, 1.5vw, 18px); color:var(--muted); }
 .auctions-app .ov-list li.ov-note small { font:400 12px/1.45 var(--sans); color:var(--muted); }
+/* Auctions page and detailed report: a slim Subscribe bar across the top of the report (desktop); phones keep the full box at the end */
+.report-app .signup.signup-bar { display:grid; grid-template-columns:auto minmax(0, 1fr); align-items:center; gap:4px 16px; margin:0 0 14px; padding:10px 12px 10px 16px; background:var(--card); border:1px solid var(--card-line); border-left:4px solid #B98B4B; border-radius:12px; box-shadow:var(--card-sh); }
+.report-app .signup-bar .label { grid-row:1; margin:0; padding:0; border:0; font:700 11px/1.2 var(--sans); letter-spacing:.12em; text-transform:uppercase; color:#173E32; white-space:nowrap; }
+.report-app .signup-bar > p:not(.fine) { display:none; }
+.report-app .signup-bar .signup-form { grid-row:1; display:flex; flex-direction:row; flex-wrap:nowrap; gap:8px; margin:0; }
+.report-app .signup-bar input, .report-app .signup-bar select { flex:1 1 0; min-width:0; height:36px; padding:0 10px; font-size:14px; border-radius:8px; border:1px solid var(--card-line); background:#fff; }
+.report-app .signup-bar button { flex:none; height:36px; padding:0 16px; font-size:12px; border-radius:8px; background:#173E32; border:1px solid #173E32; color:#F4F0E6; }
+.report-app .signup-bar button:hover { background:#0f2c23; }
+.report-app .signup-bar .fine { grid-column:2; margin:0; font-size:11px; color:var(--muted); }
+.report-main > .signup-bar ~ .detail-bar { top:8px; }
+@media (max-width: 860px) { .report-app .signup.signup-bar { display:none; } }
