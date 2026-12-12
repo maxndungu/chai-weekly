@@ -6,7 +6,14 @@ if anything has changed or cannot be confirmed, say so in the reviewer notes rat
 
 ## Open
 
-_Nothing open._
+### Last sale of 2026 (for the issue of Wednesday 16 December 2026 only)
+Section: The auction this week, and The week ahead.
+- Say that Sale 50 was the last Mombasa sale of 2026 (check EATTA's or a broker's report confirms it; if a sale 51
+  is announced, say that instead and tell Maxwell in the reviewer notes, because the review plan assumes sale 50 is last).
+- The week ahead: the first sale of 2027 (sale number and date) only if EATTA or a published report gives it;
+  otherwise "the auction resumes in January" with no date.
+- One line at the end of the issue: "Next Wednesday: our review of 2026 at the auction and in tea." No other trailer.
+- This item stays Open for the 16 December issue only; move it to Done in that pull request.
 
 ## Done
 

@@ -124,10 +124,14 @@ window.CW_NAV = { first: "overview",
 
   // Headline numbers. A sale is "in progress" from its auction date until Tuesday 17:30 Nairobi (EATTA updates as it runs).
   var live = function (d) { var t = Date.parse(d + "T00:00:00Z"), w = new Date(t).getUTCDay(); return Date.now() < t + ((2 - w + 7) % 7) * 864e5 + 14.5 * 36e5; };
+  // The sale before may be the last sale of the year before (the first sale of a year comes after the Christmas break),
+  // so "on the week" becomes "on sale 50 of 2026" then.
+  var onPrev = function (p) { return p && p.year !== last.year ? " on sale " + p.sale + " of " + p.year : " on the week"; };
+  var nSales = function (n) { return n + (n === 1 ? " sale" : " sales"); };
   var stats = [
-    ["Latest sale" + (live(last.date) ? " <span class='live-tag'>in progress</span>" : ""), f2(last.avg), "Sale " + last.sale + ", " + dlabel(last.date) + (prev ? " · <span class='" + cls(last.avg - prev.avg) + "'>" + cents(last.avg - prev.avg) + "</span> on the week" : "") + (live(last.date) && window.chaiUpdated && window.chaiUpdated() ? "<br>" + window.chaiUpdated() : "")],
-    ["Sold at that sale", kg(last.kg), prev ? "<span class='" + cls(last.kg - prev.kg) + "'>" + (last.kg >= prev.kg ? "▲ " : "▼ ") + Math.abs(Math.round(100 * (last.kg - prev.kg) / prev.kg)) + "%</span> on the week" : ""],
-    [yr + " so far", f2(ytd), ys.length + " sales · " + (tkg / 1e6).toFixed(0) + "M kg · low " + f2(lo.avg) + ", high " + f2(hi.avg)],
+    ["Latest sale" + (live(last.date) ? " <span class='live-tag'>in progress</span>" : ""), f2(last.avg), "Sale " + last.sale + ", " + dlabel(last.date) + (prev ? " · <span class='" + cls(last.avg - prev.avg) + "'>" + cents(last.avg - prev.avg) + "</span>" + onPrev(prev) : "") + (live(last.date) && window.chaiUpdated && window.chaiUpdated() ? "<br>" + window.chaiUpdated() : "")],
+    ["Sold at that sale", kg(last.kg), prev ? "<span class='" + cls(last.kg - prev.kg) + "'>" + (last.kg >= prev.kg ? "▲ " : "▼ ") + Math.abs(Math.round(100 * (last.kg - prev.kg) / prev.kg)) + "%</span>" + onPrev(prev) : ""],
+    [yr + " so far", f2(ytd), ys.length === 1 ? "First sale of " + yr + " · " + (tkg / 1e6).toFixed(1) + "M kg" : nSales(ys.length) + " · " + (tkg / 1e6).toFixed(0) + "M kg · low " + f2(lo.avg) + ", high " + f2(hi.avg)],
     ago ? ["A year ago", f2(ago.avg), saleLabel(ago) + " · <span class='" + cls(last.avg - ago.avg) + "'>" + cents(last.avg - ago.avg) + "</span> since"] : null
   ].filter(Boolean);
   $("stats").innerHTML = stats.map(function (s) { return "<div class='stat'><span class='stat-label'>" + s[0] + "</span><strong>" + s[1] + "</strong><span class='stat-note'>" + s[2] + "</span></div>"; }).join("");
@@ -137,8 +141,8 @@ window.CW_NAV = { first: "overview",
   var move = function (d) { return Math.round(d * 100) === 0 ? "unchanged on" : (d > 0 ? "up " : "down ") + centsWord(d) + " on"; };
   $("ov-eyebrow").textContent = saleLabel(last) + " · all teas" + (live(last.date) ? " · in progress" : "");
   $("ov-title").textContent = "Where sale " + last.sale + " stands";
-  $("ov-sub").textContent = "Sale " + last.sale + " averaged " + f2(last.avg) + " a kg" + (prev ? ", " + move(last.avg - prev.avg) + " the week" : "") + ", with " + (last.kg / 1e6).toFixed(2) +
-    " million kg sold. The " + yr + " average so far is " + f2(ytd) + " over " + ys.length + " sales.";
+  $("ov-sub").textContent = "Sale " + last.sale + " averaged " + f2(last.avg) + " a kg" + (prev ? ", " + move(last.avg - prev.avg) + (prev.year !== last.year ? " sale " + prev.sale + " of " + prev.year : " the week") : "") + ", with " + (last.kg / 1e6).toFixed(2) +
+    " million kg sold." + (ys.length > 1 ? " The " + yr + " average so far is " + f2(ytd) + " over " + ys.length + " sales." : " It is the first sale of " + yr + ".");
   var badge = function (d) { return d >= 0.02 ? "<span class='ov-badge up'>Firmer</span>" : d <= -0.02 ? "<span class='ov-badge down'>Easier</span>" : "<span class='ov-badge flat'>Steady</span>"; };
   $("ov-latest").innerHTML = ys.slice(-6).reverse().map(function (s) {
     var p = sales[sales.indexOf(s) - 1], d = p ? s.avg - p.avg : 0;
@@ -147,8 +151,8 @@ window.CW_NAV = { first: "overview",
   }).join("") + "<li class='ov-note'><small>Firmer or easier: 2 cents or more on the sale before.</small></li>";
   if (ago) {
     var dA = last.avg - ago.avg, dY = last.avg - ytd;
-    $("ov-call-t").textContent = "Sale " + last.sale + " averaged " + f2(last.avg) + ", " + (Math.round(dA * 100) === 0 ? "level with" : centsWord(dA) + (dA > 0 ? " above" : " below")) + " a year ago (" + f2(ago.avg) + "), and " +
-      (Math.round(dY * 100) === 0 ? "level with" : centsWord(dY) + (dY > 0 ? " above" : " below")) + " the " + yr + " average so far.";
+    $("ov-call-t").textContent = "Sale " + last.sale + " averaged " + f2(last.avg) + ", " + (Math.round(dA * 100) === 0 ? "level with" : centsWord(dA) + (dA > 0 ? " above" : " below")) + " a year ago (" + f2(ago.avg) + ")" + (ys.length > 1 ? ", and " +
+      (Math.round(dY * 100) === 0 ? "level with" : centsWord(dY) + (dY > 0 ? " above" : " below")) + " the " + yr + " average so far." : ".");
     $("ov-call").hidden = false;
   }
   document.querySelectorAll("#overview [data-go]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); var a = document.querySelector('#report-nav [data-sec="' + b.dataset.go + '"]'); if (a) a.click(); }); });
@@ -251,7 +255,7 @@ window.CW_NAV = { first: "overview",
   });
   table("t-year", ["Year", "Average", "On the year", "Lowest", "Highest", "Tea sold"], Object.keys(row).sort().reverse().map(function (y) {
     var r = row[y], p = row[+y - 1], ch = p && p.kind === r.kind ? r.avg - p.avg : null;
-    var note = r.kind === "m" ? " <span class='muted'>(monthly" + (r.n < 12 ? ", " + r.n + " mo" : "") + ")</span>" : r.n < 48 ? " <span class='muted'>(" + r.n + " sales)</span>" : "";
+    var note = r.kind === "m" ? " <span class='muted'>(monthly" + (r.n < 12 ? ", " + r.n + " mo" : "") + ")</span>" : r.n < 48 ? " <span class='muted'>(" + r.n + (r.n === 1 ? " sale" : " sales") + ")</span>" : "";
     return [y + note, "<b>" + f2(r.avg) + "</b>", ch != null ? "<span class='" + cls(ch) + "'>" + cents(ch) + "</span>" : "",
       f2(r.lo), f2(r.hi), r.kg ? (r.kg / 1e6).toFixed(0) + "M kg" : ""];
   }));

@@ -365,6 +365,7 @@ a { color:inherit; }
 .dash-line.thin { stroke: var(--c-purple); }
 .dash-dot { fill: var(--c-blue); }
 .dash-dot.last { fill: var(--c-orange); }
+.dash-dot-prev { fill: var(--paper); stroke: var(--c-orange); stroke-width: 2; stroke-dasharray: 3 2; }
 .dash-ring { stroke: var(--c-blue); }
 .dash-legend i, .dash-tip-row i { border-top-color: var(--c-blue); }
 .dash-legend i.k-prev, .dash-tip-row i.k-prev { border-top-color: var(--c-orange); }
