@@ -1,0 +1,5 @@
+{%- comment -%} "Follow us" links from _data/social.yml; entries with no url are left out, and so is the line if none has one. {%- endcomment -%}
+{%- assign social_live = site.data.social | where_exp: "s", "s.url != ''" | where_exp: "s", "s.url" -%}
+{%- if social_live.size > 0 -%}
+<span class="social">Follow us: {% for s in social_live %}<a href="{{ s.url }}" rel="noopener" target="_blank">{{ s.name }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</span>
+{%- endif -%}

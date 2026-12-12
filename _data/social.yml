@@ -1,0 +1,9 @@
+# Chai Weekly's social pages. They show as "Follow us" links in the site footer and at the foot of every
+# weekly email (tools/to_listmonk.py reads this file). An entry with an empty url is hidden, so a new page
+# goes live by pasting its public link here. Use the public page link, never an admin/dashboard link.
+- name: LinkedIn
+  url: https://www.linkedin.com/company/chaiweekly
+- name: WhatsApp channel
+  url: ""
+- name: Facebook
+  url: ""
