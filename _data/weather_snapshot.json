@@ -1,60 +1,60 @@
 {
- "updated": "2026-12-09",
+ "updated": "2026-12-15",
  "areas": [
   {
    "group": "Kenya, west of the Rift",
    "name": "Kericho",
    "lat": -0.367,
    "lon": 35.283,
-   "rain_past7": 15.3,
-   "rain_next7": 11.0,
-   "wettest_day": "2026-12-09",
-   "wettest_mm": 6.9,
-   "min_night": 10.9,
-   "max_day": 25.1,
+   "rain_past7": 9.6,
+   "rain_next7": 17.3,
+   "wettest_day": "2026-12-19",
+   "wettest_mm": 5.4,
+   "min_night": 11.2,
+   "max_day": 25.3,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 6.9,
-     "tmin": 12.7,
-     "tmax": 23.5
-    },
-    {
-     "date": "2026-12-10",
-     "rain": 0.4,
-     "tmin": 13.3,
-     "tmax": 24.8
-    },
-    {
-     "date": "2026-12-11",
-     "rain": 1.5,
-     "tmin": 12.3,
-     "tmax": 25.1
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 2.2,
-     "tmin": 14.0,
+     "date": "2026-12-16",
+     "rain": 0.1,
+     "tmin": 12.9,
      "tmax": 24.2
     },
     {
-     "date": "2026-12-13",
-     "rain": 0,
-     "tmin": 10.9,
+     "date": "2026-12-17",
+     "rain": 0.7,
+     "tmin": 11.2,
+     "tmax": 24.7
+    },
+    {
+     "date": "2026-12-18",
+     "rain": 4.9,
+     "tmin": 13.6,
+     "tmax": 25.3
+    },
+    {
+     "date": "2026-12-19",
+     "rain": 5.4,
+     "tmin": 13.0,
+     "tmax": 23.7
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 0.9,
+     "tmin": 12.3,
      "tmax": 24.8
     },
     {
-     "date": "2026-12-14",
-     "rain": 0,
-     "tmin": 11.4,
-     "tmax": 24.1
+     "date": "2026-12-21",
+     "rain": 2.7,
+     "tmin": 13.5,
+     "tmax": 23.9
     },
     {
-     "date": "2026-12-15",
-     "rain": 0,
-     "tmin": 13.1,
-     "tmax": 24.8
+     "date": "2026-12-22",
+     "rain": 2.6,
+     "tmin": 13.4,
+     "tmax": 23.2
     }
    ]
   },
@@ -63,55 +63,55 @@
    "name": "Bomet",
    "lat": -0.782,
    "lon": 35.342,
-   "rain_past7": 5.3,
-   "rain_next7": 23.6,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 13.9,
-   "min_night": 12.2,
-   "max_day": 26.3,
+   "rain_past7": 14.7,
+   "rain_next7": 31.6,
+   "wettest_day": "2026-12-22",
+   "wettest_mm": 9.8,
+   "min_night": 12.8,
+   "max_day": 25.9,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 5.6,
-     "tmin": 13.6,
+     "date": "2026-12-16",
+     "rain": 0.1,
+     "tmin": 13.1,
+     "tmax": 25.9
+    },
+    {
+     "date": "2026-12-17",
+     "rain": 5.3,
+     "tmin": 14.2,
      "tmax": 25.4
     },
     {
-     "date": "2026-12-10",
-     "rain": 2.6,
-     "tmin": 14.0,
-     "tmax": 26.2
+     "date": "2026-12-18",
+     "rain": 8.0,
+     "tmin": 13.7,
+     "tmax": 25.6
     },
     {
-     "date": "2026-12-11",
-     "rain": 0.6,
-     "tmin": 14.3,
-     "tmax": 26.3
+     "date": "2026-12-19",
+     "rain": 6.3,
+     "tmin": 14.8,
+     "tmax": 25.0
     },
     {
-     "date": "2026-12-12",
-     "rain": 13.9,
-     "tmin": 13.6,
-     "tmax": 26.2
+     "date": "2026-12-20",
+     "rain": 0.9,
+     "tmin": 13.8,
+     "tmax": 25.1
     },
     {
-     "date": "2026-12-13",
-     "rain": 0,
-     "tmin": 12.6,
-     "tmax": 24.0
+     "date": "2026-12-21",
+     "rain": 1.2,
+     "tmin": 12.8,
+     "tmax": 25.5
     },
     {
-     "date": "2026-12-14",
-     "rain": 0.3,
-     "tmin": 12.2,
-     "tmax": 25.2
-    },
-    {
-     "date": "2026-12-15",
-     "rain": 0.6,
-     "tmin": 12.5,
-     "tmax": 24.6
+     "date": "2026-12-22",
+     "rain": 9.8,
+     "tmin": 13.8,
+     "tmax": 24.7
     }
    ]
   },
@@ -120,55 +120,55 @@
    "name": "Nandi Hills",
    "lat": 0.103,
    "lon": 35.183,
-   "rain_past7": 14.8,
-   "rain_next7": 8.6,
-   "wettest_day": "2026-12-09",
-   "wettest_mm": 6.3,
-   "min_night": 11.8,
-   "max_day": 28.1,
+   "rain_past7": 3.9,
+   "rain_next7": 22.4,
+   "wettest_day": "2026-12-19",
+   "wettest_mm": 5.4,
+   "min_night": 11.3,
+   "max_day": 27.9,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 6.3,
-     "tmin": 12.7,
-     "tmax": 24.8
-    },
-    {
-     "date": "2026-12-10",
-     "rain": 0.5,
-     "tmin": 12.6,
-     "tmax": 25.9
-    },
-    {
-     "date": "2026-12-11",
-     "rain": 1.0,
-     "tmin": 12.9,
-     "tmax": 25.8
-    },
-    {
-     "date": "2026-12-12",
+     "date": "2026-12-16",
      "rain": 0.8,
-     "tmin": 13.8,
-     "tmax": 25.6
+     "tmin": 12.9,
+     "tmax": 27.9
     },
     {
-     "date": "2026-12-13",
-     "rain": 0,
-     "tmin": 12.2,
-     "tmax": 26.7
+     "date": "2026-12-17",
+     "rain": 2.8,
+     "tmin": 11.3,
+     "tmax": 27.2
     },
     {
-     "date": "2026-12-14",
-     "rain": 0,
-     "tmin": 11.8,
-     "tmax": 28.0
+     "date": "2026-12-18",
+     "rain": 4.1,
+     "tmin": 12.1,
+     "tmax": 26.0
     },
     {
-     "date": "2026-12-15",
-     "rain": 0,
-     "tmin": 13.7,
-     "tmax": 28.1
+     "date": "2026-12-19",
+     "rain": 5.4,
+     "tmin": 13.0,
+     "tmax": 25.2
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 3.6,
+     "tmin": 13.4,
+     "tmax": 24.1
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 0.9,
+     "tmin": 13.2,
+     "tmax": 25.5
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 4.8,
+     "tmin": 13.9,
+     "tmax": 24.3
     }
    ]
   },
@@ -177,55 +177,55 @@
    "name": "Kisii",
    "lat": -0.681,
    "lon": 34.766,
-   "rain_past7": 13.8,
-   "rain_next7": 12.4,
-   "wettest_day": "2026-12-09",
-   "wettest_mm": 6.8,
-   "min_night": 14.3,
-   "max_day": 28.2,
+   "rain_past7": 12.7,
+   "rain_next7": 15.7,
+   "wettest_day": "2026-12-19",
+   "wettest_mm": 6.6,
+   "min_night": 15.0,
+   "max_day": 27.8,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 6.8,
-     "tmin": 15.8,
-     "tmax": 26.4
+     "date": "2026-12-16",
+     "rain": 0.4,
+     "tmin": 15.4,
+     "tmax": 27.6
     },
     {
-     "date": "2026-12-10",
-     "rain": 0,
-     "tmin": 15.7,
-     "tmax": 27.1
-    },
-    {
-     "date": "2026-12-11",
-     "rain": 1.0,
-     "tmin": 16.3,
-     "tmax": 26.9
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 3.7,
-     "tmin": 16.3,
-     "tmax": 27.7
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 0,
-     "tmin": 14.3,
-     "tmax": 26.7
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 0.9,
+     "date": "2026-12-17",
+     "rain": 0.8,
      "tmin": 15.0,
-     "tmax": 28.1
+     "tmax": 27.4
     },
     {
-     "date": "2026-12-15",
-     "rain": 0,
-     "tmin": 16.4,
-     "tmax": 28.2
+     "date": "2026-12-18",
+     "rain": 2.4,
+     "tmin": 16.0,
+     "tmax": 27.8
+    },
+    {
+     "date": "2026-12-19",
+     "rain": 6.6,
+     "tmin": 16.2,
+     "tmax": 26.5
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 2.0,
+     "tmin": 15.6,
+     "tmax": 26.5
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 1.3,
+     "tmin": 15.0,
+     "tmax": 27.0
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 2.2,
+     "tmin": 15.2,
+     "tmax": 26.7
     }
    ]
   },
@@ -234,55 +234,55 @@
    "name": "Nyamira",
    "lat": -0.563,
    "lon": 34.935,
-   "rain_past7": 17.1,
-   "rain_next7": 13.5,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 4.7,
-   "min_night": 12.2,
-   "max_day": 25.3,
+   "rain_past7": 11.9,
+   "rain_next7": 25.2,
+   "wettest_day": "2026-12-19",
+   "wettest_mm": 7.2,
+   "min_night": 13.6,
+   "max_day": 24.7,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 3.6,
-     "tmin": 13.3,
-     "tmax": 24.8
+     "date": "2026-12-16",
+     "rain": 0,
+     "tmin": 14.2,
+     "tmax": 24.7
     },
     {
-     "date": "2026-12-10",
-     "rain": 1.5,
+     "date": "2026-12-17",
+     "rain": 1.0,
      "tmin": 13.6,
      "tmax": 24.7
     },
     {
-     "date": "2026-12-11",
-     "rain": 1.9,
-     "tmin": 13.8,
-     "tmax": 24.6
+     "date": "2026-12-18",
+     "rain": 6.0,
+     "tmin": 13.9,
+     "tmax": 24.7
     },
     {
-     "date": "2026-12-12",
-     "rain": 4.7,
-     "tmin": 14.8,
-     "tmax": 24.5
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 0.3,
-     "tmin": 12.2,
-     "tmax": 24.0
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 1.5,
+     "date": "2026-12-19",
+     "rain": 7.2,
      "tmin": 13.7,
      "tmax": 24.6
     },
     {
-     "date": "2026-12-15",
-     "rain": 0,
-     "tmin": 14.8,
-     "tmax": 25.3
+     "date": "2026-12-20",
+     "rain": 2.8,
+     "tmin": 13.7,
+     "tmax": 24.0
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 1.4,
+     "tmin": 14.0,
+     "tmax": 24.7
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 6.8,
+     "tmin": 13.6,
+     "tmax": 24.5
     }
    ]
   },
@@ -291,55 +291,55 @@
    "name": "Nyeri",
    "lat": -0.42,
    "lon": 36.947,
-   "rain_past7": 20.0,
-   "rain_next7": 41.8,
-   "wettest_day": "2026-12-11",
-   "wettest_mm": 12.7,
-   "min_night": 11.7,
-   "max_day": 26.0,
+   "rain_past7": 14.7,
+   "rain_next7": 41.7,
+   "wettest_day": "2026-12-18",
+   "wettest_mm": 17.8,
+   "min_night": 11.1,
+   "max_day": 27.4,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 12.1,
-     "tmin": 12.5,
+     "date": "2026-12-16",
+     "rain": 0,
+     "tmin": 12.9,
+     "tmax": 27.4
+    },
+    {
+     "date": "2026-12-17",
+     "rain": 6.0,
+     "tmin": 12.8,
+     "tmax": 25.2
+    },
+    {
+     "date": "2026-12-18",
+     "rain": 17.8,
+     "tmin": 13.6,
      "tmax": 23.7
     },
     {
-     "date": "2026-12-10",
-     "rain": 10.4,
-     "tmin": 11.7,
-     "tmax": 24.3
+     "date": "2026-12-19",
+     "rain": 6.1,
+     "tmin": 13.6,
+     "tmax": 21.7
     },
     {
-     "date": "2026-12-11",
-     "rain": 12.7,
-     "tmin": 14.6,
-     "tmax": 24.9
+     "date": "2026-12-20",
+     "rain": 2.1,
+     "tmin": 14.2,
+     "tmax": 23.3
     },
     {
-     "date": "2026-12-12",
-     "rain": 6.3,
-     "tmin": 14.7,
-     "tmax": 21.4
+     "date": "2026-12-21",
+     "rain": 2.9,
+     "tmin": 11.1,
+     "tmax": 24.1
     },
     {
-     "date": "2026-12-13",
-     "rain": 0,
-     "tmin": 12.5,
-     "tmax": 24.6
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 0.3,
+     "date": "2026-12-22",
+     "rain": 6.8,
      "tmin": 13.5,
-     "tmax": 25.7
-    },
-    {
-     "date": "2026-12-15",
-     "rain": 0,
-     "tmin": 13.1,
-     "tmax": 26.0
+     "tmax": 23.9
     }
    ]
   },
@@ -348,55 +348,55 @@
    "name": "Murang'a (Kangema)",
    "lat": -0.685,
    "lon": 36.966,
-   "rain_past7": 18.3,
-   "rain_next7": 26.7,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 11.9,
-   "min_night": 13.3,
-   "max_day": 24.5,
+   "rain_past7": 15.3,
+   "rain_next7": 25.5,
+   "wettest_day": "2026-12-18",
+   "wettest_mm": 7.6,
+   "min_night": 13.7,
+   "max_day": 25.3,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 3.1,
-     "tmin": 14.6,
-     "tmax": 23.9
+     "date": "2026-12-16",
+     "rain": 0.2,
+     "tmin": 13.7,
+     "tmax": 25.3
     },
     {
-     "date": "2026-12-10",
-     "rain": 3.7,
-     "tmin": 13.9,
-     "tmax": 23.6
+     "date": "2026-12-17",
+     "rain": 4.1,
+     "tmin": 15.7,
+     "tmax": 24.3
     },
     {
-     "date": "2026-12-11",
-     "rain": 5.3,
-     "tmin": 15.6,
-     "tmax": 23.4
+     "date": "2026-12-18",
+     "rain": 7.6,
+     "tmin": 15.4,
+     "tmax": 23.7
     },
     {
-     "date": "2026-12-12",
-     "rain": 11.9,
-     "tmin": 14.9,
-     "tmax": 21.0
+     "date": "2026-12-19",
+     "rain": 3.4,
+     "tmin": 15.7,
+     "tmax": 21.7
     },
     {
-     "date": "2026-12-13",
-     "rain": 0.3,
-     "tmin": 14.1,
-     "tmax": 22.7
+     "date": "2026-12-20",
+     "rain": 2.9,
+     "tmin": 15.8,
+     "tmax": 23.0
     },
     {
-     "date": "2026-12-14",
-     "rain": 0.6,
-     "tmin": 13.3,
-     "tmax": 23.6
+     "date": "2026-12-21",
+     "rain": 3.9,
+     "tmin": 14.7,
+     "tmax": 22.6
     },
     {
-     "date": "2026-12-15",
-     "rain": 1.8,
-     "tmin": 14.2,
-     "tmax": 24.5
+     "date": "2026-12-22",
+     "rain": 3.4,
+     "tmin": 14.3,
+     "tmax": 22.5
     }
    ]
   },
@@ -405,55 +405,55 @@
    "name": "Kirinyaga (Kerugoya)",
    "lat": -0.499,
    "lon": 37.28,
-   "rain_past7": 11.6,
-   "rain_next7": 15.9,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 6.6,
-   "min_night": 13.8,
-   "max_day": 25.6,
+   "rain_past7": 16.6,
+   "rain_next7": 19.4,
+   "wettest_day": "2026-12-22",
+   "wettest_mm": 4.2,
+   "min_night": 13.5,
+   "max_day": 25.7,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 1.4,
-     "tmin": 14.3,
-     "tmax": 24.7
+     "date": "2026-12-16",
+     "rain": 3.0,
+     "tmin": 13.5,
+     "tmax": 25.7
     },
     {
-     "date": "2026-12-10",
-     "rain": 3.6,
-     "tmin": 13.8,
-     "tmax": 24.9
-    },
-    {
-     "date": "2026-12-11",
-     "rain": 2.8,
-     "tmin": 14.9,
-     "tmax": 24.4
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 6.6,
-     "tmin": 15.9,
-     "tmax": 24.1
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 0.9,
-     "tmin": 14.3,
-     "tmax": 24.4
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 0.6,
+     "date": "2026-12-17",
+     "rain": 3.4,
      "tmin": 13.9,
-     "tmax": 25.5
+     "tmax": 24.6
     },
     {
-     "date": "2026-12-15",
-     "rain": 0,
-     "tmin": 14.7,
-     "tmax": 25.6
+     "date": "2026-12-18",
+     "rain": 2.3,
+     "tmin": 14.8,
+     "tmax": 24.3
+    },
+    {
+     "date": "2026-12-19",
+     "rain": 2.3,
+     "tmin": 16.2,
+     "tmax": 23.6
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 0.9,
+     "tmin": 15.0,
+     "tmax": 25.2
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 3.3,
+     "tmin": 15.1,
+     "tmax": 24.4
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 4.2,
+     "tmin": 15.4,
+     "tmax": 24.9
     }
    ]
   },
@@ -462,55 +462,55 @@
    "name": "Kiambu (Limuru)",
    "lat": -1.107,
    "lon": 36.642,
-   "rain_past7": 16.1,
-   "rain_next7": 15.4,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 5.6,
-   "min_night": 10.9,
-   "max_day": 22.2,
+   "rain_past7": 8.2,
+   "rain_next7": 15.0,
+   "wettest_day": "2026-12-19",
+   "wettest_mm": 4.6,
+   "min_night": 11.3,
+   "max_day": 25.4,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 2.6,
-     "tmin": 11.8,
+     "date": "2026-12-16",
+     "rain": 0.3,
+     "tmin": 11.3,
+     "tmax": 25.4
+    },
+    {
+     "date": "2026-12-17",
+     "rain": 3.3,
+     "tmin": 12.5,
+     "tmax": 23.5
+    },
+    {
+     "date": "2026-12-18",
+     "rain": 2.3,
+     "tmin": 13.7,
      "tmax": 22.0
     },
     {
-     "date": "2026-12-10",
-     "rain": 2.9,
-     "tmin": 12.7,
-     "tmax": 21.3
+     "date": "2026-12-19",
+     "rain": 4.6,
+     "tmin": 13.4,
+     "tmax": 19.8
     },
     {
-     "date": "2026-12-11",
-     "rain": 1.9,
+     "date": "2026-12-20",
+     "rain": 2.4,
      "tmin": 13.3,
+     "tmax": 21.4
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 0.9,
+     "tmin": 12.0,
      "tmax": 21.0
     },
     {
-     "date": "2026-12-12",
-     "rain": 5.6,
-     "tmin": 12.7,
-     "tmax": 18.7
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 0,
-     "tmin": 11.7,
-     "tmax": 21.2
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 0.6,
-     "tmin": 10.9,
-     "tmax": 22.2
-    },
-    {
-     "date": "2026-12-15",
-     "rain": 1.8,
-     "tmin": 12.2,
-     "tmax": 22.2
+     "date": "2026-12-22",
+     "rain": 1.2,
+     "tmin": 12.4,
+     "tmax": 21.3
     }
    ]
   },
@@ -519,55 +519,55 @@
    "name": "Embu",
    "lat": -0.531,
    "lon": 37.45,
-   "rain_past7": 13.6,
-   "rain_next7": 17.0,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 3.8,
-   "min_night": 14.7,
-   "max_day": 27.2,
+   "rain_past7": 9.7,
+   "rain_next7": 20.7,
+   "wettest_day": "2026-12-17",
+   "wettest_mm": 7.6,
+   "min_night": 15.2,
+   "max_day": 26.9,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 2.8,
-     "tmin": 15.0,
-     "tmax": 27.0
+     "date": "2026-12-16",
+     "rain": 0.5,
+     "tmin": 15.2,
+     "tmax": 26.9
     },
     {
-     "date": "2026-12-10",
-     "rain": 2.7,
-     "tmin": 15.3,
-     "tmax": 27.0
+     "date": "2026-12-17",
+     "rain": 7.6,
+     "tmin": 16.2,
+     "tmax": 26.2
     },
     {
-     "date": "2026-12-11",
-     "rain": 3.2,
-     "tmin": 16.7,
-     "tmax": 25.7
+     "date": "2026-12-18",
+     "rain": 4.6,
+     "tmin": 17.5,
+     "tmax": 25.5
     },
     {
-     "date": "2026-12-12",
-     "rain": 3.8,
+     "date": "2026-12-19",
+     "rain": 2.0,
+     "tmin": 16.9,
+     "tmax": 24.8
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 2.1,
+     "tmin": 16.5,
+     "tmax": 26.2
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 0.9,
      "tmin": 16.5,
      "tmax": 25.4
     },
     {
-     "date": "2026-12-13",
-     "rain": 2.4,
-     "tmin": 15.6,
-     "tmax": 25.2
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 0.9,
-     "tmin": 14.7,
-     "tmax": 27.0
-    },
-    {
-     "date": "2026-12-15",
-     "rain": 1.2,
-     "tmin": 15.9,
-     "tmax": 27.2
+     "date": "2026-12-22",
+     "rain": 3.0,
+     "tmin": 16.7,
+     "tmax": 25.5
     }
    ]
   },
@@ -576,55 +576,55 @@
    "name": "Meru",
    "lat": -0.047,
    "lon": 37.649,
-   "rain_past7": 40.7,
-   "rain_next7": 31.4,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 16.3,
-   "min_night": 14.7,
-   "max_day": 24.3,
+   "rain_past7": 16.9,
+   "rain_next7": 40.8,
+   "wettest_day": "2026-12-18",
+   "wettest_mm": 13.9,
+   "min_night": 15.1,
+   "max_day": 23.6,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 2.0,
-     "tmin": 15.7,
-     "tmax": 22.8
-    },
-    {
-     "date": "2026-12-10",
-     "rain": 4.2,
-     "tmin": 15.3,
-     "tmax": 23.3
-    },
-    {
-     "date": "2026-12-11",
-     "rain": 8.6,
-     "tmin": 16.5,
-     "tmax": 22.0
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 16.3,
-     "tmin": 16.7,
-     "tmax": 22.6
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 0,
-     "tmin": 14.8,
-     "tmax": 23.4
-    },
-    {
-     "date": "2026-12-14",
+     "date": "2026-12-16",
      "rain": 0.3,
-     "tmin": 15.8,
-     "tmax": 23.1
+     "tmin": 15.7,
+     "tmax": 23.6
     },
     {
-     "date": "2026-12-15",
-     "rain": 0,
-     "tmin": 14.7,
-     "tmax": 24.3
+     "date": "2026-12-17",
+     "rain": 7.7,
+     "tmin": 16.2,
+     "tmax": 21.6
+    },
+    {
+     "date": "2026-12-18",
+     "rain": 13.9,
+     "tmin": 15.3,
+     "tmax": 22.2
+    },
+    {
+     "date": "2026-12-19",
+     "rain": 7.2,
+     "tmin": 16.0,
+     "tmax": 21.5
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 6.3,
+     "tmin": 16.0,
+     "tmax": 22.5
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 2.4,
+     "tmin": 15.1,
+     "tmax": 21.4
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 3.0,
+     "tmin": 15.7,
+     "tmax": 21.7
     }
    ]
   },
@@ -633,55 +633,55 @@
    "name": "Fort Portal, Uganda",
    "lat": 0.671,
    "lon": 30.275,
-   "rain_past7": 32.9,
-   "rain_next7": 11.3,
-   "wettest_day": "2026-12-09",
-   "wettest_mm": 3.7,
-   "min_night": 16.4,
+   "rain_past7": 9.0,
+   "rain_next7": 18.3,
+   "wettest_day": "2026-12-20",
+   "wettest_mm": 6.9,
+   "min_night": 16.3,
    "max_day": 25.7,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 3.7,
-     "tmin": 17.6,
-     "tmax": 23.4
+     "date": "2026-12-16",
+     "rain": 0.2,
+     "tmin": 18.1,
+     "tmax": 24.4
     },
     {
-     "date": "2026-12-10",
-     "rain": 2.0,
+     "date": "2026-12-17",
+     "rain": 0.1,
+     "tmin": 17.3,
+     "tmax": 25.7
+    },
+    {
+     "date": "2026-12-18",
+     "rain": 1.5,
+     "tmin": 17.0,
+     "tmax": 24.7
+    },
+    {
+     "date": "2026-12-19",
+     "rain": 3.0,
      "tmin": 16.4,
      "tmax": 24.2
     },
     {
-     "date": "2026-12-11",
-     "rain": 2.5,
-     "tmin": 18.0,
+     "date": "2026-12-20",
+     "rain": 6.9,
+     "tmin": 16.3,
+     "tmax": 23.8
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 6.0,
+     "tmin": 17.2,
      "tmax": 24.5
     },
     {
-     "date": "2026-12-12",
-     "rain": 2.5,
-     "tmin": 16.8,
-     "tmax": 23.5
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 0.3,
-     "tmin": 17.3,
-     "tmax": 24.6
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 0.3,
-     "tmin": 17.1,
-     "tmax": 25.0
-    },
-    {
-     "date": "2026-12-15",
-     "rain": 0,
-     "tmin": 17.3,
-     "tmax": 25.7
+     "date": "2026-12-22",
+     "rain": 0.6,
+     "tmin": 17.8,
+     "tmax": 24.5
     }
    ]
   },
@@ -690,55 +690,57 @@
    "name": "Nyungwe, Rwanda",
    "lat": -2.476,
    "lon": 29.093,
-   "rain_past7": 59.4,
-   "rain_next7": 72.6,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 14.8,
-   "min_night": 10.6,
-   "max_day": 22.7,
-   "flags": [],
+   "rain_past7": 93.1,
+   "rain_next7": 77.6,
+   "wettest_day": "2026-12-16",
+   "wettest_mm": 21.3,
+   "min_night": 10.4,
+   "max_day": 23.0,
+   "flags": [
+    "Wet days"
+   ],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 10.1,
-     "tmin": 10.7,
-     "tmax": 22.0
+     "date": "2026-12-16",
+     "rain": 21.3,
+     "tmin": 13.1,
+     "tmax": 21.7
     },
     {
-     "date": "2026-12-10",
-     "rain": 11.1,
-     "tmin": 11.1,
-     "tmax": 22.3
+     "date": "2026-12-17",
+     "rain": 2.1,
+     "tmin": 12.5,
+     "tmax": 23.0
     },
     {
-     "date": "2026-12-11",
-     "rain": 9.4,
-     "tmin": 10.6,
-     "tmax": 22.3
+     "date": "2026-12-18",
+     "rain": 4.5,
+     "tmin": 11.3,
+     "tmax": 21.6
     },
     {
-     "date": "2026-12-12",
-     "rain": 14.8,
+     "date": "2026-12-19",
+     "rain": 6.3,
+     "tmin": 10.4,
+     "tmax": 20.9
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 18.0,
+     "tmin": 11.4,
+     "tmax": 20.5
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 9.8,
+     "tmin": 10.4,
+     "tmax": 22.5
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 15.6,
      "tmin": 11.0,
-     "tmax": 21.5
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 12.2,
-     "tmin": 12.3,
-     "tmax": 20.3
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 2.4,
-     "tmin": 11.5,
-     "tmax": 21.4
-    },
-    {
-     "date": "2026-12-15",
-     "rain": 12.6,
-     "tmin": 11.2,
-     "tmax": 22.7
+     "tmax": 21.3
     }
    ]
   },
@@ -747,55 +749,55 @@
    "name": "Muramvya, Burundi",
    "lat": -3.266,
    "lon": 29.607,
-   "rain_past7": 53.0,
-   "rain_next7": 36.4,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 10.0,
-   "min_night": 14.8,
-   "max_day": 22.8,
+   "rain_past7": 55.7,
+   "rain_next7": 35.9,
+   "wettest_day": "2026-12-16",
+   "wettest_mm": 10.1,
+   "min_night": 13.7,
+   "max_day": 22.6,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 3.8,
-     "tmin": 14.8,
-     "tmax": 21.5
-    },
-    {
-     "date": "2026-12-10",
-     "rain": 2.1,
-     "tmin": 15.5,
-     "tmax": 22.3
-    },
-    {
-     "date": "2026-12-11",
-     "rain": 5.4,
-     "tmin": 15.5,
-     "tmax": 22.5
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 10.0,
-     "tmin": 15.3,
-     "tmax": 21.3
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 9.9,
-     "tmin": 15.7,
+     "date": "2026-12-16",
+     "rain": 10.1,
+     "tmin": 15.2,
      "tmax": 22.2
     },
     {
-     "date": "2026-12-14",
-     "rain": 1.8,
-     "tmin": 14.9,
+     "date": "2026-12-17",
+     "rain": 3.5,
+     "tmin": 15.4,
      "tmax": 22.3
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-18",
      "rain": 3.4,
-     "tmin": 14.9,
-     "tmax": 22.8
+     "tmin": 15.6,
+     "tmax": 22.6
+    },
+    {
+     "date": "2026-12-19",
+     "rain": 5.1,
+     "tmin": 13.7,
+     "tmax": 22.4
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 5.1,
+     "tmin": 14.3,
+     "tmax": 22.3
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 6.3,
+     "tmin": 14.7,
+     "tmax": 22.4
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 2.4,
+     "tmin": 14.2,
+     "tmax": 22.2
     }
    ]
   },
@@ -804,55 +806,55 @@
    "name": "Mufindi, Tanzania",
    "lat": -8.6,
    "lon": 35.3,
-   "rain_past7": 21.2,
-   "rain_next7": 45.6,
-   "wettest_day": "2026-12-12",
-   "wettest_mm": 14.7,
-   "min_night": 14.4,
-   "max_day": 24.4,
+   "rain_past7": 48.1,
+   "rain_next7": 61.4,
+   "wettest_day": "2026-12-17",
+   "wettest_mm": 19.5,
+   "min_night": 14.0,
+   "max_day": 24.2,
    "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 3.2,
-     "tmin": 15.1,
-     "tmax": 22.3
+     "date": "2026-12-16",
+     "rain": 16.8,
+     "tmin": 14.0,
+     "tmax": 21.9
     },
     {
-     "date": "2026-12-10",
-     "rain": 5.3,
-     "tmin": 15.0,
-     "tmax": 22.2
+     "date": "2026-12-17",
+     "rain": 19.5,
+     "tmin": 14.6,
+     "tmax": 19.7
     },
     {
-     "date": "2026-12-11",
-     "rain": 9.0,
-     "tmin": 14.9,
-     "tmax": 23.3
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 14.7,
-     "tmin": 15.2,
+     "date": "2026-12-18",
+     "rain": 5.0,
+     "tmin": 14.2,
      "tmax": 23.0
     },
     {
-     "date": "2026-12-13",
-     "rain": 6.5,
-     "tmin": 14.4,
-     "tmax": 20.0
+     "date": "2026-12-19",
+     "rain": 7.2,
+     "tmin": 14.2,
+     "tmax": 24.2
     },
     {
-     "date": "2026-12-14",
-     "rain": 1.7,
-     "tmin": 14.8,
-     "tmax": 22.7
+     "date": "2026-12-20",
+     "rain": 3.9,
+     "tmin": 15.9,
+     "tmax": 23.8
     },
     {
-     "date": "2026-12-15",
-     "rain": 5.2,
-     "tmin": 14.7,
-     "tmax": 24.4
+     "date": "2026-12-21",
+     "rain": 5.4,
+     "tmin": 15.2,
+     "tmax": 23.8
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 3.6,
+     "tmin": 14.9,
+     "tmax": 23.8
     }
    ]
   },
@@ -861,57 +863,55 @@
    "name": "Mulanje, Malawi",
    "lat": -16.031,
    "lon": 35.5,
-   "rain_past7": 23.0,
-   "rain_next7": 31.8,
-   "wettest_day": "2026-12-15",
-   "wettest_mm": 25.2,
-   "min_night": 19.0,
-   "max_day": 34.1,
-   "flags": [
-    "Wet days"
-   ],
+   "rain_past7": 23.8,
+   "rain_next7": 9.4,
+   "wettest_day": "2026-12-21",
+   "wettest_mm": 3.9,
+   "min_night": 19.1,
+   "max_day": 35.7,
+   "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
+     "date": "2026-12-16",
+     "rain": 3.4,
+     "tmin": 20.5,
+     "tmax": 26.8
+    },
+    {
+     "date": "2026-12-17",
      "rain": 0,
-     "tmin": 19.2,
-     "tmax": 29.9
+     "tmin": 19.1,
+     "tmax": 29.1
     },
     {
-     "date": "2026-12-10",
+     "date": "2026-12-18",
      "rain": 0,
-     "tmin": 19.0,
-     "tmax": 30.0
+     "tmin": 19.1,
+     "tmax": 32.2
     },
     {
-     "date": "2026-12-11",
-     "rain": 0,
-     "tmin": 19.0,
-     "tmax": 28.8
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 2.3,
-     "tmin": 19.7,
-     "tmax": 31.2
-    },
-    {
-     "date": "2026-12-13",
+     "date": "2026-12-19",
      "rain": 0.3,
-     "tmin": 21.9,
-     "tmax": 33.3
+     "tmin": 21.1,
+     "tmax": 32.7
     },
     {
-     "date": "2026-12-14",
-     "rain": 4.0,
-     "tmin": 21.6,
-     "tmax": 34.1
+     "date": "2026-12-20",
+     "rain": 1.2,
+     "tmin": 23.0,
+     "tmax": 33.5
     },
     {
-     "date": "2026-12-15",
-     "rain": 25.2,
-     "tmin": 21.0,
-     "tmax": 28.5
+     "date": "2026-12-21",
+     "rain": 3.9,
+     "tmin": 24.1,
+     "tmax": 34.3
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 0.6,
+     "tmin": 25.7,
+     "tmax": 35.7
     }
    ]
   },
@@ -920,57 +920,55 @@
    "name": "Guru\u00e9, Mozambique",
    "lat": -15.463,
    "lon": 36.984,
-   "rain_past7": 32.3,
-   "rain_next7": 30.6,
-   "wettest_day": "2026-12-15",
-   "wettest_mm": 20.6,
-   "min_night": 17.8,
-   "max_day": 31.7,
-   "flags": [
-    "Wet days"
-   ],
+   "rain_past7": 21.0,
+   "rain_next7": 16.3,
+   "wettest_day": "2026-12-16",
+   "wettest_mm": 8.4,
+   "min_night": 17.6,
+   "max_day": 33.3,
+   "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 0,
-     "tmin": 17.8,
+     "date": "2026-12-16",
+     "rain": 8.4,
+     "tmin": 19.7,
+     "tmax": 26.0
+    },
+    {
+     "date": "2026-12-17",
+     "rain": 1.0,
+     "tmin": 18.1,
+     "tmax": 27.3
+    },
+    {
+     "date": "2026-12-18",
+     "rain": 0.3,
+     "tmin": 17.6,
      "tmax": 29.9
     },
     {
-     "date": "2026-12-10",
-     "rain": 0.2,
-     "tmin": 18.5,
-     "tmax": 28.8
+     "date": "2026-12-19",
+     "rain": 2.1,
+     "tmin": 19.5,
+     "tmax": 28.9
     },
     {
-     "date": "2026-12-11",
+     "date": "2026-12-20",
+     "rain": 1.5,
+     "tmin": 21.4,
+     "tmax": 30.5
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 3.0,
+     "tmin": 21.5,
+     "tmax": 32.2
+    },
+    {
+     "date": "2026-12-22",
      "rain": 0,
-     "tmin": 18.3,
-     "tmax": 29.0
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 3.1,
-     "tmin": 19.7,
-     "tmax": 27.9
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 4.0,
-     "tmin": 20.0,
-     "tmax": 31.1
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 2.7,
-     "tmin": 20.5,
-     "tmax": 31.7
-    },
-    {
-     "date": "2026-12-15",
-     "rain": 20.6,
-     "tmin": 20.0,
-     "tmax": 25.2
+     "tmin": 21.5,
+     "tmax": 33.3
     }
    ]
   },
@@ -979,57 +977,55 @@
    "name": "Gore, Ethiopia",
    "lat": 8.149,
    "lon": 35.537,
-   "rain_past7": 10.3,
-   "rain_next7": 0.9,
-   "wettest_day": "2026-12-11",
-   "wettest_mm": 0.7,
-   "min_night": 9.6,
-   "max_day": 27.4,
-   "flags": [
-    "Dry week"
-   ],
+   "rain_past7": 2.2,
+   "rain_next7": 9.2,
+   "wettest_day": "2026-12-21",
+   "wettest_mm": 3.6,
+   "min_night": 10.2,
+   "max_day": 27.2,
+   "flags": [],
    "days": [
     {
-     "date": "2026-12-09",
+     "date": "2026-12-16",
+     "rain": 1.0,
+     "tmin": 10.7,
+     "tmax": 25.3
+    },
+    {
+     "date": "2026-12-17",
      "rain": 0.2,
-     "tmin": 11.9,
-     "tmax": 25.2
+     "tmin": 10.2,
+     "tmax": 27.2
     },
     {
-     "date": "2026-12-10",
-     "rain": 0,
-     "tmin": 11.7,
-     "tmax": 27.4
-    },
-    {
-     "date": "2026-12-11",
-     "rain": 0.7,
-     "tmin": 12.5,
-     "tmax": 25.9
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 0,
-     "tmin": 11.3,
-     "tmax": 26.7
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 0,
-     "tmin": 9.6,
+     "date": "2026-12-18",
+     "rain": 2.0,
+     "tmin": 10.6,
      "tmax": 26.4
     },
     {
-     "date": "2026-12-14",
-     "rain": 0,
-     "tmin": 9.9,
-     "tmax": 26.8
+     "date": "2026-12-19",
+     "rain": 1.2,
+     "tmin": 12.7,
+     "tmax": 26.3
     },
     {
-     "date": "2026-12-15",
+     "date": "2026-12-20",
      "rain": 0,
-     "tmin": 11.6,
-     "tmax": 26.0
+     "tmin": 11.5,
+     "tmax": 26.2
+    },
+    {
+     "date": "2026-12-21",
+     "rain": 3.6,
+     "tmin": 12.9,
+     "tmax": 26.4
+    },
+    {
+     "date": "2026-12-22",
+     "rain": 1.2,
+     "tmin": 12.2,
+     "tmax": 26.2
     }
    ]
   },
@@ -1038,57 +1034,57 @@
    "name": "Fianarantsoa, Madagascar",
    "lat": -21.45,
    "lon": 47.09,
-   "rain_past7": 23.2,
-   "rain_next7": 72.6,
-   "wettest_day": "2026-12-10",
-   "wettest_mm": 24.1,
-   "min_night": 15.9,
-   "max_day": 28.6,
+   "rain_past7": 75.6,
+   "rain_next7": 80.7,
+   "wettest_day": "2026-12-18",
+   "wettest_mm": 27.5,
+   "min_night": 15.7,
+   "max_day": 29.8,
    "flags": [
     "Wet days"
    ],
    "days": [
     {
-     "date": "2026-12-09",
-     "rain": 13.1,
+     "date": "2026-12-16",
+     "rain": 23.4,
+     "tmin": 17.5,
+     "tmax": 26.4
+    },
+    {
+     "date": "2026-12-17",
+     "rain": 21.7,
+     "tmin": 18.1,
+     "tmax": 26.3
+    },
+    {
+     "date": "2026-12-18",
+     "rain": 27.5,
+     "tmin": 17.6,
+     "tmax": 27.0
+    },
+    {
+     "date": "2026-12-19",
+     "rain": 7.2,
+     "tmin": 18.2,
+     "tmax": 27.3
+    },
+    {
+     "date": "2026-12-20",
+     "rain": 0.9,
      "tmin": 17.4,
-     "tmax": 23.8
+     "tmax": 28.9
     },
     {
-     "date": "2026-12-10",
-     "rain": 24.1,
-     "tmin": 17.2,
-     "tmax": 28.0
+     "date": "2026-12-21",
+     "rain": 0,
+     "tmin": 15.7,
+     "tmax": 29.8
     },
     {
-     "date": "2026-12-11",
-     "rain": 15.3,
-     "tmin": 17.3,
-     "tmax": 27.4
-    },
-    {
-     "date": "2026-12-12",
-     "rain": 5.1,
-     "tmin": 16.5,
-     "tmax": 27.8
-    },
-    {
-     "date": "2026-12-13",
-     "rain": 10.5,
-     "tmin": 16.7,
-     "tmax": 27.7
-    },
-    {
-     "date": "2026-12-14",
-     "rain": 0.3,
-     "tmin": 15.9,
-     "tmax": 28.6
-    },
-    {
-     "date": "2026-12-15",
-     "rain": 4.2,
-     "tmin": 16.1,
-     "tmax": 28.3
+     "date": "2026-12-22",
+     "rain": 0,
+     "tmin": 16.9,
+     "tmax": 29.2
     }
    ]
   }
