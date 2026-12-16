@@ -67,6 +67,15 @@ def news_sign_up(form):
     return add(email, name, [int(env("NEWS_LIST_ID"))], {"role": role} if role in NEWS_ROLES else {})
 
 
+def find(email):
+    """The subscriber with this email, or None. Uses listmonk's plain search (name or email), not the SQL
+    "query" filter: since listmonk v5 that filter needs the extra subscribers:sql_query permission, which the
+    drafts API user doesn't have (listmonk answered 403 and returning readers got the error page)."""
+    q = urllib.parse.urlencode({"search": "^" + re.escape(email) + "$", "per_page": 50})
+    found = api("GET", f"/api/subscribers?{q}")["data"]["results"]
+    return next((s for s in found if (s.get("email") or "").lower() == email), None)
+
+
 def add(email, name, lists, attribs):
     """Puts the reader on the lists (double opt-in) with the attributes. Keeps an existing reader's other lists."""
     name = name or email.split("@")[0]
@@ -78,11 +87,10 @@ def add(email, name, lists, attribs):
         except urllib.error.HTTPError as e:
             if e.code != 409:  # 409: already on a list (e.g. the newsletter); add them to this one too
                 raise
-        q = urllib.parse.quote(f"subscribers.email = '{email.replace(chr(39), '')}'")
-        found = api("GET", f"/api/subscribers?per_page=1&query={q}")["data"]["results"]
-        if not found:
+        s = find(email)
+        if not s:
+            print("listmonk failed: said the email exists but the search did not find it", file=sys.stderr, flush=True)
             return "error"
-        s = found[0]
         have = [l["id"] for l in s.get("lists", []) if l.get("subscription_status") != "unsubscribed"]
         api("PUT", f"/api/subscribers/{s['id']}", {
             "email": s["email"], "name": given if (given := clean(name, 120)) and given != email.split("@")[0] else (s.get("name") or name), "status": s.get("status", "enabled"),
