@@ -130,6 +130,27 @@ class EattaCsv(unittest.TestCase):
         lines = self.run_main({2026: {"ok": True, "year": 2026, "sales": [self.sale(52, 2.4)]}}, jan)
         self.assertTrue(any(l.startswith("2026,52,") for l in lines))
 
+    def test_january_survives_an_error_for_the_new_year(self):
+        jan = dt.datetime(2027, 1, 4, 9, tzinfo=dt.timezone.utc)
+        def fetch(y):
+            if y == 2027:
+                raise OSError("HTTP Error 404")
+            return {"ok": True, "year": 2026, "sales": [self.sale(50, 2.33)]}
+        class FakeDT(dt.datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return jan
+        with mock.patch.object(self.e, "fetch", fetch), mock.patch.object(self.e, "datetime", FakeDT), \
+             mock.patch.object(sys, "argv", ["eatta_csv"]):
+            self.e.main()
+        self.assertTrue(any(l.startswith("2026,50,") for l in self.e.OUT.read_text().splitlines()))
+
+    def test_new_year_sale_1_sorts_after_december(self):
+        jan = dt.datetime(2027, 1, 4, 9, tzinfo=dt.timezone.utc)
+        lines = self.run_main({2026: {"ok": True, "year": 2026, "sales": [self.sale(50, 2.33)]},
+                               2027: {"ok": True, "year": 2027, "sales": [self.sale(1, 2.30)]}}, jan)
+        self.assertTrue(lines[-2].startswith("2026,50,") and lines[-1].startswith("2027,1,"))
+
     def test_leading_zero_sale_numbers_do_not_duplicate(self):
         nov = dt.datetime(2026, 11, 18, 3, tzinfo=dt.timezone.utc)
         self.run_main({2026: {"ok": True, "year": 2026, "sales": [self.sale(47, 2.3)]}}, nov)

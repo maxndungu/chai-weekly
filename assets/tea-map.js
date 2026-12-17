@@ -383,7 +383,7 @@
     var ms = m ? marketSeries(m) : null;
     var second = m
       ? "<figure class='dash-panel'><figcaption><span class='dash-panel-h'>" + esc(m.name) + "</span><span class='dash-panel-u'>US$ a kg, year average</span></figcaption>" +
-        (ms ? "<div class='chart tm-chart' id='tm-c2'></div><p class='fine muted'>All teas sold at the auction, weighted by kilos." + (ms.current ? " " + ms.last + " is the year so far, " + ms.sales[ms.last] + " sales." : "") +
+        (ms ? "<div class='chart tm-chart' id='tm-c2'></div><p class='fine muted'>All teas sold at the auction, weighted by kilos." + (ms.current ? " " + ms.last + " is the year so far, " + ms.sales[ms.last] + (ms.sales[ms.last] === 1 ? " sale." : " sales.") : "") +
           " <a href='" + D.base + m.page + "'>Every sale on the Auctions page</a></p>" : "<p class='muted'>Loading prices…</p>") + "</figure>"
       : "<figure class='dash-panel'><figcaption><span class='dash-panel-h'>Area picked</span><span class='dash-panel-u'>Hectares</span></figcaption><div class='chart tm-chart' id='tm-c2'></div></figure>";
     pbox.innerHTML = "<p class='eyebrow'>" + esc(regionById[meta[iso].region].name) + "</p><h2 class='tmap-panel-h'>" + esc(name) + "</h2>" + stats(list) +

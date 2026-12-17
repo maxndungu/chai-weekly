@@ -52,7 +52,7 @@ window.chaiUpdated = function () {
   {%- comment -%}
     Mombasa figures come from _data/mombasa_eatta_sales.csv, so the ticker moves with the Auctions page (the auction
     data updates Tuesday 16:00 and Friday 14:00 Nairobi). The other markets come from the latest issue's snapshot.
-    The issue's "Top lot" is shown only while it belongs to the newest Mombasa sale.
+    The issue's "Top lot" and "Tea offered" are shown only while they belong to the newest Mombasa sale.
   {%- endcomment -%}
   {% assign msales = site.data.mombasa_eatta_sales %}
   {% if latest.snapshot or msales %}
@@ -70,13 +70,16 @@ window.chaiUpdated = function () {
     {%- endif -%}
     {%- assign keep_top = false -%}
     {%- for s in latest.snapshot -%}{%- if s.label contains "Mombasa" and ms and s.label contains ms.sale -%}{%- assign keep_top = true -%}{%- endif -%}{%- endfor -%}
-    {% for s in latest.snapshot %}{% if ms and s.label contains "Mombasa" %}{% continue %}{% endif %}{% if ms and s.label == "Tea sold" %}{% continue %}{% endif %}{% if s.label == "Top lot" and ms and keep_top == false %}{% continue %}{% endif %}<span><b>{{ s.label }}</b> {{ s.value }}{% if s.note %} <em>{{ s.note }}</em>{% endif %}</span>{% endfor %}
+    {% for s in latest.snapshot %}{% if ms and s.label contains "Mombasa" %}{% continue %}{% endif %}{% if ms and s.label == "Tea sold" %}{% continue %}{% endif %}{% if s.label == "Top lot" and ms and keep_top == false %}{% continue %}{% endif %}{% if s.label == "Tea offered" and ms and keep_top == false %}{% continue %}{% endif %}<span><b>{{ s.label }}</b> {{ s.value }}{% if s.note %} <em>{{ s.note }}</em>{% endif %}</span>{% endfor %}
   </div>
   <script>
   // The newest Mombasa sale reads "in progress" while the auction is still running (auction date to Tuesday 17:30 Nairobi).
+  // "Provisional" drops off by itself after Friday noon Nairobi, even if no update has rebuilt the site since
+  // (in the weeks with no sale over Christmas nothing may change after that Friday).
   (function () {
     var m = document.querySelector(".ticker .ticker-prov[data-sale-date]"); if (!m) return;
     var t = Date.parse(m.getAttribute("data-sale-date") + "T00:00:00Z"), w = new Date(t).getUTCDay();
+    if (Date.now() >= t + ((5 - w + 7) % 7) * 864e5 + 9 * 36e5) { var sp = m.previousSibling; if (sp && sp.nodeType === 3) sp.parentNode.removeChild(sp); m.parentNode.removeChild(m); return; }
     if (Date.now() < t + ((2 - w + 7) % 7) * 864e5 + 14.5 * 36e5) { m.textContent = "in progress"; m.className += " live"; var u = window.chaiUpdated(); if (u) m.insertAdjacentHTML("afterend", ' <i class="ticker-upd">' + u + "</i>"); }
   })();
   </script>

@@ -1,0 +1,150 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- The year-end clip (42 s). make.sh puts data.js (from data.py) beside it and render.js films render(t) frame by frame. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{--paper:#fbfaf6;--ink:#121212;--ink-2:#3d3b37;--muted:#6e6a62;--rule:#1d1d1d;--hair:#d9d5cc;--accent:#1f5d34;--box:#f2efe6;
+ --display:"Playfair Display",Georgia,serif;--serif:"Source Serif 4",Georgia,serif;--sans:"Libre Franklin",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;overflow:hidden;background:var(--paper);color:var(--ink)}
+#st{position:fixed;left:0;top:0;width:100vw;height:100vh;display:flex;flex-direction:column;overflow:hidden;background:var(--paper)}
+.strip{display:flex;justify-content:space-between;font:600 9.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2);padding:10px 0 8px;border-bottom:1px solid var(--hair);margin:0 18px}
+.name{font:900 40px/1 var(--display);text-align:center;margin:8px 0 3px;letter-spacing:-.01em}
+.motto{font:italic 11.5px var(--serif);text-align:center;color:var(--ink-2);margin:0 0 7px}
+.rule{border-top:3px double var(--rule);margin:0 18px}
+.area{position:relative;flex:1 1 auto;min-height:0;margin:0 26px}
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0}
+.k{font:800 11px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.h{font:700 34px/1.1 var(--display);margin:0 0 10px;letter-spacing:-.005em}
+.p{font:400 16px/1.45 var(--serif);color:var(--ink-2);margin:0}
+.big{display:flex;align-items:flex-end;gap:16px;margin:12px 0 4px}
+.big b{font:900 76px/0.9 var(--display);color:var(--accent);font-variant-numeric:lining-nums}
+.big span{font:600 14px/1.35 var(--sans);color:var(--ink-2);padding-bottom:6px}
+.big span em{font-style:normal;color:var(--accent);font-weight:800}
+svg{width:100%;height:80px;margin-top:8px;overflow:visible}
+svg .ln{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round}
+svg .bl{stroke:var(--hair);stroke-width:1}
+svg text{font:600 10px var(--sans);fill:var(--muted)}
+.tiles{border-top:2px solid var(--rule);margin-top:6px}
+.tiles div{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid var(--hair);padding:11px 0;opacity:0}
+.tiles small{font:800 10.5px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-2)}
+.tiles b{font:700 26px/1 var(--display)} .tiles i{display:block;font:600 12px/1.3 var(--sans);font-style:normal;color:var(--accent);text-align:right;margin-top:4px}
+.list{list-style:none;margin:10px 0 0;padding:0;border-top:2px solid var(--rule)}
+.list li{border-bottom:1px solid var(--hair);padding:5px 0;opacity:0}
+.list li small{display:block;font:800 9.5px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.list li span{font:700 15px/1.25 var(--display)}
+.box{background:var(--box);border-top:2px solid var(--rule);padding:16px 18px;margin-top:16px}
+.box .bk{font:800 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px}
+.box p{font:400 14.5px/1.4 var(--serif);margin:0 0 12px;color:var(--ink-2)}
+.row{display:flex}
+.in{flex:1;border:1px solid #9c978c;background:#fff;font:400 14px var(--sans);color:#8a857b;padding:10px 12px}
+.go{background:var(--ink);color:#fff;font:800 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;padding:12px 14px;display:flex;align-items:center}
+.caret{display:inline-block;width:1.5px;height:1em;background:#555;vertical-align:-2px;margin-left:1px}
+.foot{background:var(--accent);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:12px 18px;font:600 14px/1.2 var(--sans)}
+.foot b{font:700 18px/1 var(--display)}
+.foot .btn{background:#fff;color:var(--accent);padding:7px 12px;font:800 11.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.end{position:absolute;inset:0;background:var(--paper);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;opacity:0;padding:0 36px}
+.end .rule{align-self:stretch;margin:0}
+.end .n{font:900 64px/1 var(--display);margin:18px 0 8px;white-space:nowrap;letter-spacing:-.01em}
+.end .m{font:italic 17px/1.4 var(--serif);color:var(--ink-2);margin:0 0 18px}
+.end .l{font:600 15px/1.5 var(--sans);color:var(--ink-2);margin:18px 0}
+.end .l b{color:var(--accent)}
+.end .cta{background:var(--accent);color:#fff;padding:14px 22px;font:800 15px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.end .u{font:700 26px/1 var(--display);margin-top:16px}
+/* story (tall) layout */
+.tall .strip{font-size:11px;padding:16px 0 12px;margin:0 26px}.tall .name{font-size:64px;margin:18px 0 6px}.tall .motto{font-size:15px;margin-bottom:12px}.tall .rule{margin:0 26px}
+.tall .area{margin:0 34px}.tall .k{font-size:14px;margin-bottom:14px}.tall .h{font-size:48px;margin-bottom:16px}.tall .p{font-size:21px}
+.tall .big b{font-size:116px}.tall .big span{font-size:18px}.tall svg{height:150px;margin-top:20px}.tall svg text{font-size:12px}
+.tall .tiles div{padding:22px 0}.tall .tiles small{font-size:13px}.tall .tiles b{font-size:40px}.tall .tiles i{font-size:15px}
+.tall .list li{padding:13px 0}.tall .list li small{font-size:12px}.tall .list li span{font-size:22px}
+.tall .box{padding:24px;margin-top:26px}.tall .box .bk{font-size:13px}.tall .box p{font-size:18px}.tall .in{font-size:17px;padding:14px}.tall .go{font-size:15px;padding:14px 18px}
+.tall .foot{padding:22px 26px;font-size:17px}.tall .foot b{font-size:24px}.tall .foot .btn{font-size:14px;padding:10px 16px}
+.tall .end .n{font-size:84px}.tall .end .m{font-size:21px}.tall .end .l{font-size:19px}.tall .end .cta{font-size:18px;padding:18px 28px}.tall .end .u{font-size:32px}
+
+.bars .tr{min-width:0}.bars{margin-top:8px;border-top:2px solid var(--rule)}
+.bars>div{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--hair)}
+.bars small{font:700 11.5px/1.25 var(--sans);color:var(--ink-2)}
+.bars .tr{height:16px;background:transparent;position:relative}
+.bars .tr i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);width:0}
+.bars .tr i.ke{background:#b98b4b}
+.bars b{font:700 17px/1 var(--display);text-align:right}
+.bars em{display:block;font:700 10px/1.2 var(--sans);font-style:normal;color:var(--accent);text-align:right;margin-top:3px}
+.bars em.dn{color:#a23b2a}
+.leg{display:flex;gap:14px;font:600 10px var(--sans);color:var(--muted);margin-top:6px}
+.leg i{display:inline-block;width:16px;height:0;border-top:2.4px solid var(--accent);vertical-align:3px;margin-right:5px}
+.leg i.p{border-top:2px dashed #b98b4b}
+svg .pv{fill:none;stroke:#b98b4b;stroke-width:1.8;stroke-dasharray:5 4}
+.box .in{margin-bottom:6px}
+.box .row .in{margin-bottom:0}
+.tall .bars>div{grid-template-columns:230px 1fr 110px;padding:16px 0}.tall .bars small{font-size:16px}.tall .bars .tr{height:26px}.tall .bars b{font-size:26px}.tall .bars em{font-size:13px}
+.tall .leg{font-size:13px}
+</style></head><body>
+<div id="st">
+ <div class="strip"><span id="no"></span><span>chaiweekly.co.ke</span></div>
+ <div class="name">Chai Weekly</div><p class="motto">Tea news from East Africa and the world, every week</p><div class="rule"></div>
+ <div class="area">
+  <div class="sc" id="s0"><p class="k" id="k0"></p><h1 class="h" id="hl"></h1><p class="p" id="dk"></p></div>
+  <div class="sc" id="s1"><p class="k" id="k1"></p><h1 class="h" id="ml"></h1>
+   <div class="big"><b id="mv"></b><span id="mn"></span></div><svg id="sp"></svg><div class="leg"><span><i></i><span id="ly"></span></span><span><i class="p"></i><span id="lp"></span></span></div></div>
+  <div class="sc" id="s2"><p class="k" id="k2"></p><div class="tiles" id="tl"></div></div>
+  <div class="sc" id="s3"><p class="k">Kenyan tea, by group</p><h1 class="h" id="gh"></h1><p class="p" id="gn"></p><div class="bars" id="gb"></div></div>
+  <div class="sc" id="s4"><p class="k">East Africa at Mombasa</p><h1 class="h" id="oh"></h1><p class="p" id="on"></p><div class="bars" id="ob"></div></div>
+  <div class="sc" id="s5"><p class="k">Free, every Wednesday</p><h1 class="h" id="sh"></h1>
+   <div class="box"><p class="bk">Subscribe, free</p><p>The week in tea, every Wednesday.</p><div class="in" id="nm">Your first name</div><div class="row"><div class="in" id="em">Your email</div><div class="go" id="go">Subscribe</div></div></div></div>
+ </div>
+ <div class="foot"><b>Chai Weekly</b><span>chaiweekly.co.ke</span><span class="btn">Subscribe free</span></div>
+ <div class="end" id="end"><div class="rule"></div><div class="n">Chai Weekly</div><p class="m">Chai Weekly is a free newsletter about tea</p><div class="rule"></div>
+  <p class="l" id="el"></p><span class="cta">Subscribe free</span><div class="u">chaiweekly.co.ke</div></div>
+</div>
+<script src="d3.min.js"></script><script src="data.js"></script>
+<script>
+const D=window.DATA,Y=D.year,$=id=>document.getElementById(id),cl=x=>Math.max(0,Math.min(1,x)),fade=(t,a,b)=>cl((t-a)/(b-a)),ease=d3.easeCubicInOut;
+const tall=location.hash==='#tall'; if(tall)$('st').classList.add('tall');
+const usd=v=>'$'+v.toFixed(2),c=d=>{const n=Math.round(d*100);return n===0?'level':(n>0?'▲ ':'▼ ')+Math.abs(n)+'¢';};
+// Scene windows (seconds): slow enough to read, 42 s in all with the end card.
+const plan=[['s0',5],['s1',9],['s2',7],['s3',7.5],['s4',5],['s5',4.5]];
+let t0=0; const W=plan.map(([id,len])=>{const w=[id,t0,t0+len];t0+=len;return w;}); const END=t0; window.TOTAL=END+4;
+$('no').textContent=`The year in review · ${Y}`;
+$('k0').textContent=`The year in tea · ${Y}`; $('hl').textContent=`${Y} at the Mombasa tea auction`;
+$('dk').textContent=`Prices, volumes and the best and worst sales of the year, in numbers.`;
+$('k1').textContent=`${Y} average, all teas`; $('ml').textContent=D.avg>D.prevAvg?`A better year for prices`:`A softer year for prices`;
+$('mv').textContent=usd(D.avg); $('mn').innerHTML=`a kilo<br><em>${c(D.avg-D.prevAvg)} on ${Y-1}</em>`;
+$('ly').textContent=`${Y}, sale by sale`; $('lp').textContent=String(Y-1);
+$('k2').textContent=`${Y} in numbers`;
+const kgd=Math.round((D.kg-D.prevKg)/D.prevKg*100);
+const tiles=[['Tea sold',(D.kg/1e6).toFixed(1)+'M kg',(kgd>0?'▲ ':kgd<0?'▼ ':'')+Math.abs(kgd)+'% on '+(Y-1)],
+ D.abs!=null&&['Absorption',D.abs.toFixed(1)+'%',D.prevAbs!=null?D.prevAbs.toFixed(1)+'% in '+(Y-1):''],
+ ['Best sale',usd(D.hi.p),'Sale '+D.hi.n+', '+D.hi.d],['Lowest sale',usd(D.lo.p),'Sale '+D.lo.n+', '+D.lo.d]].filter(Boolean);
+$('tl').innerHTML=tiles.map(s=>`<div><small>${s[0]}</small><span><b>${s[1]}</b><i>${s[2]}</i></span></div>`).join('');
+function barRows(list,box,mark){const mx=Math.max(...list.map(b=>b.v));$(box).innerHTML=list.map(b=>`<div><small>${b.name}</small><span class="tr"><i class="${mark&&b.name===mark?'ke':''}" data-w="${(b.v/mx*100).toFixed(1)}"></i></span><span><b>${usd(b.v)}</b>${b.d!=null?`<em class="${b.d<0?'dn':''}">${c(b.d)}</em>`:''}</span></div>`).join('');}
+barRows(D.groups,'gb'); barRows(D.origins,'ob','Kenya');
+const up=D.groups.slice().sort((a,b)=>(b.d||0)-(a.d||0))[0];
+$('gh').textContent=up&&up.d>0?`${up.name.replace('KTDA, ','KTDA ')} gained most`:`Average a kilo, ${Y}`;
+$('oh').textContent=`${D.origins[0].name}'s teas fetched the most`;
+$('gn').textContent=$('on').textContent=`Average a kilo, with the change on ${Y-1}.`;
+$('sh').textContent=`Read the full ${Y} review, free`;
+$('el').innerHTML=`The ${Y} review: the year at the auction, in numbers.<br><b>Read it free at chaiweekly.co.ke</b>`;
+function fit(el,max){let f=max;el.style.fontSize=f+'px';while(el.scrollHeight>el.parentElement.clientHeight*0.8&&f>18){f-=1;el.style.fontSize=f+'px';}}
+document.fonts.ready.then(()=>{fit($('hl'),tall?64:42);window.ready=true;});
+function render(t){
+ W.forEach(([id,a,b],i)=>{const o=(i===0?1:fade(t,a,a+0.5))*(1-fade(t,b-0.5,b));$(id).style.opacity=(t>=a&&t<=b)?o:0;
+  $(id).style.transform=`translateY(${i?(1-ease(fade(t,a,a+0.7)))*14:0}px)`;});
+ const w=W.find(x=>x[0]==='s1');
+ {const svg=d3.select('#sp');svg.selectAll('*').remove();const sw=$('sp').clientWidth,sh=$('sp').clientHeight,pts=D.sales,pv=D.prevSales;
+  const last=Math.max(pts[pts.length-1][0],pv.length?pv[pv.length-1][0]:0);
+  const X=d3.scaleLinear([1,last],[0,sw]),all=pts.concat(pv).map(p=>p[1]),ex=d3.extent(all),pad=(ex[1]-ex[0])*0.12||0.05,Yy=d3.scaleLinear([ex[0]-pad,ex[1]+pad],[sh-14,4]);
+  svg.append('line').attr('class','bl').attr('x1',0).attr('x2',sw).attr('y1',sh-14).attr('y2',sh-14);
+  svg.append('text').attr('x',0).attr('y',sh).text('Sale 1');
+  svg.append('text').attr('x',sw).attr('y',sh).attr('text-anchor','end').text('Sale '+last);
+  const p=ease(fade(t,w[1]+1.2,w[1]+6.5)),cut=a=>a.slice(0,Math.max(1,Math.round(p*(a.length-1)))+1).map(([s,v])=>[X(s),Yy(v)]);
+  if(pv.length)svg.append('path').attr('class','pv').attr('d',d3.line()(cut(pv)));
+  const seg=cut(pts);svg.append('path').attr('class','ln').attr('d',d3.line()(seg));const e=seg[seg.length-1];
+  svg.append('circle').attr('cx',e[0]).attr('cy',e[1]).attr('r',4.5).attr('fill','var(--accent)').attr('stroke','#fff').attr('stroke-width',2);}
+ const w2=W.find(x=>x[0]==='s2'); document.querySelectorAll('#tl>div').forEach((d,i)=>d.style.opacity=fade(t,w2[1]+0.7+i*1.1,w2[1]+1.2+i*1.1));
+ [['s3','gb'],['s4','ob']].forEach(([s,box])=>{const ww=W.find(x=>x[0]===s);document.querySelectorAll('#'+box+' i[data-w]').forEach((b,i)=>{b.style.width=(+b.dataset.w*ease(fade(t,ww[1]+0.8+i*0.5,ww[1]+2.0+i*0.5)))+'%';});});
+ const w5=W.find(x=>x[0]==='s5'),nm='Wanjiku',em='you@example.com',kn=Math.floor(cl((t-w5[1]-0.6)/0.8)*nm.length),ke=Math.floor(cl((t-w5[1]-1.6)/1.4)*em.length);
+ $('nm').innerHTML=t<w5[1]+0.6?'Your first name':`<span style="color:var(--ink)">${nm.slice(0,kn)}</span>${t<w5[1]+1.6?'<i class="caret"></i>':''}`;
+ $('em').innerHTML=t<w5[1]+1.6?'Your email':`<span style="color:var(--ink)">${em.slice(0,ke)}</span><i class="caret"></i>`;
+ $('go').style.background=t>w5[1]+3.3?'var(--accent)':'';
+ $('end').style.opacity=fade(t,END-0.4,END+0.4);
+}
+</script></body></html>

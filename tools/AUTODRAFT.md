@@ -5,6 +5,26 @@ the early-morning "Gather sources" run (started around 01:00 Nairobi by the VPS 
 draft waiting as a pull request by 07:00 Nairobi, when Maxwell reviews it: open the pull request before step 8 (the social clip), and don't stop to ask questions (put them in the reviewer notes). Publishing is on Wednesdays because the Mombasa auction runs on Monday (sometimes into Tuesday): use that sale's final figures and the reporting published on Monday-Tuesday to build the week's narrative. The draft is for Maxwell's ~15 minute review. Merging the pull request
 publishes the issue to the site; nothing goes live without that merge.
 
+## Christmas and New Year (2026-27)
+
+Check today's date against this list before step 3; it overrides the usual issue where it applies.
+
+- **Wednesday 16 December 2026**: the usual issue (Sale 50, the last sale of 2026). See `tools/MUST_INCLUDE.md`.
+- **Wednesday 23 December 2026**: the 2026 year in review, not a normal issue. Follow `tools/YEAR_REVIEW_2026.md`
+  in place of DRAFT_PROMPT.md's section list (DRAFT_PROMPT.md's rules on style, names, prices and sources still apply).
+- **Wednesday 30 December 2026**: no issue (no auction that week; the paper takes a break). Don't open a pull
+  request or start the reader-numbers workflow; say in one line that there is no issue this week.
+- **Any other Wednesday with no new Mombasa sale** (the newest sale in `_data/mombasa_eatta_sales.csv` is the same
+  one last week's issue reported, e.g. 6 January 2027 if the first sale of 2027 is not until 11 January): draft the
+  usual issue without new auction figures. The auction this week opens with one line, "There was no sale at Mombasa
+  this week; sale N on D Month is the first of 2027." (only with a date EATTA or a published report confirms, else
+  "the auction resumes in January"), then the auctions-around-the-world table as usual. The snapshot leaves out the
+  Mombasa items (the ticker shows the latest sale itself) and uses other markets or the year's figures. The clip
+  (step 8) has no auction scene then; that is fine.
+- **First issue after sale 1 of 2027**: compare sale 1 with sale 50 of 2026 ("on sale 50 of 2026", not "on the
+  week") and with sale 1 of 2026 ("a year ago"). The snapshot's year item becomes "2027 average" only from sale 2;
+  with one sale, use "2026 average" with the full-year figure from `tools/year_review.py 2026`.
+
 ## Steps
 
 1. Work in the `maxndungu/chai-weekly` repo, on an up-to-date `main`.
