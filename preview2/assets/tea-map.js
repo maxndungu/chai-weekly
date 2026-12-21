@@ -331,8 +331,8 @@
     if (m.series !== "mombasa" || !sales) return null;
     var rows = {}, key = function (y, n) { return y + "-" + n; };
     var num2 = function (v) { return v === "" || v == null ? null : +v; };
-    (sales.history || []).forEach(function (r) { rows[key(r.year, r.sale)] = { y: +r.year, p: num2(r.all_avg_usd_kg), kg: num2(r.all_sold_kg) }; });
     (sales.combrok || []).forEach(function (r) { rows[key(r.year, r.sale)] = { y: +r.year, p: num2(r.ctc_avg_usd_kg), kg: num2(r.ctc_sold_kg) }; });
+    (sales.history || []).forEach(function (r) { rows[key(r.year, r.sale)] = { y: +r.year, p: num2(r.all_avg_usd_kg), kg: num2(r.all_sold_kg) }; });
     (sales.eatta || []).forEach(function (r) { var o = rows[key(r.year, r.sale)] || {}; var p = num2(r.avg_usd_kg), kg = num2(r.sold_kg); rows[key(r.year, r.sale)] = { y: +r.year, p: p != null ? p : o.p, kg: kg != null ? kg : o.kg }; });
     var sum = {}, kg = {}, n = {};
     Object.keys(rows).forEach(function (k) { var r = rows[k]; if (r.p == null || !r.kg) return; sum[r.y] = (sum[r.y] || 0) + r.p * r.kg; kg[r.y] = (kg[r.y] || 0) + r.kg; n[r.y] = (n[r.y] || 0) + 1; });
@@ -383,7 +383,7 @@
     var ms = m ? marketSeries(m) : null;
     var second = m
       ? "<figure class='dash-panel'><figcaption><span class='dash-panel-h'>" + esc(m.name) + "</span><span class='dash-panel-u'>US$ a kg, year average</span></figcaption>" +
-        (ms ? "<div class='chart tm-chart' id='tm-c2'></div><p class='fine muted'>All teas sold at the auction, weighted by kilos." + (ms.current ? " " + ms.last + " is the year so far, " + ms.sales[ms.last] + " sales." : "") +
+        (ms ? "<div class='chart tm-chart' id='tm-c2'></div><p class='fine muted'>All teas sold at the auction, weighted by kilos." + (ms.current ? " " + ms.last + " is the year so far, " + ms.sales[ms.last] + (ms.sales[ms.last] === 1 ? " sale." : " sales.") : "") +
           " <a href='" + D.base + m.page + "'>Every sale on the Auctions page</a></p>" : "<p class='muted'>Loading prices…</p>") + "</figure>"
       : "<figure class='dash-panel'><figcaption><span class='dash-panel-h'>Area picked</span><span class='dash-panel-u'>Hectares</span></figcaption><div class='chart tm-chart' id='tm-c2'></div></figure>";
     pbox.innerHTML = "<p class='eyebrow'>" + esc(regionById[meta[iso].region].name) + "</p><h2 class='tmap-panel-h'>" + esc(name) + "</h2>" + stats(list) +

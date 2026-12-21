@@ -1,7 +1,8 @@
 /* Mombasa auction dashboard (Markets page).
    Data: assets/data/mombasa-sales.json = {eatta, combrok, highlights}, filled by Jekyll from _data/:
      eatta      mombasa_eatta_sales.csv        official EATTA figures, 2026 on (prices and kg sold)
-     combrok    mombasa_combrok_sales.csv      Combrok's per-sale figures, 2020 on (kg and lots offered and sold)
+     history    mombasa_history_sales.csv      own lot-by-lot records totalled per sale, 2009 on (incl. late sales)
+     combrok    mombasa_combrok_sales.csv      Combrok's per-sale figures, 2020 on, only for sales Maxwell's records lack
      highlights mombasa_combrok_highlights.json top prices and grade averages per sale
    EATTA's price and kg sold are used wherever EATTA has the sale; Combrok fills what EATTA does not publish.
    Never estimates a missing figure. */
@@ -47,12 +48,14 @@
       var k = key(y, n);
       return rows[k] || (rows[k] = { y: y, n: n, date: "", src: "combrok", all: {}, ctc: {}, orthodox: {}, cb: { all: {}, ctc: {}, orthodox: {} } });
     };
-    // Maxwell's lot-by-lot records (2009 to 2020), totalled per sale: used where neither Combrok nor EATTA has the sale.
-    // All teas and CTC only: the records do not cover the orthodox catalogue (see ORTH_FROM).
+    // Own lot-by-lot records, totalled per sale: ahead of Combrok wherever they have the sale, since they count
+    // the lots sold after the auction. EATTA still comes first.
+    // Orthodox only where the records hold the orthodox catalogue.
     (data.history || []).forEach(function (h) {
       var r = get(+h.year, +h.sale);
       r.src = "history"; r.date = h.auction_date || "";
-      ["all", "ctc"].forEach(function (t) {
+      ["all", "ctc", "orthodox"].forEach(function (t) {
+        if (h[t + "_offered_lots"] === "" || h[t + "_offered_lots"] == null) return;
         r.cb[t] = { p: num(h[t + "_avg_usd_kg"]), kg: num(h[t + "_sold_kg"]), off: num(h[t + "_offered_kg"]),
           lo: num(h[t + "_offered_lots"]), ls: num(h[t + "_sold_lots"]) };
         r[t] = { p: r.cb[t].p, kg: r.cb[t].kg };
@@ -60,7 +63,7 @@
     });
     (data.combrok || []).forEach(function (c) {
       var r = get(+c.year, +c.sale);
-      if (r.src === "history") { r.src = "combrok"; r.cb = { all: {}, ctc: {}, orthodox: {} }; r.orthodox = {}; }
+      if (r.src === "history") return;
       r.src = "combrok";
       ["ctc", "orthodox"].forEach(function (t) {
         r.cb[t] = { p: num(c[t + "_avg_usd_kg"]), kg: num(c[t + "_sold_kg"]), off: num(c[t + "_offered_kg"]),

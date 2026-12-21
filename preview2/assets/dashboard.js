@@ -1,7 +1,8 @@
 /* Mombasa auction dashboard (Markets page).
    Data: assets/data/mombasa-sales.json = {eatta, combrok, highlights}, filled by Jekyll from _data/:
      eatta      mombasa_eatta_sales.csv        official EATTA figures, 2026 on (prices and kg sold)
-     combrok    mombasa_combrok_sales.csv      Combrok's per-sale figures, 2020 on (kg and lots offered and sold)
+     history    mombasa_history_sales.csv      own lot-by-lot records totalled per sale, 2009 on (incl. late sales)
+     combrok    mombasa_combrok_sales.csv      Combrok's per-sale figures, 2020 on, only for sales Maxwell's records lack
      highlights mombasa_combrok_highlights.json top prices and grade averages per sale
    EATTA's price and kg sold are used wherever EATTA has the sale; Combrok fills what EATTA does not publish.
    Never estimates a missing figure. */
@@ -47,12 +48,14 @@
       var k = key(y, n);
       return rows[k] || (rows[k] = { y: y, n: n, date: "", src: "combrok", all: {}, ctc: {}, orthodox: {}, cb: { all: {}, ctc: {}, orthodox: {} } });
     };
-    // Maxwell's lot-by-lot records (2009 to 2020), totalled per sale: used where neither Combrok nor EATTA has the sale.
-    // All teas and CTC only: the records do not cover the orthodox catalogue (see ORTH_FROM).
+    // Own lot-by-lot records, totalled per sale: ahead of Combrok wherever they have the sale, since they count
+    // the lots sold after the auction. EATTA still comes first.
+    // Orthodox only where the records hold the orthodox catalogue.
     (data.history || []).forEach(function (h) {
       var r = get(+h.year, +h.sale);
       r.src = "history"; r.date = h.auction_date || "";
-      ["all", "ctc"].forEach(function (t) {
+      ["all", "ctc", "orthodox"].forEach(function (t) {
+        if (h[t + "_offered_lots"] === "" || h[t + "_offered_lots"] == null) return;
         r.cb[t] = { p: num(h[t + "_avg_usd_kg"]), kg: num(h[t + "_sold_kg"]), off: num(h[t + "_offered_kg"]),
           lo: num(h[t + "_offered_lots"]), ls: num(h[t + "_sold_lots"]) };
         r[t] = { p: r.cb[t].p, kg: r.cb[t].kg };
@@ -60,7 +63,7 @@
     });
     (data.combrok || []).forEach(function (c) {
       var r = get(+c.year, +c.sale);
-      if (r.src === "history") { r.src = "combrok"; r.cb = { all: {}, ctc: {}, orthodox: {} }; r.orthodox = {}; }
+      if (r.src === "history") return;
       r.src = "combrok";
       ["ctc", "orthodox"].forEach(function (t) {
         r.cb[t] = { p: num(c[t + "_avg_usd_kg"]), kg: num(c[t + "_sold_kg"]), off: num(c[t + "_offered_kg"]),
@@ -228,7 +231,7 @@
     var lo = withP.reduce(function (a, r) { return pick(r).p < pick(a).p ? r : a; });
     $("dash-stats").innerHTML =
       tile("Average price", t.avg != null ? usd(t.avg) : "None", span + ", " + TEA[st.tea].toLowerCase() + (prev && prev.avg != null && t.avg != null ? vs(t.avg - prev.avg, usd) : "")) +
-      tile("Tea sold", bigKg(t.kg), t.off ? "of " + bigKg(t.off).replace(/<[^>]+>/g, "") + " offered" : withP.length + " sales") +
+      tile("Tea sold", bigKg(t.kg), t.off ? "of " + bigKg(t.off).replace(/<[^>]+>/g, "") + " offered" : withP.length + (withP.length === 1 ? " sale" : " sales")) +
       tile("Absorption", t.abs != null ? pct(t.abs) : "None", t.abs != null ? (t.lo ? kgFull(t.ls) + " of " + kgFull(t.lo) + " lots" : "") + (prev && prev.abs != null ? vs((t.abs - prev.abs) * 100, function (v) { return v.toFixed(1) + " pts"; }) : "") : "No offered figures for these sales") +
       tile("Highest sale", usd(pick(hi).p), "Sale " + hi.n + (hi.date ? ", " + dShort(hi.date) : "") + "; lowest " + usd(pick(lo).p) + " at sale " + lo.n);
   }
@@ -297,7 +300,11 @@
       vals.forEach(function (v, i) { if (v == null) return; d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
       if (d) el("path", { d: d, "class": cls }, f.svg);
     };
-    if (hasPrev) path(prev, "dash-line-prev");
+    if (hasPrev) {
+      path(prev, "dash-line-prev");
+      // A last-year figure with no neighbour (a single sale, such as sale 1 of a new year) draws no line: mark it with a dot.
+      prev.forEach(function (v, i) { if (v != null && prev[i - 1] == null && prev[i + 1] == null) el("circle", { cx: X(i), cy: Y(v), r: 4, "class": "dash-dot-prev" }, f.svg); });
+    }
     path(cur, "dash-line");
     var dots = cur.filter(function (v) { return v != null; }).length <= 24;
     cur.forEach(function (v, i) { if (v != null && (dots || i === n - 1)) el("circle", { cx: X(i), cy: Y(v), r: i === n - 1 ? 5 : 4, "class": "dash-dot" + (i === n - 1 ? " last" : "") }, f.svg); });
@@ -361,6 +368,8 @@
       var d = "", pen = false;
       pv.forEach(function (v, i) { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + X(i).toFixed(1) + "," + Y(v).toFixed(1); pen = true; });
       el("path", { d: d, "class": "dash-line-prev" }, f.svg);
+      // A lone last-year figure draws no line: show it as a short dashed mark across its bar.
+      pv.forEach(function (v, i) { if (v != null && pv[i - 1] == null && pv[i + 1] == null) el("line", { x1: X(i) - bw, x2: X(i) + bw, y1: Y(v), y2: Y(v), "class": "dash-line-prev" }, f.svg); });
     }
     var hit = el("rect", { x: P.l, y: 0, width: plotW, height: f.H, fill: "transparent" }, f.svg), on = -1;
     var mark = function (i, add) { (groups[i] || []).forEach(function (b) { b.classList[add ? "add" : "remove"]("on"); }); };
@@ -441,7 +450,7 @@
       var rows = inRange(y);
       if (!rows.length) return;
       var t = totals(rows), ch = t.avg != null && prevAvg != null ? t.avg - prevAvg : null;
-      out.push("<tr" + (y === st.year ? ' class="is-current"' : "") + "><td>" + y + (rows.length < st.to - st.from + 1 ? ' <span class="muted">(' + rows.length + " sales)</span>" : "") + "</td><td>" + (t.avg != null ? usd(t.avg) : "") +
+      out.push("<tr" + (y === st.year ? ' class="is-current"' : "") + "><td>" + y + (rows.length < st.to - st.from + 1 ? ' <span class="muted">(' + rows.length + (rows.length === 1 ? " sale" : " sales") + ")</span>" : "") + "</td><td>" + (t.avg != null ? usd(t.avg) : "") +
         '</td><td><span class="' + (ch > 0 ? "up" : ch < 0 ? "down" : "") + '">' + (ch == null ? "" : signed(ch, function (v) { return v.toFixed(2); })) +
         "</span></td><td>" + (t.off ? mkg(t.off) : "") + "</td><td>" + (t.kg ? mkg(t.kg) : "") + "</td><td>" + (t.abs != null ? pct(t.abs) : "") + "</td></tr>");
       prevAvg = t.avg;
