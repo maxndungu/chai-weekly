@@ -32,7 +32,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612151825">
+  <link rel="stylesheet" href="/preview2/assets/style.css?v=202612210700">
   
 
 <script>
@@ -55,7 +55,7 @@ document.addEventListener("DOMContentLoaded", function () {
 <script>
 // When the site's figures were last updated (the build time), and a short Nairobi-time label for it,
 // shown next to an "in progress" sale: e.g. "Updated Mon 23 Nov, 2:13 pm".
-window.CHAI_UPDATED = 1797359141000;
+window.CHAI_UPDATED = 1797836452000;
 window.chaiUpdated = function () {
   try {
     var d = new Date(window.CHAI_UPDATED);
@@ -67,13 +67,13 @@ window.chaiUpdated = function () {
 </script>
 <header class="masthead compact">
   <div class="strip">
-    <span>Vol. I · No. 6</span>
-    <span class="strip-mid">Wednesday, 9 December 2026</span>
+    <span>Vol. I · No. 7</span>
+    <span class="strip-mid">Wednesday, 16 December 2026</span>
     <span>Free · Weekly</span>
   </div>
   <a class="nameplate" href="/preview2/">Chai Weekly</a>
   <p class="motto">Tea news from East Africa and the world, every week</p><nav class="sections" aria-label="Main">
-    <a href="/preview2/issues/2026/12/09/issue-006/">This week</a>
+    <a href="/preview2/issues/2026/12/16/issue-007/">This week</a>
     <details class="nav-more">
       <summary>Auctions</summary>
       <div class="nav-menu">
@@ -105,14 +105,17 @@ window.chaiUpdated = function () {
   })();
   </script>
   
-  <div class="ticker" aria-label="Market snapshot"><span><b>Mombasa (Sale 50)</b> $2.32/kg <em>▼ 3¢</em> <i class="ticker-prov" data-sale-date="2026-12-14">provisional</i></span>
-      <span><b>Tea sold</b> 9.57M kg <em>▲ 6%</em></span><span><b>Tea offered</b> 10.15M kg <em>88% sold</em></span><span><b>2026 average</b> $2.22/kg <em>49 sales</em></span><span><b>Colombo average</b> US$3.70/kg <em>Sale 46, 23–25 Nov</em></span>
+  <div class="ticker" aria-label="Market snapshot"><span><b>Mombasa (Sale 50)</b> $2.33/kg <em>▼ 2¢</em></span>
+      <span><b>Tea sold</b> 10.03M kg <em>▲ 11%</em></span><span><b>Tea offered</b> 11.56M kg <em>84% sold</em></span><span><b>2026 average</b> $2.22/kg <em>50 sales</em></span><span><b>Colombo average</b> US$3.64/kg <em>Sale 48, 8–9 Dec</em></span>
   </div>
   <script>
   // The newest Mombasa sale reads "in progress" while the auction is still running (auction date to Tuesday 17:30 Nairobi).
+  // "Provisional" drops off by itself after Friday noon Nairobi, even if no update has rebuilt the site since
+  // (in the weeks with no sale over Christmas nothing may change after that Friday).
   (function () {
     var m = document.querySelector(".ticker .ticker-prov[data-sale-date]"); if (!m) return;
     var t = Date.parse(m.getAttribute("data-sale-date") + "T00:00:00Z"), w = new Date(t).getUTCDay();
+    if (Date.now() >= t + ((5 - w + 7) % 7) * 864e5 + 9 * 36e5) { var sp = m.previousSibling; if (sp && sp.nodeType === 3) sp.parentNode.removeChild(sp); m.parentNode.removeChild(m); return; }
     if (Date.now() < t + ((2 - w + 7) % 7) * 864e5 + 14.5 * 36e5) { m.textContent = "in progress"; m.className += " live"; var u = window.chaiUpdated(); if (u) m.insertAdjacentHTML("afterend", ' <i class="ticker-upd">' + u + "</i>"); }
   })();
   </script>
@@ -402,6 +405,7 @@ window.chaiUpdated = function () {
     <footer class="colophon">
       <span>Chai Weekly · A free, independent newsletter about tea, from East Africa and the world.</span>
       <span><a href="/preview2/submit/">Send a story</a> · <a href="/preview2/archive/">Archive</a> · <a href="/preview2/about/">About</a> · <a href="/feed.xml">RSS</a></span>
+      <span class="social">Follow us: <a href="https://www.linkedin.com/company/chaiweekly" rel="noopener" target="_blank">LinkedIn</a></span>
     </footer>
   </div>
 </body>
