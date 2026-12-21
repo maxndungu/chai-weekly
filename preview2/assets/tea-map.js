@@ -331,8 +331,8 @@
     if (m.series !== "mombasa" || !sales) return null;
     var rows = {}, key = function (y, n) { return y + "-" + n; };
     var num2 = function (v) { return v === "" || v == null ? null : +v; };
-    (sales.history || []).forEach(function (r) { rows[key(r.year, r.sale)] = { y: +r.year, p: num2(r.all_avg_usd_kg), kg: num2(r.all_sold_kg) }; });
     (sales.combrok || []).forEach(function (r) { rows[key(r.year, r.sale)] = { y: +r.year, p: num2(r.ctc_avg_usd_kg), kg: num2(r.ctc_sold_kg) }; });
+    (sales.history || []).forEach(function (r) { rows[key(r.year, r.sale)] = { y: +r.year, p: num2(r.all_avg_usd_kg), kg: num2(r.all_sold_kg) }; });
     (sales.eatta || []).forEach(function (r) { var o = rows[key(r.year, r.sale)] || {}; var p = num2(r.avg_usd_kg), kg = num2(r.sold_kg); rows[key(r.year, r.sale)] = { y: +r.year, p: p != null ? p : o.p, kg: kg != null ? kg : o.kg }; });
     var sum = {}, kg = {}, n = {};
     Object.keys(rows).forEach(function (k) { var r = rows[k]; if (r.p == null || !r.kg) return; sum[r.y] = (sum[r.y] || 0) + r.p * r.kg; kg[r.y] = (kg[r.y] || 0) + r.kg; n[r.y] = (n[r.y] || 0) + 1; });
