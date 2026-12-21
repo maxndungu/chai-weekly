@@ -1,7 +1,7 @@
 /* Mombasa auction dashboard (Markets page).
    Data: assets/data/mombasa-sales.json = {eatta, combrok, highlights}, filled by Jekyll from _data/:
      eatta      mombasa_eatta_sales.csv        official EATTA figures, 2026 on (prices and kg sold)
-     history    mombasa_history_sales.csv      Maxwell's lot-by-lot records totalled per sale, 2009 on (incl. late sales)
+     history    mombasa_history_sales.csv      own lot-by-lot records totalled per sale, 2009 on (incl. late sales)
      combrok    mombasa_combrok_sales.csv      Combrok's per-sale figures, 2020 on, only for sales Maxwell's records lack
      highlights mombasa_combrok_highlights.json top prices and grade averages per sale
    EATTA's price and kg sold are used wherever EATTA has the sale; Combrok fills what EATTA does not publish.
@@ -48,8 +48,8 @@
       var k = key(y, n);
       return rows[k] || (rows[k] = { y: y, n: n, date: "", src: "combrok", all: {}, ctc: {}, orthodox: {}, cb: { all: {}, ctc: {}, orthodox: {} } });
     };
-    // Maxwell's lot-by-lot records, totalled per sale: ahead of Combrok wherever they have the sale, since they count
-    // the lots sold after the auction and Combrok does not (Maxwell 2026-12-21). EATTA still comes first.
+    // Own lot-by-lot records, totalled per sale: ahead of Combrok wherever they have the sale, since they count
+    // the lots sold after the auction. EATTA still comes first.
     // Orthodox only where the records hold the orthodox catalogue.
     (data.history || []).forEach(function (h) {
       var r = get(+h.year, +h.sale);

@@ -1,5 +1,5 @@
-"""Lots sold at Mombasa, from the auction system's "Today Auction Result" exports (Maxwell's ITTS folder,
-2021 sale 1 to 2023 sale 43: ITTS/<year>/<year>.<sale>/today_sale_*.xls, one file per catalogue).
+"""Lots sold at Mombasa, from per-sale "Today Auction Result" exports (a folder laid out as
+<year>/<year>.<sale>/today_sale_*.xls, one file per catalogue).
 
 The yearly workbooks ("Auction Data YYYY.xlsx") hold the lots sold at the auction and on the day after, but not lots
 sold in the days after that ("Sold By OutLot"). This writes every lot the exports show as sold, so
@@ -10,7 +10,7 @@ Columns: year, sale, broker (code, e.g. COMK), lot (no leading zeros, no a/b spl
 sold on this row, by packages), usd (price per kg), buyer (code, e.g. SSO), late (1 = sold after the auction).
 A lot listed twice because a buyer withdrew counts once (the later listing). Needs xlrd (pip install xlrd).
 
-    python tools/itts_sales.py ITTS/ > itts-sold.csv
+    python tools/late_sales.py <folder>/ > sold.csv
 """
 import csv, re, sys
 from collections import defaultdict

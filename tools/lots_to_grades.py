@@ -29,7 +29,7 @@ names are matched across spellings by buyer_key().
 Yearly workbooks: a row repeated exactly is counted once, and a lot shared between buyers (one row per buyer, each
 with the full lot weight) counts its weight once in offered. Where GeneralReport files hold a sale that a workbook also
 holds (2023 sales 44-51), the GeneralReport is used, since it has every lot sold after the auction.
-LATE_SALES (optional): the CSV from tools/itts_sales.py. A workbook lot shown unsold that the auction system shows sold
+LATE_SALES (optional): the CSV from tools/late_sales.py. A workbook lot shown unsold that the sale exports show sold
 (mostly sold in the days after the auction, which the 2021-2023 workbooks leave out) is counted sold at that price.
 Also writes per-sale totals from 2020 (HISTORY_FROM) into _data/mombasa_history_sales.csv (lots and kg offered and
 sold, average price; all teas, CTC and orthodox), which the Auctions page uses ahead of Combrok's figures, since these
