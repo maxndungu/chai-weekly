@@ -3,7 +3,8 @@
     python3 tools/year_review.py 2026 > /tmp/review-figures.md
 
 Every figure comes from the same files as the Auctions page, chosen the same way: EATTA's figures where EATTA has
-the sale, else the per-sale figures in mombasa_combrok_sales.csv, else Maxwell's weekly records (2009-2020).
+the sale, else Maxwell's lot records totalled per sale (mombasa_history_sales.csv, which count late sales), else the
+per-sale figures in mombasa_combrok_sales.csv.
 Origins and Kenyan groups (KTDA east and west of the Rift, estates, independents) come from
 mombasa_origin_sales.csv. Averages for a run of sales are weighted by kg sold. Stdlib only.
 
@@ -36,14 +37,15 @@ def f(v):
 def sales():
     """{(year, sale): {date, p, kg, off, src, op, okg}} with the Auctions page's order of sources."""
     out = {}
+    for c in rows("mombasa_combrok_sales.csv"):
+        out[(int(c["year"]), int(c["sale"]))] = dict(date="", p=f(c["ctc_avg_usd_kg"]), kg=f(c["ctc_sold_kg"]),
+                                                     off=f(c["ctc_offered_kg"]), op=f(c["orthodox_avg_usd_kg"]),
+                                                     okg=f(c["orthodox_sold_kg"]), src="combrok")
     for h in rows("mombasa_history_sales.csv"):
         out[(int(h["year"]), int(h["sale"]))] = dict(date=h["auction_date"], p=f(h["all_avg_usd_kg"]),
-                                                    kg=f(h["all_sold_kg"]), off=f(h["all_offered_kg"]), src="history")
-    for c in rows("mombasa_combrok_sales.csv"):
-        k = (int(c["year"]), int(c["sale"]))
-        old = out.get(k, {})
-        out[k] = dict(date=old.get("date", ""), p=f(c["ctc_avg_usd_kg"]), kg=f(c["ctc_sold_kg"]), off=f(c["ctc_offered_kg"]),
-                      op=f(c["orthodox_avg_usd_kg"]), okg=f(c["orthodox_sold_kg"]), src="combrok")
+                                                    kg=f(h["all_sold_kg"]), off=f(h["all_offered_kg"]),
+                                                    op=f(h.get("orthodox_avg_usd_kg")), okg=f(h.get("orthodox_sold_kg")),
+                                                    src="history")
     for e in rows("mombasa_eatta_sales.csv"):
         k = (int(e["year"]), int(e["sale"]))
         old = out.get(k, {})

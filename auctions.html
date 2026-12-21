@@ -109,8 +109,8 @@ window.CW_NAV = { first: "overview",
     all[key] = { src: src, year: y, sale: n, avg: p, kg: k > 0 ? k : 0, date: d || (o && o.date) || "" };
   }
   sales.forEach(function (s) { put(0, s.year, s.sale, s.avg, s.kg, s.date); });
-  (CB || []).forEach(function (r) { put(1, +r.year, +r.sale, +r.ctc_avg_usd_kg, +r.ctc_sold_kg, ""); });
-  (HIST || []).forEach(function (r) { put(2, +r.year, +r.sale, +r.all_avg_usd_kg, +r.all_sold_kg, r.auction_date); });
+  (HIST || []).forEach(function (r) { put(1, +r.year, +r.sale, +r.all_avg_usd_kg, +r.all_sold_kg, r.auction_date); });
+  (CB || []).forEach(function (r) { put(2, +r.year, +r.sale, +r.ctc_avg_usd_kg, +r.ctc_sold_kg, ""); });
   var allSales = Object.keys(all).map(function (k) { return all[k]; }).sort(function (a, b) { return a.year - b.year || a.sale - b.sale; });
   var saleLabel = function (s) { return "Sale " + s.sale + ", " + (s.date ? dlabel(s.date) + " " : "") + s.year; };
 

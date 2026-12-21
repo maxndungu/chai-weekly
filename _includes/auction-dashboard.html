@@ -1,8 +1,8 @@
 {%- comment -%}
   Mombasa auction dashboard (live Auctions page; the magazine preview has its own copy in tools/preview-patches/).
-  {% include auction-dashboard.html long=false %} leaves out the monthly 1992-on chart where the page already has one. Figures come only from _data/mombasa_eatta_sales.csv
-  (EATTA, 2026 on) and _data/mombasa_combrok_sales.csv (Combrok, 2020 on: kg and lots offered and sold), both saved
-  by the auction-data collector, served as assets/data/mombasa-sales.json and drawn by assets/dashboard.js.
+  {% include auction-dashboard.html long=false %} leaves out the monthly 1992-on chart where the page already has one. Figures come from _data/mombasa_eatta_sales.csv
+  (EATTA, 2026 on), then _data/mombasa_history_sales.csv (Maxwell's lot records per sale, with late sales), then
+  _data/mombasa_combrok_sales.csv (Combrok, 2020 on) for sales the records lack, served as assets/data/mombasa-sales.json and drawn by assets/dashboard.js.
 {%- endcomment -%}
 <section class="dash" id="dashboard" aria-labelledby="dash-h" data-src="{{ '/assets/data/mombasa-sales.json' | relative_url }}">
   <div class="wrap">
