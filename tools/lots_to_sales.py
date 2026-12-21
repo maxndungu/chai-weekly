@@ -3,7 +3,8 @@ mark, grade, kg offered, price, buyer, kg sold, value...) into per-sale totals i
 
 The workbooks are too big for the repo (about 25 MB a year) and stay with Maxwell; only the totals are kept here.
 Offered = every lot catalogued for the sale (re-offered lots count again); sold = lots with kg sold > 0;
-average = sale value / kg sold. Needs openpyxl (pip install openpyxl), unlike the weekly collector.
+average = sale value / kg sold. A lot shared between buyers has one row per buyer, each with the full lot weight:
+it counts once in offered (lots and kg). A row repeated exactly is counted once. Needs openpyxl (pip install openpyxl), unlike the weekly collector.
 
     python tools/lots_to_sales.py "Auction Data 2009.xlsx" "Auction Data 2010.xlsx" ...
 Re-running a year replaces that year's rows; other years are kept.
@@ -30,6 +31,7 @@ def num(v):
 def read(path):
     import openpyxl
     ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
+    seen_rows, seen_lots, sold_lots = set(), set(), {t: set() for t in TEAS}
     hdr, sales = None, defaultdict(lambda: {"date": "", **{t: [0, 0, 0.0, 0.0, 0.0] for t in TEAS}})
     for row in ws.iter_rows(values_only=True):
         if hdr is None:
@@ -38,6 +40,13 @@ def read(path):
             continue
         if not row or row[hdr["Auction No"]] is None:
             continue
+        if row in seen_rows:
+            continue
+        seen_rows.add(row)
+        lot = (str(row[hdr["Auction No"]]), str(row[hdr["Broker"]]).strip().upper(),
+               str(row[hdr["Lot No"]]).strip().lstrip("0"), row[hdr["Mark"]], row[hdr["Grade"]], row[hdr["Weight Kgs"]])
+        first = lot not in seen_lots
+        seen_lots.add(lot)
         s = sales[str(row[hdr["Auction No"]])]
         if not s["date"] and row[hdr["Sale date"]]:
             s["date"] = str(row[hdr["Sale date"]])[:10]
@@ -49,9 +58,12 @@ def read(path):
             if want and tt != want:
                 continue
             a = s[t]
-            a[0] += 1; a[2] += off
+            if first:
+                a[0] += 1; a[2] += off
             if kg > 0:
-                a[1] += 1; a[3] += kg; a[4] += val
+                a[3] += kg; a[4] += val
+                if lot not in sold_lots[t]:
+                    a[1] += 1; sold_lots[t].add(lot)
     if hdr is None:
         sys.exit(f"{path}: no 'Auction Year' header row found")
     return sales
@@ -81,7 +93,7 @@ def main():
         keep.update({(r["year"], r["sale"]): r for r in new})
         print(f"{Path(path).name}: {len(new)} sales")
     with OUT.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=COLS)
+        w = csv.DictWriter(f, fieldnames=COLS, lineterminator="\n")
         w.writeheader()
         w.writerows(sorted(keep.values(), key=lambda r: (int(r["year"]), int(r["sale"]))))
     print(f"{OUT.name}: {len(keep)} sales")
