@@ -323,6 +323,38 @@ payload = {
     "messenger": "email",
     "tags": ["issue"],
 }
+def attach_download():
+    """Attach the issue's download: PDF to the email (Maxwell, 22 Dec 2026). Uploads it to listmonk's media library once
+    and reuses it after; returns the media id, or None (with a warning) if listmonk will not take it."""
+    f = ROOT / str(download["file"]).lstrip("/")
+    if not f.is_file():
+        print(f"::warning::download file {download['file']} is not in the repository, so nothing is attached.")
+        return None
+    try:
+        lib = api("GET", "/api/media?per_page=all") or []
+        lib = lib.get("results", []) if isinstance(lib, dict) else lib
+        for m in lib:
+            if m.get("filename") == f.name:
+                return m["id"]
+        boundary = "----chaiweekly" + str(abs(hash(f.name)))
+        body_ = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{f.name}\"\r\n"
+                 f"Content-Type: application/pdf\r\n\r\n").encode() + f.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+        req = urllib.request.Request(f"{base}/api/media", data=body_, method="POST",
+                                     headers={"Authorization": auth["Authorization"], "Content-Type": f"multipart/form-data; boundary={boundary}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)["data"]["id"]
+    except urllib.error.HTTPError as e:
+        print(f"::warning::The PDF was NOT attached to the email (listmonk said {e.code}: {e.read()[:300]!r}). The download link is still "
+              "in the email. Fix: listmonk > Users > User roles > Drafts > tick media (get and manage); "
+              "listmonk > Settings > Media > add pdf to the allowed file extensions. Or attach it by hand in the campaign's Attachments.")
+        return None
+
+
+if download.get("file"):
+    media_id = attach_download()
+    if media_id:
+        payload["media"] = [media_id]
+        print(f"Attached {download['file']} to the email (listmonk media {media_id}).")
 template_id = sync_template()
 if template_id:
     payload["template_id"] = template_id
