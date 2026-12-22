@@ -3,7 +3,8 @@
 The site form posts to https://list.chaiweekly.co.ke/data-signup. listmonk's own public form only takes
 an email and a name, so this small helper adds the reader to the "Auction data" list through the listmonk
 API with their company and role saved on their record (attributes data_company, data_role), then sends them
-back to the site. The list is double opt-in: listmonk emails them a confirmation link.
+back to the site. Readers count straight away (Maxwell, 2026-12-22): no confirmation email, the sign-up is
+saved as confirmed even though the lists in listmonk are still set to double opt-in.
 /news-signup does the same for the free newsletter, with one question, "What do you do in tea?" (attribute
 role), so the launch can count how many new readers come from the tea trade.
 Standard library only. Settings come from the environment (see docker-compose.yml and SETUP.md):
@@ -77,12 +78,13 @@ def find(email):
 
 
 def add(email, name, lists, attribs):
-    """Puts the reader on the lists (double opt-in) with the attributes. Keeps an existing reader's other lists."""
+    """Puts the reader on the lists, already confirmed (no confirmation email), with the attributes. Keeps an
+    existing reader's other lists. A reader who left a list before and signs up again is put back on it."""
     name = name or email.split("@")[0]
     try:
         try:
             api("POST", "/api/subscribers", {"email": email, "name": name, "status": "enabled", "lists": lists,
-                                             "attribs": attribs, "preconfirm_subscriptions": False})
+                                             "attribs": attribs, "preconfirm_subscriptions": True})
             return "ok"
         except urllib.error.HTTPError as e:
             if e.code != 409:  # 409: already on a list (e.g. the newsletter); add them to this one too
@@ -95,10 +97,11 @@ def add(email, name, lists, attribs):
         api("PUT", f"/api/subscribers/{s['id']}", {
             "email": s["email"], "name": given if (given := clean(name, 120)) and given != email.split("@")[0] else (s.get("name") or name), "status": s.get("status", "enabled"),
             "lists": sorted(set(have + lists)), "attribs": {**(s.get("attribs") or {}), **attribs},
-            "preconfirm_subscriptions": False})
-        new = [l for l in lists if l not in have]
-        if new:
-            api("POST", f"/api/subscribers/{s['id']}/optin", {})
+            "preconfirm_subscriptions": True})
+        # The update above can't change a list the reader once unsubscribed from (or, on older listmonk, one
+        # still waiting for confirmation), so mark this form's lists confirmed directly.
+        api("PUT", "/api/subscribers/lists", {"ids": [s["id"]], "action": "add", "target_list_ids": lists,
+                                               "status": "confirmed"})
         return "ok"
     except Exception as e:  # never show the reader a server error page; log and send them back
         print("listmonk failed:", repr(e), file=sys.stderr, flush=True)
