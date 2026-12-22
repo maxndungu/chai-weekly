@@ -1,7 +1,7 @@
 # Setting up the Chai Weekly mailing list
 
 This runs our own subscribe and send system (listmonk, free and open source) on your VPS.
-Readers sign up on chaiweekly.co.ke, confirm by email, and get the latest issue straight away.
+Readers sign up on chaiweekly.co.ke and get the latest issue straight away. Since 2026-12-22 there is no confirmation email: the sign-up helper (step 9) saves them as confirmed (step 12).
 Every merged issue is emailed to the list 15 minutes after the merge (you can pause it in that time).
 
 Emails go out through your chaiweekly.co.ke mailbox at StackMail. Its limits (20i, the company
@@ -312,3 +312,19 @@ send them to the thank-you page on the site (chaiweekly.co.ke/subscribe/welcome/
    it into **Custom JavaScript** (the box may be on a second tab or below the CSS). **Save**.
 3. Test: sign up with a spare email, click the link in the email, press the button. You should end on the
    site's "Thank you. You're in." page.
+
+## 12. Sign-ups count straight away, no confirmation email (2 minutes)
+
+From 22 December 2026 the Subscribe box on the site saves each reader as confirmed: no "please confirm" email.
+The list itself stays **Double** opt-in in listmonk, so readers you add by hand or through listmonk's own form
+page still get the confirmation email. To switch the helper over, on the VPS as root:
+
+```sh
+cd ~/chai-list
+curl -fsSL https://raw.githubusercontent.com/maxndungu/chai-weekly/main/deploy/datasignup/signup.py -o signup.py
+docker restart chai-datasignup
+```
+
+Then sign up once on the site with a spare address: it should show "Thank you. You're in." and, in listmonk,
+the reader shows as **confirmed** on the Chai Weekly list. The welcome email follows within 10 minutes.
+

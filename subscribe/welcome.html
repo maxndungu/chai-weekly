@@ -5,7 +5,7 @@ permalink: /subscribe/welcome/
 rail: false
 sitemap: false
 ---
-{%- comment -%} Readers land here after confirming their email (listmonk's confirm page sends them, see deploy/listmonk/public/custom.js). {%- endcomment -%}
+{%- comment -%} Readers land here after confirming their email (listmonk's confirm page sends them, see deploy/listmonk/public/custom.js). Since 2026-12-22 site sign-ups need no confirmation and land on /subscribe/thanks/; this page stays for old confirmation links and readers added by hand with double opt-in. {%- endcomment -%}
 {%- assign latest = site.posts | where_exp: "p", "p.preview != true" | first -%}
 <article class="analysis">
   <p class="kicker">Subscribed</p>

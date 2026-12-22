@@ -28,20 +28,20 @@ class SignUp(unittest.TestCase):
         signup.api = fake
         return signup.sign_up(form)
 
-    def test_new_reader_joins_data_list_unconfirmed_with_company(self):
+    def test_new_reader_joins_data_list_confirmed_with_company(self):
         fake = FakeListmonk()
         self.assertEqual(self.run_with(fake, self.form), "ok")
         (method, path, body), = fake.calls
         self.assertEqual((body["email"], body["name"], body["lists"]), ("jane@example.com", "Jane Wanjiru", [7]))
         self.assertEqual(body["attribs"]["data_company"], "Kiambu Tea Ltd")
-        self.assertFalse(body["preconfirm_subscriptions"])
+        self.assertTrue(body["preconfirm_subscriptions"])
 
     def test_newsletter_box_adds_the_weekly_list(self):
         fake = FakeListmonk()
         self.run_with(fake, {**self.form, "newsletter": "1"})
         self.assertEqual(fake.calls[0][2]["lists"], [7, 3])
 
-    def test_existing_reader_keeps_lists_and_gets_confirmation(self):
+    def test_existing_reader_keeps_lists_and_is_confirmed_without_email(self):
         fake = FakeListmonk({"id": 12, "email": "jane@example.com", "name": "Jane", "status": "enabled",
                              "attribs": {"chai_welcomed": "2026-11-27"},
                              "lists": [{"id": 3, "subscription_status": "confirmed"}]})
@@ -49,7 +49,20 @@ class SignUp(unittest.TestCase):
         put = [c for c in fake.calls if c[0] == "PUT"][0][2]
         self.assertEqual(put["lists"], [3, 7])
         self.assertEqual(put["attribs"]["chai_welcomed"], "2026-11-27")
-        self.assertIn(("POST", "/api/subscribers/12/optin", {}), fake.calls)
+        self.assertTrue(put["preconfirm_subscriptions"])
+        self.assertIn(("PUT", "/api/subscribers/lists", {"ids": [12], "action": "add", "target_list_ids": [7],
+                                                         "status": "confirmed"}), fake.calls)
+        self.assertFalse([c for c in fake.calls if c[1].endswith("/optin")])
+
+    def test_newsletter_reader_who_left_is_put_back_confirmed(self):
+        fake = FakeListmonk({"id": 5, "email": "jane@example.com", "name": "Jane", "status": "enabled",
+                             "lists": [{"id": 3, "subscription_status": "unsubscribed"}]})
+        signup.api = fake
+        self.assertEqual(signup.news_sign_up({"name": "Jane", "email": "jane@example.com", "role": "grower"}), "ok")
+        put = [c for c in fake.calls if c[0] == "PUT"][0][2]
+        self.assertEqual(put["lists"], [3])
+        self.assertIn(("PUT", "/api/subscribers/lists", {"ids": [5], "action": "add", "target_list_ids": [3],
+                                                         "status": "confirmed"}), fake.calls)
 
     def test_missing_company_or_bad_email_is_refused(self):
         fake = FakeListmonk()

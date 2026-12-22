@@ -35,7 +35,11 @@
     <input type="text" name="nonce" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none">
     <button type="submit">Subscribe</button>
   </form>
+  {%- if site.news_signup_url != "" %}
+  <p class="fine">That's it: no confirmation email. The latest edition reaches you in a few minutes.</p>
+  {%- else %}
   <p class="fine">We'll send one email to confirm your address. Nothing else until you click it.</p>
+  {%- endif %}
   {% else %}
   <form class="signup-form" onsubmit="event.preventDefault(); this.querySelector('button').textContent='Coming soon';">
     <label for="ph-email-{{ sid }}" class="sr">Email address</label>
