@@ -1,0 +1,8 @@
+# Downloadable Chai Weekly reports, newest first. Shown on /reports/ and (the first one) as a card on the Auctions page.
+- title: "Buyers' Year 2026"
+  subtitle: "Who bought tea at the Mombasa auction in 2026"
+  file: /assets/reports/chai-weekly-buyers-year-2026.pdf
+  cover: /assets/reports/chai-weekly-buyers-year-2026-cover.jpg
+  date: 2026-12-23
+  note: "PDF, 4 pages"
+  summary: "All 87 buyers of 2026 ranked by kilos bought, with what they paid, their average price against the auction average, and the main buyers of tea from each origin, sales 1 to 50."

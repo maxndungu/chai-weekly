@@ -25,7 +25,7 @@ window.chaiUpdated = function () {
     then Events, Archive and About. "Send a story" lives in the footer and inside each issue.
   {%- endcomment -%}
   {%- assign u = page.url -%}
-  {%- assign data_on = false -%}{%- if u == "/production/" or u == "/tea-map/" or u == "/weather/" -%}{%- assign data_on = true -%}{%- endif -%}
+  {%- assign data_on = false -%}{%- if u == "/production/" or u == "/tea-map/" or u == "/weather/" or u == "/reports/" -%}{%- assign data_on = true -%}{%- endif -%}
   <nav class="sections" aria-label="Main">
     <a href="{{ latest.url | relative_url }}"{% if u == latest.url %} aria-current="page"{% endif %}>This week</a>
     <a href="{{ '/auctions/' | relative_url }}"{% if u == "/auctions/" %} aria-current="page"{% endif %}>Auctions</a>
@@ -35,6 +35,7 @@ window.chaiUpdated = function () {
         <a href="{{ '/production/' | relative_url }}"{% if u == "/production/" %} aria-current="page"{% endif %}>Production<small>Who grows, sells and drinks tea, since 1961</small></a>
         <a href="{{ '/tea-map/' | relative_url }}"{% if u == "/tea-map/" %} aria-current="page"{% endif %}>Tea map<small>The world's tea on a map and globe</small></a>
         <a href="{{ '/weather/' | relative_url }}"{% if u == "/weather/" %} aria-current="page"{% endif %}>Tea weather<small>Rain and sun in the growing areas</small></a>
+        <a href="{{ '/reports/' | relative_url }}"{% if u == "/reports/" %} aria-current="page"{% endif %}>Reports<small>Free reports to download</small></a>
       </div>
     </details>
     <a href="{{ '/events/' | relative_url }}"{% if u == "/events/" %} aria-current="page"{% endif %}>Events</a>
