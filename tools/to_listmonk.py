@@ -405,7 +405,7 @@ def sync_welcome():
             api("PUT", f"/api/templates/{found[0]['id']}", tpl)
         else:
             found = [api("POST", "/api/templates", tpl)]
-        print(f"Welcome email now carries Vol. {volume}, No. {issue} (template {found[0]['id']}).")
+        print(f"Welcome email now carries issue No. {issue} of Vol. {volume} (template {found[0]['id']}).")
     except urllib.error.HTTPError as e:
         print(f"::warning::Could not update the welcome email (listmonk said {e.code}: {e.read()[:300]!r}). "
               "If it says 403: listmonk > Users > User roles > Drafts > tick templates (get and manage).")
