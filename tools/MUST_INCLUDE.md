@@ -6,7 +6,11 @@ if anything has changed or cannot be confirmed, say so in the reviewer notes rat
 
 ## Open
 
-### Buyers' Year 2026 report (for the year review of Wednesday 23 December 2026 only)
+(None.)
+
+## Done
+
+### Buyers' Year 2026 report (for the year review of Wednesday 23 December 2026 only) — done in issue #8 (2026-12-23)
 Section: front matter, and The year at the auction.
 - Maxwell's PDF report is in the repo at `/assets/reports/chai-weekly-buyers-year-2026.pdf` (4 pages: who bought
   Mombasa's tea in 2026, sales 1 to 50, ranked by kg, with US dollars paid, average prices and buyers by origin).
@@ -19,7 +23,7 @@ Section: front matter, and The year at the auction.
   Take figures only from the report; no dramatic wording (Maxwell, 22 Dec 2026).
 - Move this item to Done in that pull request.
 
-### Last sale of 2026 (for the issue of Wednesday 16 December 2026 only)
+### Last sale of 2026 (for the issue of Wednesday 16 December 2026 only) — done in issue #7 (2026-12-16)
 Section: The auction this week, and The week ahead.
 - Say that Sale 50 was the last Mombasa sale of 2026 (check EATTA's or a broker's report confirms it; if a sale 51
   is announced, say that instead and tell Maxwell in the reviewer notes, because the review plan assumes sale 50 is last).
@@ -28,7 +32,6 @@ Section: The auction this week, and The week ahead.
 - One line at the end of the issue: "Next Wednesday: our review of 2026 at the auction and in tea." No other trailer.
 - This item stays Open for the 16 December issue only; move it to Done in that pull request.
 
-## Done
 
 ### Assam tea and the EU's lower pesticide residue limits (requested 16 Nov 2026) — done in issue #3 (2026-11-18), lead item of Around the tea world
 Section: Around the tea world (lead item of that section).
