@@ -37,6 +37,15 @@ import urllib.request
 import markdown
 import yaml
 
+def roman(n):
+    """1 -> I, 2 -> II ... (volume numerals)."""
+    out = ""
+    for v, s in ((10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
+        while n >= v:
+            out += s; n -= v
+    return out
+
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TEMPLATE_FILE = ROOT / "tools" / "email" / "listmonk-template.html"
 TEMPLATE_NAME = "Chai Weekly newspaper"
@@ -58,6 +67,12 @@ download = meta.get("download") or {}
 y, m, d, slug = re.match(r"(\d{4})-(\d{2})-(\d{2})-(.*)\.md", path.name).groups()
 site = os.environ["SITE_URL"].rstrip("/")
 web = f"{site}/issues/{y}/{m}/{d}/{slug}/"
+# One volume per calendar year (Maxwell, 23 Dec 2026): 2026 is Vol. I, 2027 Vol. II, and issue numbers
+# start again at 1 in each volume. Matches volume_first_year in _config.yml.
+VOLUME_FIRST_YEAR = 2026
+volume = roman(int(y) - VOLUME_FIRST_YEAR + 1)
+# Campaign tag for link counts: 2026 issues were "issue-N"; from Vol. II the year keeps them apart.
+campaign = f"issue-{issue}" if volume == "I" else f"{y}-issue-{issue}"
 
 body = re.sub(r"^\{:[^}]*\}\s*$", "", body, flags=re.M)  # kramdown attribute lines
 
@@ -97,7 +112,7 @@ body = re.sub(r"^\{%\s*include ad\.html[^%]*%\}\s*$", issue_ad(f"{y}-{m}-{d}"), 
 body = re.sub(r"^\{%.*?%\}\s*$", "", body, flags=re.M)  # any other Liquid tags
 # Links to the site's own pages, e.g. {{ '/weather/' | relative_url }}, become full web addresses.
 body = re.sub(r"\{\{\s*['\"]([^'\"]*)['\"]\s*\|\s*(?:relative|absolute)_url\s*\}\}", lambda m: site + "/" + m.group(1).lstrip("/"), body)
-tag = "utm_source=newsletter&utm_medium=email&utm_campaign=issue-" + issue
+tag = "utm_source=newsletter&utm_medium=email&utm_campaign=" + campaign
 
 
 def utm(url):
@@ -172,7 +187,7 @@ link = f"color:{INK}; text-decoration:none;"
 
 masthead = f"""
 <table role="presentation" class="cw-strip" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid {HAIR}; font-family:{SANS}; font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:{INK2};">
-  <tr><td style="padding:8px 0; text-align:left;">Vol. I · No. {esc(issue)}</td>
+  <tr><td style="padding:8px 0; text-align:left;">Vol. {volume} · No. {esc(issue)}</td>
       <td style="padding:8px 0; text-align:center;">{esc(long_date)}</td>
       <td style="padding:8px 0; text-align:right;">Free · Weekly</td></tr>
 </table>
@@ -249,7 +264,7 @@ content = f"""{masthead}
 {ticker}
 <div style="padding-top:28px;">
   <div style="font-family:{SERIF}; font-size:17px; color:{INK}; margin:0 0 16px;">{GREETING_MARK}</div>
-  <div style="font-family:{SANS}; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:{ACCENT}; margin:0 0 10px;">Edition No. {esc(issue)} · {esc(short_date)}</div>
+  <div style="font-family:{SANS}; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:{ACCENT}; margin:0 0 10px;">Vol. {volume} · No. {esc(issue)} · {esc(short_date)}</div>
   <h1 class="cw-headline" style="font-family:{DISPLAY}; font-size:36px; line-height:1.1; font-weight:700; color:{INK}; margin:0 0 14px;">{esc(title)}</h1>
   {f'<div style="font-family:{SERIF}; font-size:20px; line-height:1.4; color:{INK2}; margin:0 0 14px;">{esc(deck)}</div>' if deck else ''}
   <div style="font-family:{SANS}; font-size:13px; color:{MUTED}; margin:0 0 22px;">By the Chai Weekly desk · {words // 220 + 1} min read · <a href="{esc(utm(web))}" style="color:{ACCENT}; font-weight:600; text-decoration:none;">Read on the web</a></div>
@@ -275,7 +290,7 @@ plain = plain.replace("{{", "{ {").replace("}}", "} }")
 
 if os.environ.get("EMAIL_HTML_OUT"):
     page = TEMPLATE_FILE.read_text().replace('{{ template "content" . }}', content.replace(GREETING_MARK, "Hello Wanjiku,"))
-    page = re.sub(r"\{\{[^}]*\}\}", lambda mm: "Chai Weekly No. " + issue if "Subject" in mm.group(0) else ("#" if "URL" in mm.group(0) else ""), page)
+    page = re.sub(r"\{\{[^}]*\}\}", lambda mm: f"Chai Weekly Vol. {volume}, No. {issue}" if "Subject" in mm.group(0) else ("#" if "URL" in mm.group(0) else ""), page)
     pathlib.Path(os.environ["EMAIL_HTML_OUT"]).write_text(page)
     print("Email preview saved:", os.environ["EMAIL_HTML_OUT"], f"({len(page.encode()) // 1024} KB)")
 content = content.replace(GREETING_MARK, GREETING)
@@ -312,8 +327,8 @@ def sync_template():
 
 
 payload = {
-    "name": f"Chai Weekly No. {issue}",
-    "subject": f"Chai Weekly No. {issue}: {title}",
+    "name": f"Chai Weekly Vol. {volume}, No. {issue}",
+    "subject": f"Chai Weekly Vol. {volume}, No. {issue}: {title}",
     "lists": [int(x) for x in os.environ["LISTMONK_LIST_ID"].replace(" ", "").split(",") if x],
     "type": "regular",
     "content_type": "html",
@@ -383,14 +398,14 @@ def welcome_body():
 
 def sync_welcome():
     """Put this issue into the transactional template that tools/welcome.py sends to new subscribers."""
-    tpl = {"name": WELCOME_NAME, "type": "tx", "subject": f"Welcome to Chai Weekly: No. {issue}, {title}", "body": welcome_body()}
+    tpl = {"name": WELCOME_NAME, "type": "tx", "subject": f"Welcome to Chai Weekly: Vol. {volume}, No. {issue}, {title}", "body": welcome_body()}
     try:
         found = [t for t in (api("GET", "/api/templates") or []) if t.get("name") == WELCOME_NAME]
         if found:
             api("PUT", f"/api/templates/{found[0]['id']}", tpl)
         else:
             found = [api("POST", "/api/templates", tpl)]
-        print(f"Welcome email now carries issue No. {issue} (template {found[0]['id']}).")
+        print(f"Welcome email now carries Vol. {volume}, No. {issue} (template {found[0]['id']}).")
     except urllib.error.HTTPError as e:
         print(f"::warning::Could not update the welcome email (listmonk said {e.code}: {e.read()[:300]!r}). "
               "If it says 403: listmonk > Users > User roles > Drafts > tick templates (get and manage).")
