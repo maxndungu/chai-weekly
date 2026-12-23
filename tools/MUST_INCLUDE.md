@@ -6,6 +6,19 @@ if anything has changed or cannot be confirmed, say so in the reviewer notes rat
 
 ## Open
 
+### Buyers' Year 2026 report (for the year review of Wednesday 23 December 2026 only)
+Section: front matter, and The year at the auction.
+- Maxwell's PDF report is in the repo at `/assets/reports/chai-weekly-buyers-year-2026.pdf` (4 pages: who bought
+  Mombasa's tea in 2026, sales 1 to 50, ranked by kg, with US dollars paid, average prices and buyers by origin).
+- Add to the front matter exactly:
+  `download: { title: "Buyers' Year 2026: who bought tea at Mombasa", file: "/assets/reports/chai-weekly-buyers-year-2026.pdf", note: "PDF, 4 pages, free to download and share" }`
+  This puts a Download box at the top of the issue on the website and in the email.
+- At the end of `## The year at the auction` (before the ad line), one short paragraph in plain, calm words, e.g.
+  "Who bought the year's tea? Our Buyers' Year 2026 report ranks all 87 buyers by kilos bought, with what they paid
+  and where their tea came from. [Download the report (PDF)]({{ '/assets/reports/chai-weekly-buyers-year-2026.pdf' | relative_url }})."
+  Take figures only from the report; no dramatic wording (Maxwell, 22 Dec 2026).
+- Move this item to Done in that pull request.
+
 ### Last sale of 2026 (for the issue of Wednesday 16 December 2026 only)
 Section: The auction this week, and The week ahead.
 - Say that Sale 50 was the last Mombasa sale of 2026 (check EATTA's or a broker's report confirms it; if a sale 51

@@ -50,6 +50,9 @@ if meta.get("preview"):
 title = str(meta["title"])
 issue = str(meta["issue"])
 deck = str(meta.get("deck") or "")
+# Optional report to download with this issue (Maxwell, 22 Dec 2026): front matter
+#   download: { title: "...", file: "/assets/reports/x.pdf", note: "PDF, 4 pages" }
+download = meta.get("download") or {}
 
 # URL of the issue on the site, matching the permalink in _config.yml
 y, m, d, slug = re.match(r"(\d{4})-(\d{2})-(\d{2})-(.*)\.md", path.name).groups()
@@ -109,6 +112,7 @@ def utm(url):
 plain = (
     f"{deck}\n\nIn this edition:\n"
     + "".join(f"- {s_.get('section', '')}: {s_.get('headline', '')}\n" for s_ in (meta.get("stories") or []))
+    + (f"\nDownload {download.get('title', 'the report')} ({download.get('note', 'PDF')}): {site}{download['file']}\n" if download.get("file") else "")
     + f"\nRead the full edition: {web}?{tag}\n\n---\n\n"
     f"Read online: {web}?{tag}\nAll editions: {site}/archive/?{tag}\n"
 )
@@ -210,6 +214,15 @@ if stories:
                 f'<tr><td style="padding:14px 18px;"><div style="font-family:{SANS}; font-size:12px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; margin:0 0 6px;">In this edition</div>'
                 f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table></td></tr></table>')
 
+download_html = ""
+if download.get("file"):
+    download_html = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid {ACCENT}; margin:0 0 24px;">'
+                     f'<tr><td style="padding:14px 18px; font-family:{SANS};"><div style="font-size:12px; font-weight:800; letter-spacing:.12em; '
+                     f'text-transform:uppercase; color:{ACCENT}; margin:0 0 4px;">Download</div>'
+                     f'<a href="{esc(site + download["file"])}" style="font-family:{SERIF}; font-size:18px; font-weight:600; color:{INK}; text-decoration:none;">'
+                     f'{esc(download.get("title", "The report"))} →</a>'
+                     f'<div style="font-size:13px; color:{MUTED}; margin-top:2px;">{esc(download.get("note", "PDF"))}</div></td></tr></table>')
+
 # Greets each reader by first name when they gave one (Maxwell, 1 Dec 2026). listmonk fills it in per reader.
 # A reader who left the name blank gets the part of their email before the @ as their name; they get "Hello,".
 GREETING_MARK = "CHAI-GREETING-MARK"
@@ -240,6 +253,7 @@ content = f"""{masthead}
   <h1 class="cw-headline" style="font-family:{DISPLAY}; font-size:36px; line-height:1.1; font-weight:700; color:{INK}; margin:0 0 14px;">{esc(title)}</h1>
   {f'<div style="font-family:{SERIF}; font-size:20px; line-height:1.4; color:{INK2}; margin:0 0 14px;">{esc(deck)}</div>' if deck else ''}
   <div style="font-family:{SANS}; font-size:13px; color:{MUTED}; margin:0 0 22px;">By the Chai Weekly desk · {words // 220 + 1} min read · <a href="{esc(utm(web))}" style="color:{ACCENT}; font-weight:600; text-decoration:none;">Read on the web</a></div>
+  {download_html}
   {contents}
   <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 8px;"><tr><td bgcolor="{ACCENT}" style="background:{ACCENT};">
     <a href="{esc(utm(web))}" style="display:inline-block; padding:13px 26px; font-family:{SANS}; font-size:15px; font-weight:700; color:#ffffff; text-decoration:none;">Read the full edition →</a>
@@ -309,6 +323,38 @@ payload = {
     "messenger": "email",
     "tags": ["issue"],
 }
+def attach_download():
+    """Attach the issue's download: PDF to the email (Maxwell, 22 Dec 2026). Uploads it to listmonk's media library once
+    and reuses it after; returns the media id, or None (with a warning) if listmonk will not take it."""
+    f = ROOT / str(download["file"]).lstrip("/")
+    if not f.is_file():
+        print(f"::warning::download file {download['file']} is not in the repository, so nothing is attached.")
+        return None
+    try:
+        lib = api("GET", "/api/media?per_page=all") or []
+        lib = lib.get("results", []) if isinstance(lib, dict) else lib
+        for m in lib:
+            if m.get("filename") == f.name:
+                return m["id"]
+        boundary = "----chaiweekly" + str(abs(hash(f.name)))
+        body_ = (f"--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{f.name}\"\r\n"
+                 f"Content-Type: application/pdf\r\n\r\n").encode() + f.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+        req = urllib.request.Request(f"{base}/api/media", data=body_, method="POST",
+                                     headers={"Authorization": auth["Authorization"], "Content-Type": f"multipart/form-data; boundary={boundary}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)["data"]["id"]
+    except urllib.error.HTTPError as e:
+        print(f"::warning::The PDF was NOT attached to the email (listmonk said {e.code}: {e.read()[:300]!r}). The download link is still "
+              "in the email. Fix: listmonk > Users > User roles > Drafts > tick media (get and manage); "
+              "listmonk > Settings > Media > add pdf to the allowed file extensions. Or attach it by hand in the campaign's Attachments.")
+        return None
+
+
+if download.get("file"):
+    media_id = attach_download()
+    if media_id:
+        payload["media"] = [media_id]
+        print(f"Attached {download['file']} to the email (listmonk media {media_id}).")
 template_id = sync_template()
 if template_id:
     payload["template_id"] = template_id
