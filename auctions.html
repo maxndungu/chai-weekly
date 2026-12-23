@@ -31,6 +31,13 @@ css: /assets/report.css
     </div>
     <aside class="ov-call" id="ov-call" hidden><div class="ov-call-ic" aria-hidden="true">i</div><div><p class="ov-call-h">Worth a look</p><p id="ov-call-t"></p><p class="ov-call-btns">
       <button type="button" class="chip ov-go-main" data-go="pick">Pick your own sales</button></p></div></aside>
+    {%- assign rep = site.data.reports | first -%}
+    {%- if rep -%}
+    <a class="ov-card ov-report" href="{{ rep.file | relative_url }}" download>
+      <img src="{{ rep.cover | relative_url }}" alt="" loading="lazy" width="90" height="127">
+      <span><span class="ov-report-k">Free report · {{ rep.note }}</span><b>{{ rep.title }}</b><span>{{ rep.subtitle }}.</span><span class="ov-report-go">Download the PDF →</span></span>
+    </a>
+    {%- endif %}
   </section>
   <section class="detail-sec" id="pick">
     <h2 class="label rule">Pick your sales</h2>

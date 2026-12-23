@@ -1,0 +1,25 @@
+---
+layout: default
+title: Reports
+description: Free Chai Weekly reports on the Mombasa tea auction to download and share.
+permalink: /reports/
+---
+<article class="analysis reports-page">
+  <p class="kicker">Tea data · Reports</p>
+  <h1 class="headline">Reports</h1>
+  <p class="deck">Chai Weekly's reports on the Mombasa tea auction, free to download and share.</p>
+  <div class="report-list">
+  {% for r in site.data.reports %}
+    <section class="report-item">
+      <a class="report-cover" href="{{ r.file | relative_url }}"><img src="{{ r.cover | relative_url }}" alt="Cover of {{ r.title }}" loading="lazy" width="300" height="424"></a>
+      <div>
+        <p class="report-date">{{ r.date | date: "%-d %B %Y" }} · {{ r.note }}</p>
+        <h2>{{ r.title }}</h2>
+        <p class="report-sub">{{ r.subtitle }}</p>
+        <p>{{ r.summary }}</p>
+        <p><a class="report-btn" href="{{ r.file | relative_url }}" download>Download the PDF</a></p>
+      </div>
+    </section>
+  {% endfor %}
+  </div>
+</article>
