@@ -15,6 +15,11 @@ news_signup_url: "https://list.chaiweekly.co.ke/news-signup"
 listmonk_autosend_minutes: "15"
 # New subscribers who join on or after this date get the latest issue once, by email (tools/welcome.py). Empty = off.
 welcome_since: "2026-11-26"
+# Volumes (Maxwell, 23 Dec 2026): one volume per calendar year, so each volume covers Sale 1 to Sale 50.
+# 2026 is Vol. I, 2027 Vol. II, and so on; issue numbers start again at 1 in each volume (6 Jan 2027 = Vol. II, No. 1).
+# Used by _includes/volume.html. Add numerals here if the paper outlives this list.
+volume_first_year: 2026
+volume_numerals: [I, II, III, IV, V, VI, VII, VIII, IX, X, XI, XII, XIII, XIV, XV, XVI, XVII, XVIII, XIX, XX]
 permalink: /issues/:year/:month/:day/:title/
 markdown: kramdown
 plugins: [jekyll-sitemap]

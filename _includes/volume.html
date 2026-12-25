@@ -1,0 +1,6 @@
+{%- comment -%}
+  Volume numeral for a date: one volume per calendar year (Maxwell, 23 Dec 2026), so 2026 is I, 2027 II.
+  Issue numbers start again at 1 in each volume. Usage: {% include volume.html date=post.date %}
+{%- endcomment -%}
+{%- assign vol_i = include.date | date: "%Y" | plus: 0 | minus: site.volume_first_year -%}
+{{- site.volume_numerals[vol_i] -}}

@@ -5,7 +5,7 @@ layout: default
 {% if lead %}
 <section class="front">
   <div class="lead">
-    <p class="kicker">This week's edition · No. {{ lead.issue }}{% if lead.preview %} · Preview{% endif %}</p>
+    <p class="kicker">This week's edition · Vol. {% include volume.html date=lead.date %} · No. {{ lead.issue }}{% if lead.preview %} · Preview{% endif %}</p>
     <h1 class="headline big"><a href="{{ lead.url | relative_url }}">{{ lead.title }}</a></h1>
     <p class="deck">{{ lead.deck | default: lead.description }}</p>
     <p class="byline">{{ lead.date | date: "%-d %B %Y" }} · <a href="{{ lead.url | relative_url }}">Read the full edition →</a></p>
@@ -33,7 +33,7 @@ layout: default
   <h2 class="label rule">Past editions</h2>
   <ul class="archive">
   {% for post in site.posts offset:1 limit:6 %}
-    <li><a href="{{ post.url | relative_url }}"><span class="date">No. {{ post.issue }} · {{ post.date | date: "%-d %b %Y" }}</span><strong>{{ post.title }}</strong></a></li>
+    <li><a href="{{ post.url | relative_url }}"><span class="date">Vol. {% include volume.html date=post.date %} · No. {{ post.issue }} · {{ post.date | date: "%-d %b %Y" }}</span><strong>{{ post.title }}</strong></a></li>
   {% else %}
     <li class="muted">The first edition is above. Past editions will collect here each week.</li>
   {% endfor %}
