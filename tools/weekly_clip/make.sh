@@ -11,6 +11,9 @@ work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
 cp "$here/stage.html" "$work/"; cp "$root/assets/lib/d3-7.9.0.min.js" "$work/d3.min.js"
 (cd "$root" && printf 'window.DATA=' && python3 tools/weekly_clip/data.py "$post") > "$work/data.js"
 issue=$(cd "$root" && python3 -c "import json,sys;print(json.loads(open('$work/data.js').read()[12:])['issue'])")
+volume=$(cd "$root" && python3 -c "import json,sys;print(json.loads(open('$work/data.js').read()[12:])['volume'])")
+# Issue numbers restart at 1 in each volume, so from Vol. II the file names carry the volume too.
+label="no-$issue"; [ "$volume" != I ] && label="vol-$(echo "$volume" | tr 'A-Z' 'a-z')-no-$issue"
 mkdir -p "$out"
 track=""
 if [ -n "$music" ] && ls "$music"/*.mp3 >/dev/null 2>&1; then
@@ -18,7 +21,7 @@ if [ -n "$music" ] && ls "$music"/*.mp3 >/dev/null 2>&1; then
 fi
 for mode in square tall; do
   name=$([ $mode = square ] && echo square-1080 || echo story-1080x1920)
-  dest="$out/chai-weekly-no-$issue-$name.mp4"
+  dest="$out/chai-weekly-$label-$name.mp4"
   (cd "$root" && node "$here/render.js" "$work" $mode "$work/f-$mode")
   ffmpeg -v error -y -framerate 30 -i "$work/f-$mode/f%04d.png" -c:v libx264 -crf 18 -pix_fmt yuv420p -movflags +faststart "$work/silent-$mode.mp4"
   if [ -n "$track" ]; then

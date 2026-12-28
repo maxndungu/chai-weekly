@@ -10,13 +10,25 @@ import sys
 
 import yaml
 
+def roman(n):
+    """1 -> I, 2 -> II ... (volume numerals)."""
+    out = ""
+    for v, s in ((10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")):
+        while n >= v:
+            out += s; n -= v
+    return out
+
+
 SITE = "https://chaiweekly.co.ke"
 post = pathlib.Path(sys.argv[1])
 front = yaml.safe_load(post.read_text().split("---", 2)[1]) or {}
 y, m, d, slug = post.stem[:4], post.stem[5:7], post.stem[8:10], post.stem[11:]
 issue = front.get("issue")
+# One volume per calendar year from 2026 (Vol. I); issue numbers restart at 1 each volume.
+volume = roman(int(y) - 2026 + 1)
+campaign = f"issue-{issue}" if volume == "I" else f"{y}-issue-{issue}"
 url = f"{SITE}/issues/{y}/{m}/{d}/{slug}/"
-link = lambda src: f"{url}?utm_source={src}&utm_campaign=issue-{issue}"
+link = lambda src: f"{url}?utm_source={src}&utm_campaign={campaign}"
 title = front.get("title", "")
 snap = front.get("snapshot") or []
 stories = front.get("stories") or []
@@ -28,7 +40,7 @@ top = [s for s in stories if s.get("headline")][:4]
 
 
 def wa():
-    lines = [f"*Chai Weekly No. {issue}*", "", f"*{title}*", ""]
+    lines = [f"*Chai Weekly Vol. {volume}, No. {issue}*", "", f"*{title}*", ""]
     if price_line:
         lines += [f"☕ {price_line}", ""]
     lines += ["This week:"] + [f"• {s['headline']}" for s in top]
@@ -49,7 +61,7 @@ x_text = f"{title}. {price_line}." if price_line else title
 x_text = (x_text[:200].rsplit(" ", 1)[0] + "…") if len(x_text) > 200 else x_text
 x_text = f"{x_text}\n\nRead free: {link('x')} #KenyaTea #Tea"
 
-print(f"""# Chai Weekly No. {issue}: posts to paste
+print(f"""# Chai Weekly Vol. {volume}, No. {issue}: posts to paste
 
 ## WhatsApp (channel or groups)
 

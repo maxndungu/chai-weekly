@@ -36,7 +36,7 @@ Check today's date against this list before step 3; it overrides the usual issue
    or can't be started, run `python3 tools/gather.py` yourself; if that cannot reach the feeds either, use
    `_data/mombasa_eatta_sales.csv` for the Mombasa figures and web search for the news sections, and say so in
    the reviewer notes.
-3. If any post in `_posts/` has `preview: true` (a test edition), delete it in your branch first and ignore it when numbering. Work out the next issue number (highest `issue:` in `_posts/` + 1) and read the last issue so
+3. If any post in `_posts/` has `preview: true` (a test edition), delete it in your branch first and ignore it when numbering. Work out the next issue number: one volume per calendar year (2026 = Vol. I, 2027 = Vol. II), and numbers start again at 1 in each volume (Maxwell, 23 Dec 2026). So the number is the highest `issue:` among this year's posts in `_posts/` + 1, or 1 if none is dated this year yet (6 January 2027 is Vol. II, No. 1). NNN below is that number, zero-padded, and YYYY is this year. Read the last issue (the newest post, which may be in last year's volume) so
    figures can be compared week on week.
 4. Read `tools/DRAFT_PROMPT.md` and follow it exactly. Note: the `news.google.com` links in the sources
    file can't be fetched (robots.txt). For each story you want, search the web for its headline to get the
@@ -44,7 +44,7 @@ Check today's date against this list before step 3; it overrides the usual issue
    use another outlet's report of the same story. Open the actual articles and auction
    reports (the "Auction reports" section of the sources file) before using any figure. Pick
    the week's real lead story; check `tools/reports.txt` links marked "check by hand" too.
-4b. Read `tools/MUST_INCLUDE.md`. Every item under "Open" must be in this issue, written as that file says; then move it to "Done" (with the issue number) in the same pull request, and list it in the PR notes under "Must-include items".
+4b. Read `tools/MUST_INCLUDE.md`. Every item under "Open" must be in this issue, written as that file says; then move it to "Done" (with the volume and issue number, e.g. Vol. II, No. 1) in the same pull request, and list it in the PR notes under "Must-include items".
 5. Save the issue as `_posts/<today>-issue-<NNN>.md` (NNN zero-padded, today = the Wednesday).
    Then update `_data/events.yml` (the homepage "Coming up in tea" box): read the `## events` section
    of the sources file, and add any tea-specific event in the next 12 months (fair, expo, convention,
@@ -66,8 +66,8 @@ Check today's date against this list before step 3; it overrides the usual issue
    - Titles and salutations: search the whole file (title, deck, snapshot, stories, body) for
      every person's name. Each one needs a correct title ("President Ruto", never bare "Ruto");
      see the "Names and titles" rule in DRAFT_PROMPT.md. Fix any bare surname before committing.
-7. Create branch `draft/issue-<NNN>` (if that branch already exists from an earlier closed draft, use `draft/issue-<NNN>-<today>`), commit, push, and open a pull request to `main`:
-   - Title: `Issue #N draft: <headline>`
+7. Create branch `draft/<YYYY>-issue-<NNN>` (if that branch already exists from an earlier closed draft, use `draft/<YYYY>-issue-<NNN>-<today>`), commit, push, and open a pull request to `main`:
+   - Title: `Vol. <V>, No. <N> draft: <headline>` (V in Roman numerals, e.g. `Vol. II, No. 1 draft: ...`)
    - Body: a 3-line summary of the issue, then **Reviewer notes**: figures you could not
      confirm, contradictions between sources, and anything that needs Maxwell's judgement.
    - Assign and request review from `maxndungu`.
@@ -75,9 +75,9 @@ Check today's date against this list before step 3; it overrides the usual issue
      (`gh api -X POST repos/maxndungu/chai-weekly/actions/workflows/reader-stats.yml/dispatches -f ref=main`).
      It emails the numbers privately to Maxwell. Never put reader or subscriber numbers in the pull request,
      a commit or any file in the repository: the repository is public.
-8. Make the week's social clip from the draft: `tools/weekly_clip/make.sh _posts/<today>-issue-<NNN>.md /mnt/project-files/chai-weekly-social/weekly/issue-<NNN> /mnt/project-files/chai-weekly-social/music`
+8. Make the week's social clip from the draft: `tools/weekly_clip/make.sh _posts/<today>-issue-<NNN>.md /mnt/project-files/chai-weekly-social/weekly/<YYYY>-issue-<NNN> /mnt/project-files/chai-weekly-social/music`
    (about 5 minutes; square and story MP4s, with the music tracks taking turns by issue number). Also write the
-   posts to paste: `python3 tools/social_text.py _posts/<today>-issue-<NNN>.md > /mnt/project-files/chai-weekly-social/weekly/issue-<NNN>/posts.md`
+   posts to paste: `python3 tools/social_text.py _posts/<today>-issue-<NNN>.md > /mnt/project-files/chai-weekly-social/weekly/<YYYY>-issue-<NNN>/posts.md`
    (WhatsApp, Facebook/Instagram, TikTok and X). Attach the two clips and posts.md in your reply to Maxwell, with one
    line saying which track the clip uses. They show the draft's figures, so if Maxwell's
    review changes the headline, snapshot or stories, make the clip again after his changes. If it fails, say so in

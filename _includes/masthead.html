@@ -14,7 +14,7 @@ window.chaiUpdated = function () {
 </script>
 <header class="masthead {% if include.compact %}compact{% endif %}">
   <div class="strip">
-    <span>Vol. I · No. {{ latest.issue | default: pubs.size }}</span>
+    <span>Vol. {% include volume.html date=latest.date %} · No. {{ latest.issue | default: pubs.size }}</span>
     <span class="strip-mid">{% if latest %}{{ latest.date | date: "%A, %-d %B %Y" }}{% endif %}</span>
     <span>Free · Weekly</span>
   </div>

@@ -85,7 +85,7 @@ const hasM=!!m.value, hasT=rest.length>0;
 // Scene windows; scenes with nothing to show are skipped, so the clip stays tight.
 const plan=[['s0',6.5],hasM&&['s1',7.5],hasT&&['s2',5.5],['s3',2.5+st.length*1.1],['s4',5]].filter(Boolean);
 let t0=0; const W=plan.map(([id,len])=>{const w=[id,t0,t0+len];t0+=len;return w;}); const END=t0; window.TOTAL=END+4.5;
-$('no').textContent=`No. ${D.issue} · ${D.date}`;
+$('no').textContent=`Vol. ${D.volume || "I"} · No. ${D.issue} · ${D.date}`;
 $('k0').textContent=`This week in tea · ${D.date}`; $('hl').textContent=D.title;
 $('ml').textContent=m.label||''; $('mv').textContent=(m.value||'').replace('/kg','');
 $('mn').innerHTML=`${/kg/.test(m.value||'')?'a kilo<br>':''}<em>${esc(m.note||'')}</em>`;
