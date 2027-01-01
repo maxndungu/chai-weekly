@@ -13,6 +13,12 @@ listmonk_list_id: "3"
 news_signup_url: "https://list.chaiweekly.co.ke/news-signup"
 # A merged issue emails out this many minutes after the merge (time to pause it in listmonk). Empty = draft only.
 listmonk_autosend_minutes: "15"
+# Weekly clip to social media (tools/social_post.py, set-up in deploy/social/SETUP.md). A merged issue's clip posts
+# social_autopost_minutes after the merge; to stop it in that time, cancel the "Social posts" run in GitHub Actions.
+# Where each goes: direct (straight to the network), buffer (through Buffer), or off.
+social_autopost_minutes: "15"
+social_instagram: "direct"
+social_linkedin: "buffer"
 # New subscribers who join on or after this date get the latest issue once, by email (tools/welcome.py). Empty = off.
 welcome_since: "2026-11-26"
 # Volumes (Maxwell, 23 Dec 2026): one volume per calendar year, so each volume covers Sale 1 to Sale 50.

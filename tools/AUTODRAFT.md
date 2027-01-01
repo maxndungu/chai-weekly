@@ -78,9 +78,15 @@ Check today's date against this list before step 3; it overrides the usual issue
 8. Make the week's social clip from the draft: `tools/weekly_clip/make.sh _posts/<today>-issue-<NNN>.md /mnt/project-files/chai-weekly-social/weekly/<YYYY>-issue-<NNN> /mnt/project-files/chai-weekly-social/music`
    (about 5 minutes; square and story MP4s, with the music tracks taking turns by issue number). Also write the
    posts to paste: `python3 tools/social_text.py _posts/<today>-issue-<NNN>.md > /mnt/project-files/chai-weekly-social/weekly/<YYYY>-issue-<NNN>/posts.md`
-   (WhatsApp, Facebook/Instagram, TikTok and X). Attach the two clips and posts.md in your reply to Maxwell, with one
+   (WhatsApp, Facebook/Instagram, LinkedIn, TikTok and X). Attach the two clips and posts.md in your reply to Maxwell, with one
    line saying which track the clip uses. They show the draft's figures, so if Maxwell's
    review changes the headline, snapshot or stories, make the clip again after his changes. If it fails, say so in
    one line and carry on: the clip never holds up the issue.
+   Then copy the clips into the draft pull request so they post to Instagram and LinkedIn when Maxwell merges
+   (.github/workflows/social-post.yml): the story MP4 as `assets/social/<today>-issue-<NNN>/story.mp4` and the
+   square MP4 as `assets/social/<today>-issue-<NNN>/square.mp4` (the folder name is the issue file's name without
+   `.md`), commit and push to the draft branch. When the clip is made again, replace both files in the same way.
+   Add one reviewer-notes line: "Merging also posts the clip to Instagram and LinkedIn 15 minutes later." The
+   captions are written from the published issue at posting time, so Maxwell's edits to it are picked up.
 9. Do not merge. Do not push to `main`. If something blocks the draft, open the pull request
    anyway with what you have and explain the gap in the reviewer notes.

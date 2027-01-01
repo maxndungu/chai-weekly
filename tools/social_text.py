@@ -56,6 +56,17 @@ def caption(limit=None):
     return text
 
 
+def linkedin():
+    lines = [title, ""]
+    if price_line:
+        lines += [price_line, ""]
+    lines += ["This week in Chai Weekly:"] + [f"• {s['headline']}" for s in top]
+    lines += ["", f"Read the full edition free: {link('linkedin')}", "",
+              "Chai Weekly is a free newsletter about tea, every Wednesday.", "",
+              "#ChaiWeekly #KenyaTea #TeaIndustry #EastAfrica"]
+    return "\n".join(lines)
+
+
 tags = "#ChaiWeekly #KenyaTea #TeaAuction #Mombasa #EastAfrica #TeaIndustry #Tea"
 x_text = f"{title}. {price_line}." if price_line else title
 x_text = (x_text[:200].rsplit(" ", 1)[0] + "…") if len(x_text) > 200 else x_text
@@ -72,6 +83,10 @@ print(f"""# Chai Weekly Vol. {volume}, No. {issue}: posts to paste
 {caption()}
 
 {tags}
+
+## LinkedIn
+
+{linkedin()}
 
 ## TikTok
 

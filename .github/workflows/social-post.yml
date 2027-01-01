@@ -1,0 +1,56 @@
+# Posts each newly published issue's clip to Instagram and LinkedIn (tools/social_post.py), social_autopost_minutes
+# after the merge (_config.yml). To stop it in that time: Actions > Social posts > the run > Cancel workflow.
+# The clips are assets/social/<issue file name>/story.mp4 and square.mp4, added by the draft (tools/AUTODRAFT.md step 8).
+# Networks whose secrets aren't set yet are skipped quietly (set-up: deploy/social/SETUP.md).
+# To post (or try again) by hand: Actions > Social posts > Run workflow, and give the issue file.
+name: Social posts
+on:
+  push:
+    branches: [main]
+    paths: ["_posts/**", "assets/social/**"]
+  workflow_dispatch:
+    inputs:
+      post:
+        description: "Issue file to post, e.g. _posts/2027-01-06-issue-001.md"
+        required: true
+      dry_run:
+        description: "Only show what would be posted"
+        type: boolean
+        default: false
+concurrency: { group: social-posts, cancel-in-progress: false }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q PyYAML==6.0.2
+      - name: Post new issues' clips
+        env:
+          BEFORE: ${{ github.event.before }}
+          POST: ${{ inputs.post }}
+          DRY: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          if [ -n "$POST" ]; then
+            files="$POST"
+          else
+            # Issues whose file or clip folder was added by this push. An issue posts once both are on main.
+            git cat-file -e "$BEFORE^{commit}" 2>/dev/null || BEFORE=HEAD~1
+            files=$(git diff --name-only --diff-filter=A "$BEFORE" HEAD -- _posts assets/social |
+              sed -n -e 's#^_posts/\(.*\)\.md$#\1#p' -e 's#^assets/social/\([^/]*\)/.*#\1#p' | sort -u |
+              while read -r s; do [ -f "_posts/$s.md" ] && [ -d "assets/social/$s" ] && echo "_posts/$s.md"; done)
+            [ -n "$files" ] || { echo "No new issue with a clip in this push."; exit 0; }
+            mins=$(sed -n 's/^social_autopost_minutes:[[:space:]]*"\{0,1\}\([0-9]*\).*/\1/p' _config.yml)
+            if [ -z "$mins" ]; then echo "social_autopost_minutes is empty: not posting on merge."; exit 0; fi
+            echo "Posting $files in $mins minutes (cancel this run to stop it)."; sleep $((mins * 60))
+          fi
+          rc=0
+          for f in $files; do python3 tools/social_post.py "$f" $DRY || rc=1; done
+          exit $rc
